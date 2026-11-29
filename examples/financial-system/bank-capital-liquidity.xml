@@ -1,0 +1,157 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:oq="urn:process-understanding:open-questions" targetNamespace="urn:financial-system:bank-capital-liquidity">
+  <bpmn:process id="bankCapitalLiquidity" name="Bank Capital and Liquidity" isExecutable="false">
+    <bpmn:documentation>
+      Purpose: Distinguish capital adequacy, solvency and settlement liquidity as constraints on bank lending.
+      
+      Scope: A fresh illustrative Bank A balance sheet, not a chronological continuation of Model 004. A $20,000 loan is proposed and its full proceeds are expected to be paid to Bank B. One currency, direct gross settlement, no fees, losses or interest during the example. The bank uses simplified internal decision rules, not a universal regulatory or operational procedure.
+      
+      Capital absorbs losses; liquidity permits obligations to be paid when due. A solvent bank can be illiquid. Borrowing reserves improves liquidity but does not itself increase equity. Capital is not a stock of cash set aside for lending.
+      
+      Actual prudential frameworks distinguish eligible capital categories, risk-weighted assets, leverage requirements and buffers. The liquidity coverage ratio assesses high-quality liquid assets against stressed net cash outflows over 30 days; the net stable funding ratio addresses structural funding over a one-year horizon. Neither is calculated in this model. A settlement reserve balance alone is not a liquidity coverage ratio.
+      
+      Sources:
+      Bank of England, How is money created?
+      https://www.bankofengland.co.uk/explainers/how-is-money-created
+      Bank of England, New forms of digital money
+      https://www.bankofengland.co.uk/paper/2021/new-forms-of-digital-money
+      Bank of England, The importance of central bank reserves (2024)
+      https://www.bankofengland.co.uk/speech/2024/may/andrew-bailey-lecture-london-school-of-economics-charles-goodhart
+      Basel Committee, Core Principles for effective banking supervision
+      https://www.bis.org/committees/bcbs/basel-framework/standard/bcp
+      Basel Committee, Net stable funding ratio
+      https://www.bis.org/committees/bcbs/basel-framework/standard/nsf?allChapters=true
+      
+      All numerical amounts and thresholds are teaching assumptions, not reported bank data or regulatory advice.
+    </bpmn:documentation>
+    <bpmn:extensionElements>
+      <oq:question>How do applicable capital buffers, leverage rules and risk weights affect actual lending capacity?</oq:question>
+      <oq:question>How do liquidity coverage and stable funding requirements interact with intraday settlement needs?</oq:question>
+      <oq:question>How do credit losses, deposit runs and funding costs interact during stress?</oq:question>
+    </bpmn:extensionElements>
+    <bpmn:laneSet id="roles">
+      <bpmn:lane id="credit" name="Credit management">
+        <bpmn:flowNodeRef>assess</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>capitalCheck</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>decline</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>originate</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="treasury" name="Treasury">
+        <bpmn:flowNodeRef>forecast</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>liquidityCheck</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>obtain</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>fundingCheck</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>defer</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="payments" name="Payment operations">
+        <bpmn:flowNodeRef>settle</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="accounting" name="Accounting">
+        <bpmn:flowNodeRef>complete</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="start" name="New loan application received">
+      <bpmn:documentation>
+      Opening Bank A balance sheet (USD):
+        Loans                  80,000
+        Reserves               10,000
+        Securities             10,000
+        Total assets          100,000
+        Deposits               80,000
+        Borrowing              10,000
+        Equity                 10,000
+        Liabilities + equity  100,000
+    </bpmn:documentation>
+    </bpmn:startEvent>
+    <bpmn:task id="assess" name="Assess credit and capital capacity">
+      <bpmn:documentation>
+      Assume creditworthiness and profitability checks succeed. All loans carry a 100% risk weight, reserves and government securities a zero risk weight, and all equity qualifies as capital. Ignore other risk exposures and deductions. Internal minimum illustrative ratio: 10%.
+        Before: 10,000 / 80,000  = 12.5%
+        After:  10,000 / 100,000 = 10.0%
+      The example meets the threshold exactly, with no headroom. Actual requirements and internal risk appetite may be more restrictive. A $10,000 unprovided loan loss would exhaust opening equity, other things equal.
+    </bpmn:documentation>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="capitalCheck" name="Capital and credit assessment acceptable?" gatewayDirection="Diverging" />
+    <bpmn:task id="decline" name="Decline or reconsider loan">
+      <bpmn:documentation>
+      No loan or deposit is created. Reconsideration, capital raising or reducing other risk exposures is outside scope.
+    </bpmn:documentation>
+    </bpmn:task>
+    <bpmn:endEvent id="rejected" name="Loan not approved" />
+    <bpmn:task id="forecast" name="Forecast settlement and funding needs">
+      <bpmn:documentation>
+      Expected outgoing payment: $20,000. Available reserves: $10,000. Shortfall: $10,000. Assume no offsetting incoming payments and no overdraft. Actual treasury forecasts also address liquidity buffers, stress scenarios and funding maturity.
+    </bpmn:documentation>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="liquidityCheck" name="Sufficient planned settlement liquidity?" gatewayDirection="Diverging" />
+    <bpmn:subProcess id="obtain" name="Arrange additional settlement liquidity">
+      <bpmn:documentation>
+      Illustrative successful path: borrow $10,000 of reserves from another commercial bank. Bank A debits reserves and credits borrowing by $10,000. The lender transfers existing reserves and records an interbank loan; aggregate reserves do not change. Bank A equity is unchanged. Central bank borrowing, securities sales and incoming deposits are alternative mechanisms with different accounting effects. Funding costs, collateral, counterparty limits and maturity matter. Internal funding arrangements are not modeled.
+    </bpmn:documentation>
+      <bpmn:extensionElements>
+        <oq:question>What collateral, pricing and counterparty limits determine funding availability?</oq:question>
+        <oq:question>How much liquidity should be retained after settlement?</oq:question>
+      </bpmn:extensionElements>
+    </bpmn:subProcess>
+    <bpmn:exclusiveGateway id="fundingCheck" name="Funding obtained and plan acceptable?" gatewayDirection="Diverging" />
+    <bpmn:task id="defer" name="Defer loan origination">
+      <bpmn:documentation>
+      No new loan or deposit is created in this illustrative policy path. Any separate funding transactions already completed remain subject to their own terms.
+    </bpmn:documentation>
+    </bpmn:task>
+    <bpmn:endEvent id="deferred" name="Loan deferred" />
+    <bpmn:exclusiveGateway id="merge" name="Liquidity plan accepted" gatewayDirection="Converging" />
+    <bpmn:task id="originate" name="Originate approved loan">
+      <bpmn:documentation>
+      Bank A debits loan assets and credits borrower deposits by $20,000. Equity and reserves do not change at origination. In the funded example, reserves are now $20,000 and borrowing is $20,000.
+    </bpmn:documentation>
+    </bpmn:task>
+    <bpmn:task id="settle" name="Settle borrower payment to Bank B">
+      <bpmn:documentation>
+      Bank A reduces borrower deposits and reserves by $20,000; Bank B increases reserves and recipient deposits by $20,000. Aggregate reserves remain unchanged for this interbank-funded example. Aggregate non-bank deposits remain $20,000 higher than before origination.
+    </bpmn:documentation>
+    </bpmn:task>
+    <bpmn:endEvent id="complete" name="Loan funded and payment settled">
+      <bpmn:documentation>
+      Closing Bank A balance sheet for the successful interbank borrowing path (USD):
+        Loans                 100,000
+        Reserves                    0
+        Securities             10,000
+        Total assets          110,000
+        Deposits               80,000
+        Borrowing              20,000
+        Equity                 10,000
+        Liabilities + equity  110,000
+      
+      Capital ratio remains 10% under the assumed risk weights. Zero remaining reserves are an arithmetic illustration, not a recommended operating target or proof of regulatory liquidity compliance. The path assumes the simplified transaction can settle; actual bank policy could require additional funding or reject the loan. The bank retains the loan asset and must repay its funding.
+    </bpmn:documentation>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="f1" sourceRef="start" targetRef="assess" />
+    <bpmn:sequenceFlow id="f2" sourceRef="assess" targetRef="capitalCheck" />
+    <bpmn:sequenceFlow id="f3" sourceRef="capitalCheck" targetRef="decline">
+      <bpmn:conditionExpression>Assessment unacceptable</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="f4" sourceRef="decline" targetRef="rejected" />
+    <bpmn:sequenceFlow id="f5" sourceRef="capitalCheck" targetRef="forecast">
+      <bpmn:conditionExpression>Assessment acceptable</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="f6" sourceRef="forecast" targetRef="liquidityCheck" />
+    <bpmn:sequenceFlow id="f7" sourceRef="liquidityCheck" targetRef="merge">
+      <bpmn:conditionExpression>Sufficient liquidity</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="f8" sourceRef="liquidityCheck" targetRef="obtain">
+      <bpmn:conditionExpression>Liquidity shortfall</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="f9" sourceRef="obtain" targetRef="fundingCheck" />
+    <bpmn:sequenceFlow id="f10" sourceRef="fundingCheck" targetRef="merge">
+      <bpmn:conditionExpression>Funding plan acceptable</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="f11" sourceRef="fundingCheck" targetRef="defer">
+      <bpmn:conditionExpression>Funding plan unacceptable</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="f12" sourceRef="defer" targetRef="deferred" />
+    <bpmn:sequenceFlow id="f13" sourceRef="merge" targetRef="originate" />
+    <bpmn:sequenceFlow id="f14" sourceRef="originate" targetRef="settle" />
+    <bpmn:sequenceFlow id="f15" sourceRef="settle" targetRef="complete" />
+  </bpmn:process>
+</bpmn:definitions>

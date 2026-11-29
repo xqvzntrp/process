@@ -1,0 +1,265 @@
+PROCESS: Bank Capital and Liquidity
+ID: bankCapitalLiquidity
+PATH: Bank Capital and Liquidity [bankCapitalLiquidity]
+
+DOCUMENTATION
+
+  Purpose: Distinguish capital adequacy, solvency and settlement liquidity as constraints on bank lending.
+
+  Scope: A fresh illustrative Bank A balance sheet, not a chronological continuation of Model 004. A $20,000 loan is proposed and its full proceeds are expected to be paid to Bank B. One currency, direct gross settlement, no fees, losses or interest during the example. The bank uses simplified internal decision rules, not a universal regulatory or operational procedure.
+
+  Capital absorbs losses; liquidity permits obligations to be paid when due. A solvent bank can be illiquid. Borrowing reserves improves liquidity but does not itself increase equity. Capital is not a stock of cash set aside for lending.
+
+  Actual prudential frameworks distinguish eligible capital categories, risk-weighted assets, leverage requirements and buffers. The liquidity coverage ratio assesses high-quality liquid assets against stressed net cash outflows over 30 days; the net stable funding ratio addresses structural funding over a one-year horizon. Neither is calculated in this model. A settlement reserve balance alone is not a liquidity coverage ratio.
+
+  Sources:
+  Bank of England, How is money created?
+  https://www.bankofengland.co.uk/explainers/how-is-money-created
+  Bank of England, New forms of digital money
+  https://www.bankofengland.co.uk/paper/2021/new-forms-of-digital-money
+  Bank of England, The importance of central bank reserves (2024)
+  https://www.bankofengland.co.uk/speech/2024/may/andrew-bailey-lecture-london-school-of-economics-charles-goodhart
+  Basel Committee, Core Principles for effective banking supervision
+  https://www.bis.org/committees/bcbs/basel-framework/standard/bcp
+  Basel Committee, Net stable funding ratio
+  https://www.bis.org/committees/bcbs/basel-framework/standard/nsf?allChapters=true
+
+  All numerical amounts and thresholds are teaching assumptions, not reported bank data or regulatory advice.
+
+OPEN QUESTIONS
+
+  - How do applicable capital buffers, leverage rules and risk weights affect actual lending capacity?
+  - How do liquidity coverage and stable funding requirements interact with intraday settlement needs?
+  - How do credit losses, deposit runs and funding costs interact during stress?
+
+LANES
+
+  Credit management [credit]
+  Treasury [treasury]
+  Payment operations [payments]
+  Accounting [accounting]
+
+FLOW NODES
+
+  [start]
+    Type: Start Event
+    Name: New loan application received
+    Documentation:
+      Opening Bank A balance sheet (USD):
+        Loans                  80,000
+        Reserves               10,000
+        Securities             10,000
+        Total assets          100,000
+        Deposits               80,000
+        Borrowing              10,000
+        Equity                 10,000
+        Liabilities + equity  100,000
+
+  [assess]
+    Type: Task
+    Name: Assess credit and capital capacity
+    Lane: Credit management [credit]
+    Documentation:
+      Assume creditworthiness and profitability checks succeed. All loans carry a 100% risk weight, reserves and government securities a zero risk weight, and all equity qualifies as capital. Ignore other risk exposures and deductions. Internal minimum illustrative ratio: 10%.
+        Before: 10,000 / 80,000  = 12.5%
+        After:  10,000 / 100,000 = 10.0%
+      The example meets the threshold exactly, with no headroom. Actual requirements and internal risk appetite may be more restrictive. A $10,000 unprovided loan loss would exhaust opening equity, other things equal.
+
+  [capitalCheck]
+    Type: Exclusive Gateway
+    Name: Capital and credit assessment acceptable?
+    Lane: Credit management [credit]
+    Direction: Diverging
+    Semantics:
+      Selects one outgoing path.
+
+  [decline]
+    Type: Task
+    Name: Decline or reconsider loan
+    Lane: Credit management [credit]
+    Documentation:
+      No loan or deposit is created. Reconsideration, capital raising or reducing other risk exposures is outside scope.
+
+  [rejected]
+    Type: End Event
+    Name: Loan not approved
+
+  [forecast]
+    Type: Task
+    Name: Forecast settlement and funding needs
+    Lane: Treasury [treasury]
+    Documentation:
+      Expected outgoing payment: $20,000. Available reserves: $10,000. Shortfall: $10,000. Assume no offsetting incoming payments and no overdraft. Actual treasury forecasts also address liquidity buffers, stress scenarios and funding maturity.
+
+  [liquidityCheck]
+    Type: Exclusive Gateway
+    Name: Sufficient planned settlement liquidity?
+    Lane: Treasury [treasury]
+    Direction: Diverging
+    Semantics:
+      Selects one outgoing path.
+
+  [obtain]
+    Type: Subprocess
+    Name: Arrange additional settlement liquidity
+    Lane: Treasury [treasury]
+    Internal Process: Undefined
+    Documentation:
+      Illustrative successful path: borrow $10,000 of reserves from another commercial bank. Bank A debits reserves and credits borrowing by $10,000. The lender transfers existing reserves and records an interbank loan; aggregate reserves do not change. Bank A equity is unchanged. Central bank borrowing, securities sales and incoming deposits are alternative mechanisms with different accounting effects. Funding costs, collateral, counterparty limits and maturity matter. Internal funding arrangements are not modeled.
+    Open Questions:
+      - What collateral, pricing and counterparty limits
+        determine funding availability?
+      - How much liquidity should be retained after
+        settlement?
+
+  [fundingCheck]
+    Type: Exclusive Gateway
+    Name: Funding obtained and plan acceptable?
+    Lane: Treasury [treasury]
+    Direction: Diverging
+    Semantics:
+      Selects one outgoing path.
+
+  [defer]
+    Type: Task
+    Name: Defer loan origination
+    Lane: Treasury [treasury]
+    Documentation:
+      No new loan or deposit is created in this illustrative policy path. Any separate funding transactions already completed remain subject to their own terms.
+
+  [deferred]
+    Type: End Event
+    Name: Loan deferred
+
+  [merge]
+    Type: Exclusive Gateway
+    Name: Liquidity plan accepted
+    Direction: Converging
+    Semantics:
+      Continues on an incoming path without synchronization.
+
+  [originate]
+    Type: Task
+    Name: Originate approved loan
+    Lane: Credit management [credit]
+    Documentation:
+      Bank A debits loan assets and credits borrower deposits by $20,000. Equity and reserves do not change at origination. In the funded example, reserves are now $20,000 and borrowing is $20,000.
+
+  [settle]
+    Type: Task
+    Name: Settle borrower payment to Bank B
+    Lane: Payment operations [payments]
+    Documentation:
+      Bank A reduces borrower deposits and reserves by $20,000; Bank B increases reserves and recipient deposits by $20,000. Aggregate reserves remain unchanged for this interbank-funded example. Aggregate non-bank deposits remain $20,000 higher than before origination.
+
+  [complete]
+    Type: End Event
+    Name: Loan funded and payment settled
+    Lane: Accounting [accounting]
+    Documentation:
+      Closing Bank A balance sheet for the successful interbank borrowing path (USD):
+        Loans                 100,000
+        Reserves                    0
+        Securities             10,000
+        Total assets          110,000
+        Deposits               80,000
+        Borrowing              20,000
+        Equity                 10,000
+        Liabilities + equity  110,000
+
+      Capital ratio remains 10% under the assumed risk weights. Zero remaining reserves are an arithmetic illustration, not a recommended operating target or proof of regulatory liquidity compliance. The path assumes the simplified transaction can settle; actual bank policy could require additional funding or reject the loan. The bank retains the loan asset and must repay its funding.
+
+SEQUENCE FLOWS
+
+  [f1]
+    New loan application received [start]
+      -> Assess credit and capital capacity [assess]
+
+  [f2]
+    Assess credit and capital capacity [assess]
+      -> Capital and credit assessment acceptable? [capitalCheck]
+
+  [f3]
+    Capital and credit assessment acceptable? [capitalCheck]
+      -> Decline or reconsider loan [decline]
+    Condition:
+      Assessment unacceptable
+
+  [f4]
+    Decline or reconsider loan [decline]
+      -> Loan not approved [rejected]
+
+  [f5]
+    Capital and credit assessment acceptable? [capitalCheck]
+      -> Forecast settlement and funding needs [forecast]
+    Condition:
+      Assessment acceptable
+
+  [f6]
+    Forecast settlement and funding needs [forecast]
+      -> Sufficient planned settlement liquidity? [liquidityCheck]
+
+  [f7]
+    Sufficient planned settlement liquidity? [liquidityCheck]
+      -> Liquidity plan accepted [merge]
+    Condition:
+      Sufficient liquidity
+
+  [f8]
+    Sufficient planned settlement liquidity? [liquidityCheck]
+      -> Arrange additional settlement liquidity [obtain]
+    Condition:
+      Liquidity shortfall
+
+  [f9]
+    Arrange additional settlement liquidity [obtain]
+      -> Funding obtained and plan acceptable? [fundingCheck]
+
+  [f10]
+    Funding obtained and plan acceptable? [fundingCheck]
+      -> Liquidity plan accepted [merge]
+    Condition:
+      Funding plan acceptable
+
+  [f11]
+    Funding obtained and plan acceptable? [fundingCheck]
+      -> Defer loan origination [defer]
+    Condition:
+      Funding plan unacceptable
+
+  [f12]
+    Defer loan origination [defer]
+      -> Loan deferred [deferred]
+
+  [f13]
+    Liquidity plan accepted [merge]
+      -> Originate approved loan [originate]
+
+  [f14]
+    Originate approved loan [originate]
+      -> Settle borrower payment to Bank B [settle]
+
+  [f15]
+    Settle borrower payment to Bank B [settle]
+      -> Loan funded and payment settled [complete]
+
+
+==================================================
+
+SUBPROCESS: Arrange additional settlement liquidity
+ID: obtain
+PATH: Bank Capital and Liquidity [bankCapitalLiquidity]
+      > Arrange additional settlement liquidity [obtain]
+
+DOCUMENTATION
+
+  Illustrative successful path: borrow $10,000 of reserves from another commercial bank. Bank A debits reserves and credits borrowing by $10,000. The lender transfers existing reserves and records an interbank loan; aggregate reserves do not change. Bank A equity is unchanged. Central bank borrowing, securities sales and incoming deposits are alternative mechanisms with different accounting effects. Funding costs, collateral, counterparty limits and maturity matter. Internal funding arrangements are not modeled.
+
+OPEN QUESTIONS
+
+  - What collateral, pricing and counterparty limits determine funding availability?
+  - How much liquidity should be retained after settlement?
+
+INTERNAL PROCESS
+
+  Undefined.
