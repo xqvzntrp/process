@@ -72,11 +72,11 @@ DOCUMENTATION
     International investment position: stock of external assets and liabilities at a point in time.
 
   Open question review:
-    The original collection contains 41 questions. Three are answered within the teaching scope by later models and their original wording and answers are retained in documentation at their original locations. Revision 1.1 answers one additional question about defaults and write-offs in Model 004. Revision 1.2 answers the interaction of credit losses, deposit runs and funding costs in Model 005. Five original questions are now answered within teaching scope; 36 remain as question elements, including partially addressed questions whose detailed mechanisms are unresolved. No question lifecycle metadata or identifiers are introduced.
+    The original collection contains 41 questions. Three are answered within the teaching scope by later models and their original wording and answers are retained in documentation at their original locations. Revision 1.1 answers one additional question about defaults and write-offs in Model 004. Revision 1.2 answers the interaction of credit losses, deposit runs and funding costs in Model 005. Revision 1.3 answers collateral, pricing and counterparty funding limits in Model 005. Six original questions are now answered within teaching scope; 35 remain as question elements, including partially addressed questions whose detailed mechanisms are unresolved. No question lifecycle metadata or identifiers are introduced.
     Partially addressed: 001 capital/liquidity/monetary policy and loan approval -> 005 and 006; 002 regulatory constraints -> 005; 003 obtaining reserves -> 005 and 006; cross-currency settlement -> 009; 006 fiscal flows and refinancing -> 007 (reverse repo and implementation details remain open). These cross-references do not imply full resolution.
 
   Suggested investigation priorities (editorial recommendations, not a committed roadmap):
-    1. Bank stress, credit losses, funding and liquidity: 004–005. Revision 1.1 establishes provision and charge-off mechanics; revision 1.2 explains general stress feedback and independent numerical examples. Next investigate collateral, pricing and counterparty limits on funding availability. Detailed stress management, accrual and impaired-loan treatment remain open.
+    1. Bank stress, credit losses, funding and liquidity: 004–005. Revision 1.1 establishes provision and charge-off mechanics; revision 1.2 explains general stress feedback and independent numerical examples. Revision 1.3 explains collateral, pricing and counterparty funding limits. Next investigate how much liquidity should be retained after settlement. Detailed stress management, accrual and impaired-loan treatment remain open.
     2. Payment finality, clearing and settlement infrastructure: 003, 008–009.
     3. Central bank facilities, reserve management, fiscal flows and reverse repos: 006–007.
     4. Market leverage, valuation and institutional investment: 008.
@@ -1256,9 +1256,117 @@ FLOW NODES
     Internal Process: Undefined
     Documentation:
       Illustrative successful path: borrow $10,000 of reserves from another commercial bank. Bank A debits reserves and credits borrowing by $10,000. The lender transfers existing reserves and records an interbank loan; aggregate reserves do not change. Bank A equity is unchanged. Central bank borrowing, securities sales and incoming deposits are alternative mechanisms with different accounting effects. Funding costs, collateral, counterparty limits and maturity matter. Internal funding arrangements are not modeled.
+
+      Question answered within teaching scope (original wording): What collateral, pricing and counterparty limits determine funding availability?
+
+      Answer: Funding availability depends on lender willingness, borrower creditworthiness, eligible collateral, collateral valuation, existing exposures, contractual terms, pricing, maturity and operational readiness. Funding capacity is distinct from book equity and the recorded value of financial assets.
+
+      Revision 1.3 - Funding availability and collateral.
+
+      Unsecured funding:
+      The lender assesses the borrowing institution without relying on a specific pledged asset. Capitalization, asset quality, existing exposures, repayment prospects, maturity and the lender's own liquidity position influence availability. An existing funding relationship does not guarantee continued access.
+
+      Secured funding:
+      Collateral reduces certain lender risks but does not eliminate counterparty, market, legal or operational risk. Eligibility and valuation depend on the selected lender or facility. A haircut reduces the assessed collateral value used to determine borrowing capacity; it is not itself an accounting expense or realized loss.
+
+      Illustrative single-facility calculation (USD):
+        Available eligible collateral value       10,000
+        Haircut                                      20%
+        Collateral-supported borrowing             8,000
+        Counterparty exposure limit               12,000
+        Existing counterparty exposure             5,000
+        Remaining exposure capacity                7,000
+        Maximum additional borrowing               7,000
+        Required additional funding               10,000
+        Remaining funding shortfall                3,000
+
+      Simplified relationships:
+        H = max(0, exposure limit - existing exposure)
+        C = eligible available collateral value * (1 - haircut)
+        Maximum additional secured borrowing = min(H, C)
+
+      These relationships are teaching deductions, not a regulatory exposure calculation or a lending commitment. They assume compatible exposure measurements, no competing claims on available collateral, lender willingness and timely operational access. Actual exposure measures and contractual limits may be more complex. Usable funding also requires lender willingness, acceptable pricing and maturity, and timely settlement; these cannot be established from the formula alone.
+
+      Asset encumbrance:
+      Assets already committed to other obligations may be unavailable for new funding. Avoid counting the same collateral capacity against multiple facilities. Excess collateral, release and substitution rights depend on contractual arrangements. Pre-positioned collateral without outstanding borrowing is distinct from collateral securing an existing obligation.
+
+      Illustration: securities worth USD 30,000 include 15,000 already encumbered and a separate 5,000 ineligible for the selected facility. Remaining eligible available value is 10,000. A 20% haircut supports at most 8,000 before applying other constraints.
+
+      Secured borrowing accounting:
+      Independent alternative to the existing successful Model 005 funding path. Use its opening balance sheet. Assume its USD 10,000 securities portfolio has equal market and carrying values, is unencumbered and eligible, with a 20% haircut and sufficient counterparty headroom. Existing borrowing does not encumber these securities.
+
+      This secured-loan example is separate from the earlier 7,000 counterparty-limit example: here headroom is assumed sufficient for the full 8,000. Bank A borrows USD 8,000 from Bank B against the securities. The pledge does not require derecognition of the assets.
+
+        Bank A (USD)              Opening    After borrowing
+        Loans                      80,000             80,000
+        Reserves                   10,000             18,000
+        Securities                 10,000             10,000
+        Total assets              100,000            108,000
+        Deposits                   80,000             80,000
+        Borrowing                  10,000             18,000
+        Equity                     10,000             10,000
+        Liabilities + equity      100,000            108,000
+
+      Bank A: debit reserves 8,000; credit secured borrowing 8,000.
+      Bank B: debit secured interbank loan 8,000; credit reserves 8,000.
+
+      Principal repayment (separate later transaction): Bank A debits secured borrowing 8,000 and credits reserves 8,000; Bank B debits reserves 8,000 and credits its secured loan asset 8,000. Assume Bank A has sufficient reserves at maturity and interest is accounted for separately. Principal repayment redistributes reserves and reduces the borrowing/loan claims without directly changing equity or aggregate customer deposits. Release of the collateral follows the agreement and need not itself change the securities carrying amount. This repayment illustration precedes any new customer loan or outgoing payment in the alternative example.
+
+      The securities remain recorded by Bank A but are encumbered. Neither aggregate non-bank deposits nor aggregate reserves change. Equity is unchanged. The haircut is not a loss.
+
+      The expected outgoing customer payment of USD 20,000 still requires another 2,000 of reserves. Sufficient asset ownership does not establish sufficient funding capacity. The original successful funding path retains its own assumptions.
+
+      Collateral stress:
+      Independent example: outstanding borrowing of USD 8,000 is initially supported by collateral worth 10,000 at a 20% haircut. The collateral value subsequently declines to 8,000 and the required haircut increases to 30%.
+
+        Initial collateral-supported borrowing     8,000
+        Revised collateral-supported borrowing     5,600
+        Outstanding borrowing                      8,000
+        Funding deficiency                         2,400
+
+      If the revised requirements apply to the existing obligation, the lender may require partial repayment or additional collateral according to contractual terms. Repayment of 2,400 or additional equally eligible collateral worth approximately 3,428.57 would satisfy the simplified revised collateral requirement. These are alternative remedies. If collateral is supplied in dollar cents, round the illustrative additional value up to 3,428.58 to cover the requirement; actual assets, valuation and rounding rules may differ.
+
+      Changes in collateral valuation and haircuts affect funding capacity. Accounting remeasurement of collateral is a separate question. The haircut change itself does not reduce recorded equity.
+
+      Pricing and maturity:
+      Funding rates reflect prevailing interest rates, borrower risk, collateral characteristics, maturity and market conditions. A USD 10,000 borrowing at an illustrative annual rate of 5% incurs 500 of annualized interest expense, assuming an unchanged balance and rate and excluding fees. At 8%, the corresponding expense is 800.
+
+      Short-term borrowing used to finance longer-term assets creates refinancing risk. Performing assets do not guarantee that their funding can be renewed. An available funding amount may be unacceptable because of cost, maturity or other terms.
+
+      Connection to Revision 1.2:
+      Credit losses and deposit withdrawals may increase funding needs while credit limits decline, haircuts rise or collateral values deteriorate. Funding capacity may fall without an immediate accounting loss. Additional collateral demands, repayment requirements, expensive refinancing and asset sales can reinforce stress. These relationships are conditional and not a universal sequence.
+
+      Connection to Model 006:
+      Central bank borrowing increases aggregate reserves in the modeled currency system, whereas domestic interbank borrowing redistributes existing reserves. Both increase the borrowing institution's liabilities without directly restoring equity. Ordinary US discount window advances require acceptable collateral, appropriate facility eligibility and operational arrangements.
+
+      Internal funding arrangements remain unmodeled. Institution-specific limits, collateral schedules, legal arrangements, actual market rates, prudential requirements and required liquidity buffers are not determined here.
+
+      All amounts, rates and haircuts are independent teaching assumptions, not reported bank data, current facility terms or regulatory thresholds.
+
+      Source scope: reviewed 2026-11-29. Federal Reserve guidance supports liquidity planning, collateral valuation and operational readiness; Basel counterparty guidance supports assessment and exposure controls. The New York Fed repo speech describes risk-management practices, not mandatory haircuts for all repo trades. The BIS/FSI margin-call summary concerns non-bank financial intermediation; it provides cross-sector context, not bank-specific requirements. The numerical formulas and accounting entries are independent teaching deductions. A central bank margin may be quoted as the retained lendable percentage of collateral value; the haircut h used here is the deduction, so an 80% lendable margin corresponds to a 20% haircut.
+
+      Sources:
+      Federal Reserve, Interagency Policy Statement on Funding and Liquidity Risk Management:
+      https://www.federalreserve.gov/frrs/guidance/interagency-policy-statement-on-funding-and-liquidity-risk-management.htm
+
+      Federal Reserve, Discount Window:
+      https://www.federalreserve.gov/monetarypolicy/discountrate.htm
+
+      Federal Reserve, Discount Window Readiness:
+      https://www.federalreserve.gov/monetarypolicy/discount-window-readiness.htm
+
+      Basel Committee, Counterparty Credit Risk:
+      https://www.bis.org/committees/bcbs/basel-consolidated-guidelines/module/cri/40
+
+      Federal Reserve Bank of New York, Best Practices in U.S. Treasury Repo Markets:
+      https://www.newyorkfed.org/newsevents/speeches/2025/nor250624
+
+      BIS, Liquidity Preparedness for Margin and Collateral Calls:
+      https://www.bis.org/publications/fsi-summary-liquidity-preparedness-margin-and-collateral-calls-executive-summary
+
+      Federal Reserve Discount Window, Collateral Valuation (institution-specific schedules must be checked separately):
+      https://www.frbdiscountwindow.org/pages/collateral/collateral_valuation
     Open Questions:
-      - What collateral, pricing and counterparty limits
-        determine funding availability?
       - How much liquidity should be retained after
         settlement?
 
@@ -1406,9 +1514,118 @@ DOCUMENTATION
 
   Illustrative successful path: borrow $10,000 of reserves from another commercial bank. Bank A debits reserves and credits borrowing by $10,000. The lender transfers existing reserves and records an interbank loan; aggregate reserves do not change. Bank A equity is unchanged. Central bank borrowing, securities sales and incoming deposits are alternative mechanisms with different accounting effects. Funding costs, collateral, counterparty limits and maturity matter. Internal funding arrangements are not modeled.
 
+  Question answered within teaching scope (original wording): What collateral, pricing and counterparty limits determine funding availability?
+
+  Answer: Funding availability depends on lender willingness, borrower creditworthiness, eligible collateral, collateral valuation, existing exposures, contractual terms, pricing, maturity and operational readiness. Funding capacity is distinct from book equity and the recorded value of financial assets.
+
+  Revision 1.3 - Funding availability and collateral.
+
+  Unsecured funding:
+  The lender assesses the borrowing institution without relying on a specific pledged asset. Capitalization, asset quality, existing exposures, repayment prospects, maturity and the lender's own liquidity position influence availability. An existing funding relationship does not guarantee continued access.
+
+  Secured funding:
+  Collateral reduces certain lender risks but does not eliminate counterparty, market, legal or operational risk. Eligibility and valuation depend on the selected lender or facility. A haircut reduces the assessed collateral value used to determine borrowing capacity; it is not itself an accounting expense or realized loss.
+
+  Illustrative single-facility calculation (USD):
+    Available eligible collateral value       10,000
+    Haircut                                      20%
+    Collateral-supported borrowing             8,000
+    Counterparty exposure limit               12,000
+    Existing counterparty exposure             5,000
+    Remaining exposure capacity                7,000
+    Maximum additional borrowing               7,000
+    Required additional funding               10,000
+    Remaining funding shortfall                3,000
+
+  Simplified relationships:
+    H = max(0, exposure limit - existing exposure)
+    C = eligible available collateral value * (1 - haircut)
+    Maximum additional secured borrowing = min(H, C)
+
+  These relationships are teaching deductions, not a regulatory exposure calculation or a lending commitment. They assume compatible exposure measurements, no competing claims on available collateral, lender willingness and timely operational access. Actual exposure measures and contractual limits may be more complex. Usable funding also requires lender willingness, acceptable pricing and maturity, and timely settlement; these cannot be established from the formula alone.
+
+  Asset encumbrance:
+  Assets already committed to other obligations may be unavailable for new funding. Avoid counting the same collateral capacity against multiple facilities. Excess collateral, release and substitution rights depend on contractual arrangements. Pre-positioned collateral without outstanding borrowing is distinct from collateral securing an existing obligation.
+
+  Illustration: securities worth USD 30,000 include 15,000 already encumbered and a separate 5,000 ineligible for the selected facility. Remaining eligible available value is 10,000. A 20% haircut supports at most 8,000 before applying other constraints.
+
+  Secured borrowing accounting:
+  Independent alternative to the existing successful Model 005 funding path. Use its opening balance sheet. Assume its USD 10,000 securities portfolio has equal market and carrying values, is unencumbered and eligible, with a 20% haircut and sufficient counterparty headroom. Existing borrowing does not encumber these securities.
+
+  This secured-loan example is separate from the earlier 7,000 counterparty-limit example: here headroom is assumed sufficient for the full 8,000. Bank A borrows USD 8,000 from Bank B against the securities. The pledge does not require derecognition of the assets.
+
+    Bank A (USD)              Opening    After borrowing
+    Loans                      80,000             80,000
+    Reserves                   10,000             18,000
+    Securities                 10,000             10,000
+    Total assets              100,000            108,000
+    Deposits                   80,000             80,000
+    Borrowing                  10,000             18,000
+    Equity                     10,000             10,000
+    Liabilities + equity      100,000            108,000
+
+  Bank A: debit reserves 8,000; credit secured borrowing 8,000.
+  Bank B: debit secured interbank loan 8,000; credit reserves 8,000.
+
+  Principal repayment (separate later transaction): Bank A debits secured borrowing 8,000 and credits reserves 8,000; Bank B debits reserves 8,000 and credits its secured loan asset 8,000. Assume Bank A has sufficient reserves at maturity and interest is accounted for separately. Principal repayment redistributes reserves and reduces the borrowing/loan claims without directly changing equity or aggregate customer deposits. Release of the collateral follows the agreement and need not itself change the securities carrying amount. This repayment illustration precedes any new customer loan or outgoing payment in the alternative example.
+
+  The securities remain recorded by Bank A but are encumbered. Neither aggregate non-bank deposits nor aggregate reserves change. Equity is unchanged. The haircut is not a loss.
+
+  The expected outgoing customer payment of USD 20,000 still requires another 2,000 of reserves. Sufficient asset ownership does not establish sufficient funding capacity. The original successful funding path retains its own assumptions.
+
+  Collateral stress:
+  Independent example: outstanding borrowing of USD 8,000 is initially supported by collateral worth 10,000 at a 20% haircut. The collateral value subsequently declines to 8,000 and the required haircut increases to 30%.
+
+    Initial collateral-supported borrowing     8,000
+    Revised collateral-supported borrowing     5,600
+    Outstanding borrowing                      8,000
+    Funding deficiency                         2,400
+
+  If the revised requirements apply to the existing obligation, the lender may require partial repayment or additional collateral according to contractual terms. Repayment of 2,400 or additional equally eligible collateral worth approximately 3,428.57 would satisfy the simplified revised collateral requirement. These are alternative remedies. If collateral is supplied in dollar cents, round the illustrative additional value up to 3,428.58 to cover the requirement; actual assets, valuation and rounding rules may differ.
+
+  Changes in collateral valuation and haircuts affect funding capacity. Accounting remeasurement of collateral is a separate question. The haircut change itself does not reduce recorded equity.
+
+  Pricing and maturity:
+  Funding rates reflect prevailing interest rates, borrower risk, collateral characteristics, maturity and market conditions. A USD 10,000 borrowing at an illustrative annual rate of 5% incurs 500 of annualized interest expense, assuming an unchanged balance and rate and excluding fees. At 8%, the corresponding expense is 800.
+
+  Short-term borrowing used to finance longer-term assets creates refinancing risk. Performing assets do not guarantee that their funding can be renewed. An available funding amount may be unacceptable because of cost, maturity or other terms.
+
+  Connection to Revision 1.2:
+  Credit losses and deposit withdrawals may increase funding needs while credit limits decline, haircuts rise or collateral values deteriorate. Funding capacity may fall without an immediate accounting loss. Additional collateral demands, repayment requirements, expensive refinancing and asset sales can reinforce stress. These relationships are conditional and not a universal sequence.
+
+  Connection to Model 006:
+  Central bank borrowing increases aggregate reserves in the modeled currency system, whereas domestic interbank borrowing redistributes existing reserves. Both increase the borrowing institution's liabilities without directly restoring equity. Ordinary US discount window advances require acceptable collateral, appropriate facility eligibility and operational arrangements.
+
+  Internal funding arrangements remain unmodeled. Institution-specific limits, collateral schedules, legal arrangements, actual market rates, prudential requirements and required liquidity buffers are not determined here.
+
+  All amounts, rates and haircuts are independent teaching assumptions, not reported bank data, current facility terms or regulatory thresholds.
+
+  Source scope: reviewed 2026-11-29. Federal Reserve guidance supports liquidity planning, collateral valuation and operational readiness; Basel counterparty guidance supports assessment and exposure controls. The New York Fed repo speech describes risk-management practices, not mandatory haircuts for all repo trades. The BIS/FSI margin-call summary concerns non-bank financial intermediation; it provides cross-sector context, not bank-specific requirements. The numerical formulas and accounting entries are independent teaching deductions. A central bank margin may be quoted as the retained lendable percentage of collateral value; the haircut h used here is the deduction, so an 80% lendable margin corresponds to a 20% haircut.
+
+  Sources:
+  Federal Reserve, Interagency Policy Statement on Funding and Liquidity Risk Management:
+  https://www.federalreserve.gov/frrs/guidance/interagency-policy-statement-on-funding-and-liquidity-risk-management.htm
+
+  Federal Reserve, Discount Window:
+  https://www.federalreserve.gov/monetarypolicy/discountrate.htm
+
+  Federal Reserve, Discount Window Readiness:
+  https://www.federalreserve.gov/monetarypolicy/discount-window-readiness.htm
+
+  Basel Committee, Counterparty Credit Risk:
+  https://www.bis.org/committees/bcbs/basel-consolidated-guidelines/module/cri/40
+
+  Federal Reserve Bank of New York, Best Practices in U.S. Treasury Repo Markets:
+  https://www.newyorkfed.org/newsevents/speeches/2025/nor250624
+
+  BIS, Liquidity Preparedness for Margin and Collateral Calls:
+  https://www.bis.org/publications/fsi-summary-liquidity-preparedness-margin-and-collateral-calls-executive-summary
+
+  Federal Reserve Discount Window, Collateral Valuation (institution-specific schedules must be checked separately):
+  https://www.frbdiscountwindow.org/pages/collateral/collateral_valuation
+
 OPEN QUESTIONS
 
-  - What collateral, pricing and counterparty limits determine funding availability?
   - How much liquidity should be retained after settlement?
 
 INTERNAL PROCESS

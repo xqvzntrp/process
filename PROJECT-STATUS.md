@@ -9,24 +9,25 @@ retain historical software acceptance records unchanged.
 |---|---|
 | Core software | Version 1.0 — accepted and frozen |
 | Maven artifact version | `1.0-SNAPSHOT` (unchanged) |
-| Financial knowledge revision | 1.2 |
+| Financial knowledge revision | 1.3 |
 | Knowledge baseline tag | `financial-knowledge-v1.0` |
-| Latest knowledge commit | Revision 1.2; resolve with `git log -1 --format=%H -- examples/financial-system/global-financial-system.xml` |
+| Latest knowledge commit | Revision 1.3; resolve with `git log -1 --format=%H -- examples/financial-system/global-financial-system.xml` |
 | Financial subjects | 9 top-level subprocesses in the consolidated model |
 | Original open questions | 41, as recorded in consolidated documentation |
-| Answered questions | 5 within teaching scope, as recorded in consolidated documentation |
-| Remaining open questions | 36 XML `oq:question` elements |
-| Next intended knowledge revision | 1.3 — not yet created |
-| Next investigation | What collateral, pricing and counterparty limits determine funding availability? |
+| Answered questions | 6 within teaching scope, as recorded in consolidated documentation |
+| Remaining open questions | 35 XML `oq:question` elements |
+| Next intended knowledge revision | 1.4 — not yet created |
+| Next investigation | How much liquidity should be retained after settlement? |
 | Official BPMN XSD validation | Unverified |
 
 The latest knowledge commit identifies model content; later documentation commits
 may become repository HEAD without changing the knowledge revision. Counts of
-original and answered questions come from the model's review record; the 36
+original and answered questions come from the model's review record; the 35
 remaining elements and nine subjects were counted in the current XML. The
 `financial-knowledge-v1.0` tag contains 38 remaining questions after three answers;
 revision 1.1 adds the fourth answer, leaving 37. Revision 1.2 adds the fifth
-answer, leaving 36. Partially addressed questions remain open.
+answer, leaving 36. Revision 1.3 adds the sixth answer, leaving 35.
+Partially addressed questions remain open.
 
 Revision 1.1 documents credit-loss provisions and charge-offs in Model 004,
 including the distinction between a write-off and deposit-destroying repayment.
@@ -37,15 +38,36 @@ from equity and ongoing funding expense. The original question is retained with
 its answer in documentation and removed from the open-question elements. The
 process structure, identifiers and individual financial example files are unchanged.
 
-Next investigate the existing Model 005 question about collateral, pricing and
-counterparty limits. Liquidity buffer sizing and regulatory requirements remain
-open. These are learning priorities, not software development commitments.
+Revision 1.3 answers the existing funding-availability question within
+`m005_obtain`, Arrange additional settlement liquidity. Its new documentation
+explains unsecured and secured funding, collateral eligibility, valuation,
+haircuts, encumbrance, exposure headroom, pricing, maturity and operational
+readiness. It includes independent capacity and stress calculations and an
+alternative secured borrowing example using Model 005's opening balance sheet.
+The original question wording is retained with the answer in documentation.
+
+Next investigate the remaining question in the same subprocess: How much
+liquidity should be retained after settlement? Regulatory requirements and
+institution-specific funding arrangements remain open. These are learning
+priorities, not software development commitments.
 
 Revision 1.2 verification: JDK 21 clean Maven build; all seven reference and ten
 financial model outputs checked against their stored printouts; consolidated
 output regenerated and identical on a second run and via its dedicated launcher.
 Existing process structure and all questions except the answered question were
 preserved. Official XSD validation was not performed.
+
+
+Revision 1.3 verification: JDK 21 clean Maven build; all seven reference and ten
+financial model outputs matched their stored printouts after regeneration of the
+consolidated output. Two consolidated runs were byte-for-byte identical, and the
+dedicated launcher produced the same output. Nine subjects and 35 question
+elements were verified; only the answered funding question was removed. All
+identifiers, flows, lanes, conditions and other questions were preserved against
+Revision 1.2. Capacity arithmetic and secured-loan balance sheets were checked.
+Only consolidated XML, its printout, README and this status changed. Core software,
+individual models and historical baselines remain unchanged. Official BPMN XSD
+validation was not performed.
 
 ## Authoritative artifacts
 
