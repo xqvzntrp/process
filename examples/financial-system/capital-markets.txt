@@ -1,0 +1,283 @@
+PROCESS: Capital Markets
+ID: capitalMarkets
+PATH: Capital Markets [capitalMarkets]
+
+DOCUMENTATION
+
+  Purpose: Explain primary financing, secondary trading, investment income and valuation, distinguishing financial claims from money.
+
+  Scope: independent domestic USD teaching cases involving non-bank companies and investors using existing deposits. Assume sufficient funds, authorized transactions, no fees, taxes, new bank credit or central bank intervention. Bonds issued and redeemed at par. Settlement intermediaries and accrual timing are abstracted. Cases are not cumulative unless stated.
+
+  Primary issuance supplies funds to an issuer; secondary trading transfers existing claims. Equity is a residual ownership interest; bonds are contractual debt claims. Market prices need not equal issuer accounting values. Brokers facilitate trades; exchanges organize trading; clearing entities reconcile or net obligations; custodians and securities depositories maintain holdings and support settlement. Actual roles vary.
+
+  Sources:
+  SEC Investor.gov, Primary and secondary market glossary
+  https://www.investor.gov/introduction-investing/investing-basics/glossary/all
+  SEC Investor.gov, Stocks
+  https://www.investor.gov/introduction-investing/investing-basics/investment-products/stocks
+  SEC Investor.gov, Bonds
+  https://www.investor.gov/introduction-investing/investing-basics/investment-products/bonds-or-fixed-income-products/bonds
+  SEC, Shortening the Securities Transaction Settlement Cycle
+  https://www.sec.gov/investment/settlement-cycle-small-entity-compliance-guide-15c6-1-15c6-2-204-2
+  SEC Investor.gov, Market Capitalization
+  https://www.investor.gov/introduction-investing/investing-basics/glossary/market-capitalization
+
+OPEN QUESTIONS
+
+  - How do leveraged securities purchases and dealer financing affect deposits and credit?
+  - How do interest rates, expected earnings and risk premiums affect security prices?
+  - How do institutional investors and funds pool savings and manage liquidity?
+
+LANES
+
+  Corporate finance [issuer]
+  Investors and market intermediaries [market]
+  Accounting and review [reviewLane]
+
+FLOW NODES
+
+  [start]
+    Type: Start Event
+    Name: Capital market activity considered
+
+  [assess]
+    Type: Task
+    Name: Identify financing or investment objective
+    Lane: Corporate finance [issuer]
+    Documentation:
+      Distinguish raising new funds, trading existing claims, servicing claims and measuring valuation. All examples are independent.
+
+  [choose]
+    Type: Exclusive Gateway
+    Name: Which activity is illustrated?
+    Lane: Corporate finance [issuer]
+    Direction: Diverging
+    Semantics:
+      Selects one outgoing path.
+
+  [equity]
+    Type: Task
+    Name: Issue new corporate shares
+    Lane: Corporate finance [issuer]
+    Documentation:
+      Company issues 10,000 new shares at $10 each to a non-bank investor using existing deposits.
+        Company: debit deposits 100,000; credit contributed equity 100,000.
+        Investor: debit equity investment 100,000; credit deposits 100,000.
+        Aggregate deposits and reserves unchanged; issuer cash +100,000; issuer debt unchanged.
+      Equity holders bear residual risk; dividends are not generally contractual like bond interest. Existing shareholders may be diluted. No immediate bank loan or deposit creation occurs.
+
+  [bond]
+    Type: Task
+    Name: Issue new corporate bonds
+    Lane: Corporate finance [issuer]
+    Documentation:
+      Company issues 100,000 of bonds at par to a non-bank investor.
+        Company: debit deposits 100,000; credit bonds payable 100,000.
+        Investor: debit bonds 100,000; credit deposits 100,000.
+        Aggregate deposits and reserves unchanged; issuer cash and debt +100,000.
+      Illustrative annual coupon 5% = 5,000. Actual bonds may differ in maturity, seniority, collateral and coupon structure. Bank loan origination in Model 001 instead creates deposits and a bank loan asset.
+
+  [trade]
+    Type: Subprocess
+    Name: Arrange secondary market trade
+    Lane: Investors and market intermediaries [market]
+    Internal Process: Undefined
+    Documentation:
+      Investor A buys existing shares from Investor B for 25,000. Assume both are non-banks and seller carrying value equals sale price. Broker, venue, clearing and custody mechanics are not yet modeled. Trade execution establishes obligations; settlement delivers securities and funds. Standard settlement for most covered US broker-dealer transactions became T+1 on May 28, 2024; exceptions apply.
+    Open Questions:
+      - How do clearing, netting, delivery versus
+        payment and settlement failures work?
+
+  [settle]
+    Type: Task
+    Name: Settle secondary trade
+    Lane: Investors and market intermediaries [market]
+    Documentation:
+      Buyer deposits -25,000; securities +25,000. Seller deposits +25,000; securities -25,000. Issuer receives no funds and issues no new shares.
+      If accounts are at different banks, the payment leg can redistribute reserves as in Model 003. Aggregate reserves and deposits remain unchanged. Delivery versus payment links securities delivery to payment to reduce principal risk; exact settlement infrastructure is abstracted.
+
+  [dividend]
+    Type: Task
+    Name: Pay shareholder dividend
+    Lane: Corporate finance [issuer]
+    Documentation:
+      Company pays 4,000 cash dividend to non-bank shareholders from existing deposits. Assume declaration and payment combined for teaching.
+        Company: debit retained earnings 4,000; credit deposits 4,000.
+        Investors: debit deposits 4,000; credit dividend income 4,000 (simplified).
+        Aggregate deposits and reserves unchanged; issuer equity -4,000.
+      Dividend distribution is not a new share issue or new bank lending.
+
+  [interest]
+    Type: Task
+    Name: Pay corporate bond interest
+    Lane: Corporate finance [issuer]
+    Documentation:
+      Company pays annual coupon of 5,000 on 100,000 principal at 5%. Assume interest recognized at payment.
+        Company: debit interest expense 5,000; credit deposits 5,000.
+        Investor: debit deposits 5,000; credit interest income 5,000.
+        Aggregate deposits and reserves unchanged; issuer debt principal unchanged; issuer earnings -5,000 before taxes.
+
+  [redeem]
+    Type: Task
+    Name: Redeem corporate bond principal
+    Lane: Corporate finance [issuer]
+    Documentation:
+      Company repays 100,000 principal at par from existing deposits to non-bank holder.
+        Company: debit bonds payable 100,000; credit deposits 100,000.
+        Investor: debit deposits 100,000; credit bonds 100,000.
+        Aggregate deposits and reserves unchanged; corporate debt -100,000.
+      Contrast Model 004: repayment of bank-created loan principal reduces bank loan assets and deposit liabilities. Corporate bond repayment here transfers existing deposits rather than extinguishing them.
+
+  [value]
+    Type: Task
+    Name: Observe market valuation change
+    Lane: Accounting and review [reviewLane]
+    Documentation:
+      Independent listed company with 100,000 outstanding shares. Quoted price rises from $10 to $12, with no new shares issued.
+        Opening market capitalization  1,000,000
+        Closing market capitalization  1,200,000
+        Change                           200,000
+      A marginal trade or quote can reprice all outstanding shares; the valuation change itself requires no corresponding 200,000 cash transfer. Any underlying trade is separate. No direct change to aggregate deposits, reserves, issuer cash, debt or book equity from the price change alone. Unrealized gains may affect investor accounting according to applicable rules. Market capitalization is not cash available for all shareholders to withdraw at once.
+
+  [merge]
+    Type: Exclusive Gateway
+    Name: Illustrative activity completed
+    Lane: Accounting and review [reviewLane]
+    Direction: Converging
+    Semantics:
+      Continues on an incoming path without synchronization.
+
+  [review]
+    Type: Task
+    Name: Review financing and monetary effects
+    Lane: Accounting and review [reviewLane]
+    Documentation:
+      Independent changes in USD:
+        Activity             Issuer cash   Issuer debt   Deposits   Reserves
+        Equity issuance         +100,000             0          0          0
+        Bond issuance           +100,000      +100,000          0          0
+        Secondary trade               0             0          0          0
+        Dividend                  -4,000             0          0          0
+        Bond interest             -5,000             0          0          0
+        Bond redemption         -100,000      -100,000          0          0
+        Price change                   0             0          0          0
+      All deposit and reserve columns are aggregate changes. Individual balances may change. Bank financing, central bank purchases, fees and other transactions can change these results.
+
+  [end]
+    Type: End Event
+    Name: Capital market activity understood
+    Lane: Accounting and review [reviewLane]
+    Documentation:
+      Financing, trading and valuation are distinct. Securities can represent wealth without being money. Market prices and liquidity can influence borrowing, investment and financial stability.
+
+SEQUENCE FLOWS
+
+  [f1]
+    Capital market activity considered [start]
+      -> Identify financing or investment objective [assess]
+
+  [f2]
+    Identify financing or investment objective [assess]
+      -> Which activity is illustrated? [choose]
+
+  [f3]
+    Which activity is illustrated? [choose]
+      -> Issue new corporate shares [equity]
+    Condition:
+      Issue equity
+
+  [f4]
+    Which activity is illustrated? [choose]
+      -> Issue new corporate bonds [bond]
+    Condition:
+      Issue bonds
+
+  [f5]
+    Which activity is illustrated? [choose]
+      -> Arrange secondary market trade [trade]
+    Condition:
+      Trade existing securities
+
+  [f6]
+    Which activity is illustrated? [choose]
+      -> Pay shareholder dividend [dividend]
+    Condition:
+      Pay dividend
+
+  [f7]
+    Which activity is illustrated? [choose]
+      -> Pay corporate bond interest [interest]
+    Condition:
+      Pay bond interest
+
+  [f8]
+    Which activity is illustrated? [choose]
+      -> Redeem corporate bond principal [redeem]
+    Condition:
+      Redeem bond principal
+
+  [f9]
+    Which activity is illustrated? [choose]
+      -> Observe market valuation change [value]
+    Condition:
+      Observe valuation change
+
+  [f10]
+    Arrange secondary market trade [trade]
+      -> Settle secondary trade [settle]
+
+  [f11]
+    Issue new corporate shares [equity]
+      -> Illustrative activity completed [merge]
+
+  [f12]
+    Issue new corporate bonds [bond]
+      -> Illustrative activity completed [merge]
+
+  [f13]
+    Settle secondary trade [settle]
+      -> Illustrative activity completed [merge]
+
+  [f14]
+    Pay shareholder dividend [dividend]
+      -> Illustrative activity completed [merge]
+
+  [f15]
+    Pay corporate bond interest [interest]
+      -> Illustrative activity completed [merge]
+
+  [f16]
+    Redeem corporate bond principal [redeem]
+      -> Illustrative activity completed [merge]
+
+  [f17]
+    Observe market valuation change [value]
+      -> Illustrative activity completed [merge]
+
+  [f18]
+    Illustrative activity completed [merge]
+      -> Review financing and monetary effects [review]
+
+  [f19]
+    Review financing and monetary effects [review]
+      -> Capital market activity understood [end]
+
+
+==================================================
+
+SUBPROCESS: Arrange secondary market trade
+ID: trade
+PATH: Capital Markets [capitalMarkets]
+      > Arrange secondary market trade [trade]
+
+DOCUMENTATION
+
+  Investor A buys existing shares from Investor B for 25,000. Assume both are non-banks and seller carrying value equals sale price. Broker, venue, clearing and custody mechanics are not yet modeled. Trade execution establishes obligations; settlement delivers securities and funds. Standard settlement for most covered US broker-dealer transactions became T+1 on May 28, 2024; exceptions apply.
+
+OPEN QUESTIONS
+
+  - How do clearing, netting, delivery versus payment and settlement failures work?
+
+INTERNAL PROCESS
+
+  Undefined.

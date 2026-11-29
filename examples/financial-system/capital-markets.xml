@@ -1,0 +1,177 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:oq="urn:process-understanding:open-questions" targetNamespace="urn:financial-system:capital-markets">
+  <bpmn:process id="capitalMarkets" name="Capital Markets" isExecutable="false">
+    <bpmn:documentation>
+      Purpose: Explain primary financing, secondary trading, investment income and valuation, distinguishing financial claims from money.
+      
+      Scope: independent domestic USD teaching cases involving non-bank companies and investors using existing deposits. Assume sufficient funds, authorized transactions, no fees, taxes, new bank credit or central bank intervention. Bonds issued and redeemed at par. Settlement intermediaries and accrual timing are abstracted. Cases are not cumulative unless stated.
+      
+      Primary issuance supplies funds to an issuer; secondary trading transfers existing claims. Equity is a residual ownership interest; bonds are contractual debt claims. Market prices need not equal issuer accounting values. Brokers facilitate trades; exchanges organize trading; clearing entities reconcile or net obligations; custodians and securities depositories maintain holdings and support settlement. Actual roles vary.
+      
+      Sources:
+      SEC Investor.gov, Primary and secondary market glossary
+      https://www.investor.gov/introduction-investing/investing-basics/glossary/all
+      SEC Investor.gov, Stocks
+      https://www.investor.gov/introduction-investing/investing-basics/investment-products/stocks
+      SEC Investor.gov, Bonds
+      https://www.investor.gov/introduction-investing/investing-basics/investment-products/bonds-or-fixed-income-products/bonds
+      SEC, Shortening the Securities Transaction Settlement Cycle
+      https://www.sec.gov/investment/settlement-cycle-small-entity-compliance-guide-15c6-1-15c6-2-204-2
+      SEC Investor.gov, Market Capitalization
+      https://www.investor.gov/introduction-investing/investing-basics/glossary/market-capitalization
+    </bpmn:documentation>
+    <bpmn:extensionElements>
+      <oq:question>How do leveraged securities purchases and dealer financing affect deposits and credit?</oq:question>
+      <oq:question>How do interest rates, expected earnings and risk premiums affect security prices?</oq:question>
+      <oq:question>How do institutional investors and funds pool savings and manage liquidity?</oq:question>
+    </bpmn:extensionElements>
+    <bpmn:laneSet id="roles">
+      <bpmn:lane id="issuer" name="Corporate finance">
+        <bpmn:flowNodeRef>assess</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>choose</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>equity</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>bond</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>dividend</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>interest</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>redeem</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="market" name="Investors and market intermediaries">
+        <bpmn:flowNodeRef>trade</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>settle</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="reviewLane" name="Accounting and review">
+        <bpmn:flowNodeRef>value</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>merge</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>review</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>end</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="start" name="Capital market activity considered" />
+    <bpmn:task id="assess" name="Identify financing or investment objective">
+      <bpmn:documentation>
+      Distinguish raising new funds, trading existing claims, servicing claims and measuring valuation. All examples are independent.
+    </bpmn:documentation>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="choose" name="Which activity is illustrated?" gatewayDirection="Diverging" />
+    <bpmn:task id="equity" name="Issue new corporate shares">
+      <bpmn:documentation>
+      Company issues 10,000 new shares at $10 each to a non-bank investor using existing deposits.
+        Company: debit deposits 100,000; credit contributed equity 100,000.
+        Investor: debit equity investment 100,000; credit deposits 100,000.
+        Aggregate deposits and reserves unchanged; issuer cash +100,000; issuer debt unchanged.
+      Equity holders bear residual risk; dividends are not generally contractual like bond interest. Existing shareholders may be diluted. No immediate bank loan or deposit creation occurs.
+    </bpmn:documentation>
+    </bpmn:task>
+    <bpmn:task id="bond" name="Issue new corporate bonds">
+      <bpmn:documentation>
+      Company issues 100,000 of bonds at par to a non-bank investor.
+        Company: debit deposits 100,000; credit bonds payable 100,000.
+        Investor: debit bonds 100,000; credit deposits 100,000.
+        Aggregate deposits and reserves unchanged; issuer cash and debt +100,000.
+      Illustrative annual coupon 5% = 5,000. Actual bonds may differ in maturity, seniority, collateral and coupon structure. Bank loan origination in Model 001 instead creates deposits and a bank loan asset.
+    </bpmn:documentation>
+    </bpmn:task>
+    <bpmn:subProcess id="trade" name="Arrange secondary market trade">
+      <bpmn:documentation>
+      Investor A buys existing shares from Investor B for 25,000. Assume both are non-banks and seller carrying value equals sale price. Broker, venue, clearing and custody mechanics are not yet modeled. Trade execution establishes obligations; settlement delivers securities and funds. Standard settlement for most covered US broker-dealer transactions became T+1 on May 28, 2024; exceptions apply.
+    </bpmn:documentation>
+      <bpmn:extensionElements>
+        <oq:question>How do clearing, netting, delivery versus payment and settlement failures work?</oq:question>
+      </bpmn:extensionElements>
+    </bpmn:subProcess>
+    <bpmn:task id="settle" name="Settle secondary trade">
+      <bpmn:documentation>
+      Buyer deposits -25,000; securities +25,000. Seller deposits +25,000; securities -25,000. Issuer receives no funds and issues no new shares.
+      If accounts are at different banks, the payment leg can redistribute reserves as in Model 003. Aggregate reserves and deposits remain unchanged. Delivery versus payment links securities delivery to payment to reduce principal risk; exact settlement infrastructure is abstracted.
+    </bpmn:documentation>
+    </bpmn:task>
+    <bpmn:task id="dividend" name="Pay shareholder dividend">
+      <bpmn:documentation>
+      Company pays 4,000 cash dividend to non-bank shareholders from existing deposits. Assume declaration and payment combined for teaching.
+        Company: debit retained earnings 4,000; credit deposits 4,000.
+        Investors: debit deposits 4,000; credit dividend income 4,000 (simplified).
+        Aggregate deposits and reserves unchanged; issuer equity -4,000.
+      Dividend distribution is not a new share issue or new bank lending.
+    </bpmn:documentation>
+    </bpmn:task>
+    <bpmn:task id="interest" name="Pay corporate bond interest">
+      <bpmn:documentation>
+      Company pays annual coupon of 5,000 on 100,000 principal at 5%. Assume interest recognized at payment.
+        Company: debit interest expense 5,000; credit deposits 5,000.
+        Investor: debit deposits 5,000; credit interest income 5,000.
+        Aggregate deposits and reserves unchanged; issuer debt principal unchanged; issuer earnings -5,000 before taxes.
+    </bpmn:documentation>
+    </bpmn:task>
+    <bpmn:task id="redeem" name="Redeem corporate bond principal">
+      <bpmn:documentation>
+      Company repays 100,000 principal at par from existing deposits to non-bank holder.
+        Company: debit bonds payable 100,000; credit deposits 100,000.
+        Investor: debit deposits 100,000; credit bonds 100,000.
+        Aggregate deposits and reserves unchanged; corporate debt -100,000.
+      Contrast Model 004: repayment of bank-created loan principal reduces bank loan assets and deposit liabilities. Corporate bond repayment here transfers existing deposits rather than extinguishing them.
+    </bpmn:documentation>
+    </bpmn:task>
+    <bpmn:task id="value" name="Observe market valuation change">
+      <bpmn:documentation>
+      Independent listed company with 100,000 outstanding shares. Quoted price rises from $10 to $12, with no new shares issued.
+        Opening market capitalization  1,000,000
+        Closing market capitalization  1,200,000
+        Change                           200,000
+      A marginal trade or quote can reprice all outstanding shares; the valuation change itself requires no corresponding 200,000 cash transfer. Any underlying trade is separate. No direct change to aggregate deposits, reserves, issuer cash, debt or book equity from the price change alone. Unrealized gains may affect investor accounting according to applicable rules. Market capitalization is not cash available for all shareholders to withdraw at once.
+    </bpmn:documentation>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="merge" name="Illustrative activity completed" gatewayDirection="Converging" />
+    <bpmn:task id="review" name="Review financing and monetary effects">
+      <bpmn:documentation>
+      Independent changes in USD:
+        Activity             Issuer cash   Issuer debt   Deposits   Reserves
+        Equity issuance         +100,000             0          0          0
+        Bond issuance           +100,000      +100,000          0          0
+        Secondary trade               0             0          0          0
+        Dividend                  -4,000             0          0          0
+        Bond interest             -5,000             0          0          0
+        Bond redemption         -100,000      -100,000          0          0
+        Price change                   0             0          0          0
+      All deposit and reserve columns are aggregate changes. Individual balances may change. Bank financing, central bank purchases, fees and other transactions can change these results.
+    </bpmn:documentation>
+    </bpmn:task>
+    <bpmn:endEvent id="end" name="Capital market activity understood">
+      <bpmn:documentation>
+      Financing, trading and valuation are distinct. Securities can represent wealth without being money. Market prices and liquidity can influence borrowing, investment and financial stability.
+    </bpmn:documentation>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="f1" sourceRef="start" targetRef="assess" />
+    <bpmn:sequenceFlow id="f2" sourceRef="assess" targetRef="choose" />
+    <bpmn:sequenceFlow id="f3" sourceRef="choose" targetRef="equity">
+      <bpmn:conditionExpression>Issue equity</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="f4" sourceRef="choose" targetRef="bond">
+      <bpmn:conditionExpression>Issue bonds</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="f5" sourceRef="choose" targetRef="trade">
+      <bpmn:conditionExpression>Trade existing securities</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="f6" sourceRef="choose" targetRef="dividend">
+      <bpmn:conditionExpression>Pay dividend</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="f7" sourceRef="choose" targetRef="interest">
+      <bpmn:conditionExpression>Pay bond interest</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="f8" sourceRef="choose" targetRef="redeem">
+      <bpmn:conditionExpression>Redeem bond principal</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="f9" sourceRef="choose" targetRef="value">
+      <bpmn:conditionExpression>Observe valuation change</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="f10" sourceRef="trade" targetRef="settle" />
+    <bpmn:sequenceFlow id="f11" sourceRef="equity" targetRef="merge" />
+    <bpmn:sequenceFlow id="f12" sourceRef="bond" targetRef="merge" />
+    <bpmn:sequenceFlow id="f13" sourceRef="settle" targetRef="merge" />
+    <bpmn:sequenceFlow id="f14" sourceRef="dividend" targetRef="merge" />
+    <bpmn:sequenceFlow id="f15" sourceRef="interest" targetRef="merge" />
+    <bpmn:sequenceFlow id="f16" sourceRef="redeem" targetRef="merge" />
+    <bpmn:sequenceFlow id="f17" sourceRef="value" targetRef="merge" />
+    <bpmn:sequenceFlow id="f18" sourceRef="merge" targetRef="review" />
+    <bpmn:sequenceFlow id="f19" sourceRef="review" targetRef="end" />
+  </bpmn:process>
+</bpmn:definitions>
