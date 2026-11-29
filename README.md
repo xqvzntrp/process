@@ -71,7 +71,7 @@ historical snapshot.
 
 Financial knowledge is revised independently of software. The consolidated
 knowledge baseline is tagged `financial-knowledge-v1.0`; the current knowledge
-revision is 1.1. See [Project status](PROJECT-STATUS.md) for its reference commit
+revision is 1.2. See [Project status](PROJECT-STATUS.md) for its reference commit
 and investigation priorities. A knowledge revision does not require a software
 release or vocabulary change.
 

@@ -69,11 +69,11 @@ Glossary:
   International investment position: stock of external assets and liabilities at a point in time.
 
 Open question review:
-  The original collection contains 41 questions. Three are answered within the teaching scope by later models and their original wording and answers are retained in documentation at their original locations. Revision 1.1 answers one additional question about defaults and write-offs in Model 004. Four original questions are now answered within teaching scope; 37 remain as question elements, including partially addressed questions whose detailed mechanisms are unresolved. No question lifecycle metadata or identifiers are introduced.
+  The original collection contains 41 questions. Three are answered within the teaching scope by later models and their original wording and answers are retained in documentation at their original locations. Revision 1.1 answers one additional question about defaults and write-offs in Model 004. Revision 1.2 answers the interaction of credit losses, deposit runs and funding costs in Model 005. Five original questions are now answered within teaching scope; 36 remain as question elements, including partially addressed questions whose detailed mechanisms are unresolved. No question lifecycle metadata or identifiers are introduced.
   Partially addressed: 001 capital/liquidity/monetary policy and loan approval -&gt; 005 and 006; 002 regulatory constraints -&gt; 005; 003 obtaining reserves -&gt; 005 and 006; cross-currency settlement -&gt; 009; 006 fiscal flows and refinancing -&gt; 007 (reverse repo and implementation details remain open). These cross-references do not imply full resolution.
 
 Suggested investigation priorities (editorial recommendations, not a committed roadmap):
-  1. Bank stress, credit losses, funding and liquidity: 004–005. Revision 1.1 establishes provision and charge-off mechanics; stress, accrual and impaired-loan treatment remain open.
+  1. Bank stress, credit losses, funding and liquidity: 004–005. Revision 1.1 establishes provision and charge-off mechanics; revision 1.2 explains general stress feedback and independent numerical examples. Next investigate collateral, pricing and counterparty limits on funding availability. Detailed stress management, accrual and impaired-loan treatment remain open.
   2. Payment finality, clearing and settlement infrastructure: 003, 008–009.
   3. Central bank facilities, reserve management, fiscal flows and reverse repos: 006–007.
   4. Market leverage, valuation and institutional investment: 008.
@@ -465,10 +465,72 @@ The numerical examples are original illustrative accounting deductions, not repo
       All numerical amounts and thresholds are teaching assumptions, not reported bank data or regulatory advice.
     </bpmn:documentation>
       <bpmn:documentation>Collection model 005. Original file: bank-capital-liquidity.xml. Original process ID: bankCapitalLiquidity. Original target namespace: urn:financial-system:bank-capital-liquidity. IDs are prefixed m005_ in this collection.</bpmn:documentation>
+      <bpmn:documentation>Interaction of credit losses, deposit runs and funding costs — Revision 1.2
+
+Original open question: How do credit losses, deposit runs and funding costs interact during stress?
+
+Answer within teaching scope: these are distinct mechanisms that can reinforce one another. Credit-loss recognition reduces net loans and earnings, hence book equity under the assumptions below, without directly reducing deposits or settlement reserves. A charge-off against an adequate existing allowance does not recognize that loss twice. See Model 004 for the provision/charge-off distinction.
+
+Depositors may respond to concerns about losses, capitalization or viability by transferring balances elsewhere. A run can also begin without loan losses, for example with securities valuation concerns or concentrated runnable funding. The Federal Reserve's April 2023 SVB review illustrates those vulnerabilities; it is not evidence that credit losses caused every bank run. In the interbank-transfer scope here, the paying bank loses reserves and deposit liabilities while the receiving bank gains both. Aggregate customer deposits and reserves are unchanged. Cash withdrawals, Treasury payments and resolution have different accounting and are outside this example.
+
+Borrowing can cover a settlement shortfall but adds a liability without directly replenishing equity. Asset sales can supply reserves while recognizing further losses if proceeds fall below carrying value and the loss has not already reduced equity. The Federal Reserve's August 2024 research connects asset-sale capacity, capital and runnable funding. Positive book equity alone proves neither regulatory capital adequacy nor economic viability. Liquidity support may help a viable bank meet payments; it does not by itself repair a capital deficiency.
+
+Numerical stress illustration (all amounts in USD, not thousands of dollars): independent of the original loan-origination example below and the Model 004 balance sheet. Assume no taxes, loss offsets, fees, other earnings, other transactions or reserve overdrafts. Loan figures are net of allowances; initially assume no allowance. Securities are shown at carrying value. Stage 2 recognizes an additional provision of 6,000. Stage 3 settles a 15,000 deposit transfer to another commercial bank. A further 10,000 transfer is then requested; with only 5,000 reserves and no incoming payments or other available liquidity, the minimum additional settlement funds are 5,000. The next two columns are alternative continuations of Stage 3, not consecutive events or new BPMN branches.
+
+Bank A balance sheets (USD):
+                          Opening  Provision  First outflow  A: borrow+pay  B: sell+pay
+  Reserves                 20,000     20,000          5,000              0            0
+  Securities               10,000     10,000         10,000         10,000        3,000
+  Net loans                70,000     64,000         64,000         64,000       64,000
+  Total assets            100,000     94,000         79,000         74,000       67,000
+  Customer deposits        90,000     90,000         75,000         65,000       65,000
+  Interbank borrowing           0          0              0          5,000            0
+  Book equity              10,000      4,000          4,000          4,000        2,000
+  Liabilities + equity    100,000     94,000         79,000         74,000       67,000
+
+Entries explaining the columns (USD):
+  Provision: debit credit-loss expense 6,000; credit allowance 6,000.
+    Gross loans stay 70,000; allowance becomes 6,000; net loans fall to 64,000.
+    The expense reduces equity by 6,000 with no direct reserve or deposit entry.
+  First outflow: debit deposit liabilities 15,000; credit reserves 15,000.
+    The receiving bank debits reserves and credits customer deposits 15,000.
+  A: borrow 5,000 from another commercial bank, debiting reserves and crediting
+    interbank borrowing. Then debit deposits and credit reserves 10,000 to settle
+    the pending transfer. Equity remains 4,000; aggregate reserves are redistributed.
+  B: instead sell securities carrying 7,000 to another commercial bank for 5,000.
+    Debit reserves 5,000 and sale loss 2,000; credit securities 7,000. Assume this
+    loss was not already reflected in equity. Then settle the pending 10,000
+    transfer, debiting deposits and crediting reserves. Equity falls to 2,000.
+    The purchase and customer transfer redistribute reserves between banks;
+    the bank-to-bank securities sale does not itself create customer deposits.
+
+Neither alternative restores equity. Ending with zero reserves is an illustrative boundary condition, not a prudent liquidity target or evidence that ongoing payments can continue. A completed payment does not establish solvency, capital compliance or continued access to funding. Sale losses and their equity treatment depend on prior valuation and recognition; do not count the same loss twice.
+
+Funding expense: suppose 5,000 of deposits costing an assumed 1% per year is replaced by borrowing costing an assumed 6%. Annual expense on that amount rises from 50 to 300, an incremental 250. With constant balances, unchanged asset income and other costs, annual pretax earnings are 250 lower than with the cheaper funding. This difference is 6.25% of the illustrative 4,000 equity, not a forecast that equity necessarily falls by that amount: other earnings may offset it. Rates are teaching assumptions, not current quotes. Rates, balances, maturity and asset repricing affect the outcome. Accruing borrowing interest debits expense and credits interest payable; it need not immediately move reserves or customer deposits. Later payment requires separate entries.
+
+Source interpretation: the Federal Reserve's February 2026 funding-shock study finds scenario-dependent effects on earnings and capital. Its fixed-balance-sheet model represents funding pressure through repricing uninsured deposits; our borrowing and securities-sale examples are separate accounting deductions, not a reproduction of its model. Expensive replacement funding or higher rates paid to retain deposits can lower earnings, constrain retained capital and reinforce confidence concerns. Such feedback is conditional, can start at different points and is not a mandatory sequence or inevitable failure.
+
+Funding access is contingent. The 2010 interagency liquidity statement and July 2023 addendum emphasize contingency planning and warn that funding lines can become unavailable. The Federal Reserve's discount-window readiness guidance identifies borrowing agreements, collateral preparation and operational testing. These establish why owning assets or planning to borrow does not guarantee timely settlement funds. Institution-specific collateral valuation, eligibility, pricing, counterparty limits, liquidity buffers, regulatory capital and resolution remain separate investigations. No universal funding order or failure threshold is assumed.
+
+Connections: Model 003 explains interbank deposit and reserve redistribution; Model 004 explains credit-loss recognition and repayment; Model 006 distinguishes central bank lending (new aggregate reserves) from interbank borrowing (redistribution). Broader monetary effects in this example are accounting deductions under the stated counterparties and transaction scope, not universal predictions.
+
+Sources (reviewed 2026-11-29; US institutional reference):
+  Federal Reserve, Interagency Policy Statement on Funding and Liquidity Risk Management (2010, with 2023 addendum):
+  https://www.federalreserve.gov/boarddocs/srletters/2010/sr1006.htm
+  Interagency addendum, Importance of Contingency Funding Plans (July 28, 2023):
+  https://www.federalreserve.gov/newsevents/pressreleases/files/bcreg20230728a1.pdf
+  Federal Reserve, Review of the Federal Reserve’s Supervision and Regulation of Silicon Valley Bank, Executive Summary (April 2023):
+  https://www.federalreserve.gov/publications/2023-april-svb-executive-summary.htm
+  Kimble and Seay, The interaction of bank leverage, interest rate risk, and runnable funding (August 30, 2024), FEDS Notes:
+  https://www.federalreserve.gov/econres/notes/feds-notes/the-interaction-of-bank-leverage-interest-rate-risk-and-runnable-funding-20240830.html
+  Achugamonu, Schmidt-Eisenlohr and Seay, Assessing Bank Resilience to a Funding Shock (February 17, 2026), FEDS Notes:
+  https://www.federalreserve.gov/econres/notes/feds-notes/assessing-bank-resilience-to-a-funding-shock-20260217.html
+  Federal Reserve, Discount Window Readiness:
+  https://www.federalreserve.gov/monetarypolicy/discount-window-readiness.htm
+FEDS Notes present staff research, not universal supervisory requirements. Numerical entries above are original teaching deductions, not reported bank data or regulatory advice.</bpmn:documentation>
       <bpmn:extensionElements>
         <oq:question>How do applicable capital buffers, leverage rules and risk weights affect actual lending capacity?</oq:question>
         <oq:question>How do liquidity coverage and stable funding requirements interact with intraday settlement needs?</oq:question>
-        <oq:question>How do credit losses, deposit runs and funding costs interact during stress?</oq:question>
       </bpmn:extensionElements>
       <bpmn:laneSet id="m005_roles">
         <bpmn:lane id="m005_credit" name="Credit management">

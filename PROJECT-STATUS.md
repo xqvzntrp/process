@@ -9,30 +9,43 @@ retain historical software acceptance records unchanged.
 |---|---|
 | Core software | Version 1.0 — accepted and frozen |
 | Maven artifact version | `1.0-SNAPSHOT` (unchanged) |
-| Financial knowledge revision | 1.1 |
+| Financial knowledge revision | 1.2 |
 | Knowledge baseline tag | `financial-knowledge-v1.0` |
-| Latest knowledge commit | `7dd0fc076d6880339093c171a6a5d2b96ed00bb1` — Revision 1.1 |
+| Latest knowledge commit | Revision 1.2; resolve with `git log -1 --format=%H -- examples/financial-system/global-financial-system.xml` |
 | Financial subjects | 9 top-level subprocesses in the consolidated model |
 | Original open questions | 41, as recorded in consolidated documentation |
-| Answered questions | 4 within teaching scope, as recorded in consolidated documentation |
-| Remaining open questions | 37 XML `oq:question` elements |
-| Next intended knowledge revision | 1.2 — not yet created |
-| Next investigation | Credit losses, deposit runs and funding costs; extend the existing 1.1 findings |
+| Answered questions | 5 within teaching scope, as recorded in consolidated documentation |
+| Remaining open questions | 36 XML `oq:question` elements |
+| Next intended knowledge revision | 1.3 — not yet created |
+| Next investigation | What collateral, pricing and counterparty limits determine funding availability? |
 | Official BPMN XSD validation | Unverified |
 
 The latest knowledge commit identifies model content; later documentation commits
 may become repository HEAD without changing the knowledge revision. Counts of
-original and answered questions come from the model's review record; the 37
+original and answered questions come from the model's review record; the 36
 remaining elements and nine subjects were counted in the current XML. The
 `financial-knowledge-v1.0` tag contains 38 remaining questions after three answers;
-revision 1.1 adds the fourth answer, leaving 37. Partially addressed questions
-remain open.
+revision 1.1 adds the fourth answer, leaving 37. Revision 1.2 adds the fifth
+answer, leaving 36. Partially addressed questions remain open.
 
 Revision 1.1 documents credit-loss provisions and charge-offs in Model 004,
 including the distinction between a write-off and deposit-destroying repayment.
-Further investigation should build on that material, particularly unresolved
-stress, deposit-run and funding-cost mechanics. These are learning priorities,
-not software development commitments.
+Revision 1.2 answers the general interaction of credit losses, deposit runs and
+funding costs in Model 005. It adds an independent USD balance-sheet example,
+compares borrowing with loss-making securities sales, and distinguishes liquidity
+from equity and ongoing funding expense. The original question is retained with
+its answer in documentation and removed from the open-question elements. The
+process structure, identifiers and individual financial example files are unchanged.
+
+Next investigate the existing Model 005 question about collateral, pricing and
+counterparty limits. Liquidity buffer sizing and regulatory requirements remain
+open. These are learning priorities, not software development commitments.
+
+Revision 1.2 verification: JDK 21 clean Maven build; all seven reference and ten
+financial model outputs checked against their stored printouts; consolidated
+output regenerated and identical on a second run and via its dedicated launcher.
+Existing process structure and all questions except the answered question were
+preserved. Official XSD validation was not performed.
 
 ## Authoritative artifacts
 
