@@ -1,0 +1,23 @@
+PASS exact: examples/references/reference-001/001-order-intake.xml
+PASS exact: examples/references/reference-002/002-conditional-order-intake.xml
+PASS exact: examples/references/reference-003/003-parallel-order-preparation.xml
+PASS exact: examples/references/reference-004/004-hierarchical-order-management.xml
+PASS exact: examples/references/reference-005/005-application-review.xml
+PASS exact: examples/references/reference-006/006-incomplete-purchasing.xml
+PASS exact: examples/references/reference-007/007-purchase-request-management.xml
+PASS execution and repeatability: examples/financial-system/bank-balance-sheets.xml
+PASS execution and repeatability: examples/financial-system/bank-lending.xml
+PASS rejection: duplicate ID
+PASS rejection: invalid flow
+PASS rejection: invalid lane
+PASS rejection: unsupported element
+PASS rejection: malformed XML
+PASS rejection: wrong extension namespace
+PASS rejection: doctype
+PASS rejection: invalid ID
+PASS rejection: executable
+PASS rejection: multiple root processes
+PASS rejection: duplicate extension
+PASS rich documentation paragraphs, indentation and spacing
+Official BPMN XSD validation: NOT RUN (OMG schema download failed; DNS unavailable).
+Financial outputs are generated snapshots, not independent golden tests.

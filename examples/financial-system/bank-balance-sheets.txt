@@ -1,0 +1,48 @@
+PROCESS: Accounting for a Bank Loan
+ID: balanceChanges
+PATH: Accounting for a Bank Loan [balanceChanges]
+
+DOCUMENTATION
+
+  Illustrative accounting sequence for a loan credited to a deposit at the lending bank. Amounts are hypothetical US dollars, excluding fees, loss allowances and other transactions. Assets equal liabilities plus equity.
+  Source: Bank of England, Money creation in the modern economy (2014), https://www.bankofengland.co.uk/quarterly-bulletin/2014/q1/money-creation-in-the-modern-economy
+
+OPEN QUESTIONS
+
+  - How does a payment to a customer of another bank change each bank's balance sheet?
+  - How do regulatory capital and liquidity requirements constrain loan growth?
+
+LANES
+
+  Commercial bank [bank]
+
+FLOW NODES
+
+  [before]
+    Type: Start Event
+    Name: Before loan origination
+    Documentation:
+      Assets: loans $70,000; reserves $20,000; securities $10,000; total $100,000. Liabilities: deposits $80,000; borrowing $10,000. Equity $10,000. Liabilities plus equity total $100,000.
+
+  [postLoan]
+    Type: Task
+    Name: Record loan and matching deposit
+    Lane: Commercial bank [bank]
+    Documentation:
+      Debit loan assets $10,000 and credit customer deposit liabilities $10,000 in one accounting transaction. No reserve transfer occurs at this step. Equity is unchanged in this simplified example.
+
+  [after]
+    Type: End Event
+    Name: Loan and deposit recorded
+    Documentation:
+      Assets: loans $80,000; reserves $20,000; securities $10,000; total $110,000. Liabilities: deposits $90,000; borrowing $10,000. Equity $10,000. Liabilities plus equity total $110,000. The equity-to-assets ratio falls from 10% to approximately 9.09%; this is not a regulatory capital ratio.
+
+SEQUENCE FLOWS
+
+  [f1]
+    Before loan origination [before]
+      -> Record loan and matching deposit [postLoan]
+
+  [f2]
+    Record loan and matching deposit [postLoan]
+      -> Loan and deposit recorded [after]

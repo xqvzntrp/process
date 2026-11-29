@@ -1,0 +1,72 @@
+PROCESS: Application Review
+ID: applicationReview
+PATH: Application Review [applicationReview]
+
+DOCUMENTATION
+
+  Review applications and obtain necessary corrections before acceptance.
+
+LANES
+
+  Reviewer [reviewer]
+  Applicant [applicant]
+
+FLOW NODES
+
+  [start]
+    Type: Start Event
+    Name: Application received
+
+  [reviewApplication]
+    Type: Task
+    Name: Review application
+    Lane: Reviewer [reviewer]
+    Documentation:
+      Review the application for acceptability.
+
+  [acceptanceDecision]
+    Type: Exclusive Gateway
+    Name: Application acceptable?
+    Direction: Diverging
+    Semantics:
+      Selects one outgoing path.
+    Open Questions:
+      - What are the acceptance criteria?
+      - Is there a limit on correction attempts?
+
+  [correctApplication]
+    Type: Task
+    Name: Correct application
+    Lane: Applicant [applicant]
+    Documentation:
+      Address issues identified by the reviewer.
+
+  [end]
+    Type: End Event
+    Name: Application accepted
+
+SEQUENCE FLOWS
+
+  [flow1]
+    Application received [start]
+      -> Review application [reviewApplication]
+
+  [flow2]
+    Review application [reviewApplication]
+      -> Application acceptable? [acceptanceDecision]
+
+  [flow3]
+    Application acceptable? [acceptanceDecision]
+      --[Yes]--> Application accepted [end]
+    Condition:
+      Application satisfies acceptance criteria.
+
+  [flow4]
+    Application acceptable? [acceptanceDecision]
+      --[No]--> Correct application [correctApplication]
+    Condition:
+      Application requires correction.
+
+  [flow5]
+    Correct application [correctApplication]
+      -> Review application [reviewApplication]

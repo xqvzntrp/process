@@ -1,0 +1,79 @@
+PROCESS: Order Preparation
+ID: orderPreparation
+PATH: Order Preparation [orderPreparation]
+
+DOCUMENTATION
+
+  Prepare an approved order for shipment.
+
+LANES
+
+  Warehouse [warehouse]
+  Finance [finance]
+
+FLOW NODES
+
+  [start]
+    Type: Start Event
+    Name: Order approved
+
+  [preparationSplit]
+    Type: Parallel Gateway
+    Name: Begin preparation
+    Direction: Diverging
+    Semantics:
+      Activates all outgoing paths.
+
+  [prepareShipment]
+    Type: Task
+    Name: Prepare shipment
+    Lane: Warehouse [warehouse]
+    Documentation:
+      Prepare the ordered products for shipment.
+
+  [prepareInvoice]
+    Type: Task
+    Name: Prepare invoice
+    Lane: Finance [finance]
+    Documentation:
+      Prepare the invoice for the approved order.
+    Open Questions:
+      - Can the invoice be prepared before final
+        shipment quantities are confirmed?
+
+  [preparationJoin]
+    Type: Parallel Gateway
+    Name: Preparation complete
+    Direction: Converging
+    Semantics:
+      Synchronizes all incoming paths.
+
+  [end]
+    Type: End Event
+    Name: Ready for shipment
+
+SEQUENCE FLOWS
+
+  [flow1]
+    Order approved [start]
+      -> Begin preparation [preparationSplit]
+
+  [flow2]
+    Begin preparation [preparationSplit]
+      -> Prepare shipment [prepareShipment]
+
+  [flow3]
+    Begin preparation [preparationSplit]
+      -> Prepare invoice [prepareInvoice]
+
+  [flow4]
+    Prepare shipment [prepareShipment]
+      -> Preparation complete [preparationJoin]
+
+  [flow5]
+    Prepare invoice [prepareInvoice]
+      -> Preparation complete [preparationJoin]
+
+  [flow6]
+    Preparation complete [preparationJoin]
+      -> Ready for shipment [end]

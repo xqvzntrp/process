@@ -1,0 +1,78 @@
+PROCESS: Conditional Order Intake
+ID: orderIntake
+PATH: Conditional Order Intake [orderIntake]
+
+DOCUMENTATION
+
+  Receive, review and determine whether
+  customer orders can be accepted.
+
+LANES
+
+  Sales [sales]
+  Operations [operations]
+
+FLOW NODES
+
+  [start]
+    Type: Start Event
+    Name: Order received
+
+  [recordOrder]
+    Type: Task
+    Name: Record order
+    Lane: Sales [sales]
+    Documentation:
+      Capture the customer's order information.
+    Open Questions:
+      - What information must be collected?
+
+  [reviewOrder]
+    Type: Task
+    Name: Review order
+    Lane: Operations [operations]
+
+  [acceptanceDecision]
+    Type: Exclusive Gateway
+    Name: Order acceptable?
+    Direction: Diverging
+    Semantics:
+      Selects one outgoing path.
+    Open Questions:
+      - What are the acceptance criteria?
+
+  [accepted]
+    Type: End Event
+    Name: Order accepted
+
+  [rejected]
+    Type: End Event
+    Name: Order rejected
+
+SEQUENCE FLOWS
+
+  [flow1]
+    Order received [start]
+      -> Record order [recordOrder]
+
+  [flow2]
+    Record order [recordOrder]
+      -> Review order [reviewOrder]
+
+  [flow3]
+    Review order [reviewOrder]
+      -> Order acceptable? [acceptanceDecision]
+
+  [flow4]
+    Order acceptable? [acceptanceDecision]
+      --[Yes]--> Order accepted [accepted]
+    Condition:
+      Order satisfies acceptance criteria.
+    Open Questions:
+      - Is manager approval also required?
+
+  [flow5]
+    Order acceptable? [acceptanceDecision]
+      --[No]--> Order rejected [rejected]
+    Condition:
+      Order does not satisfy acceptance criteria.

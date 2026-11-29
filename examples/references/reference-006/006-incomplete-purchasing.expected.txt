@@ -1,0 +1,109 @@
+PROCESS: Purchasing
+ID: purchasing
+PATH: Purchasing [purchasing]
+
+DOCUMENTATION
+
+  Manage internal purchase requests.
+
+OPEN QUESTIONS
+
+  - Which purchases are subject to this process?
+  - Are emergency purchases handled differently?
+
+LANES
+
+  Requester [requester]
+  Purchasing [purchasingLane]
+
+FLOW NODES
+
+  [start]
+    Type: Start Event
+    Name: Purchase requested
+
+  [reviewRequest]
+    Type: Task
+    Name: Review request
+    Lane: Purchasing [purchasingLane]
+
+  [approvalRequired]
+    Type: Exclusive Gateway
+    Name: Approval required?
+    Direction: Diverging
+    Semantics:
+      Selects one outgoing path.
+    Open Questions:
+      - What determines whether approval is required?
+
+  [obtainApproval]
+    Type: Subprocess
+    Name: Obtain approval
+    Internal Process: Undefined
+    Open Questions:
+      - Who has approval authority?
+      - What information is required for approval?
+
+  [fulfillPurchase]
+    Type: Subprocess
+    Name: Fulfill purchase
+    Internal Process: Undefined
+
+  [end]
+    Type: End Event
+    Name: Purchase completed
+
+SEQUENCE FLOWS
+
+  [flow1]
+    Purchase requested [start]
+      -> Review request [reviewRequest]
+
+  [flow2]
+    Review request [reviewRequest]
+      -> Approval required? [approvalRequired]
+
+  [flow3]
+    Approval required? [approvalRequired]
+      --[Yes]--> Obtain approval [obtainApproval]
+
+  [flow4]
+    Approval required? [approvalRequired]
+      --[No]--> Fulfill purchase [fulfillPurchase]
+
+  [flow5]
+    Obtain approval [obtainApproval]
+      -> Fulfill purchase [fulfillPurchase]
+
+  [flow6]
+    Fulfill purchase [fulfillPurchase]
+      -> Purchase completed [end]
+
+
+==================================================
+
+SUBPROCESS: Obtain approval
+ID: obtainApproval
+PATH: Purchasing [purchasing]
+      > Obtain approval [obtainApproval]
+
+OPEN QUESTIONS
+
+  - Who has approval authority?
+  - What information is required for approval?
+
+INTERNAL PROCESS
+
+  Undefined.
+
+
+==================================================
+
+SUBPROCESS: Fulfill purchase
+ID: fulfillPurchase
+PATH: Purchasing [purchasing]
+      > Fulfill purchase [fulfillPurchase]
+
+INTERNAL PROCESS
+
+  Undefined.

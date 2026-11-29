@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:oq="urn:process-understanding:open-questions" targetNamespace="urn:financial-system:balance-sheets">
+  <bpmn:process id="balanceChanges" name="Accounting for a Bank Loan" isExecutable="false">
+    <bpmn:documentation>Illustrative accounting sequence for a loan credited to a deposit at the lending bank. Amounts are hypothetical US dollars, excluding fees, loss allowances and other transactions. Assets equal liabilities plus equity.
+Source: Bank of England, Money creation in the modern economy (2014), https://www.bankofengland.co.uk/quarterly-bulletin/2014/q1/money-creation-in-the-modern-economy</bpmn:documentation>
+    <bpmn:extensionElements>
+      <oq:question>How does a payment to a customer of another bank change each bank's balance sheet?</oq:question>
+      <oq:question>How do regulatory capital and liquidity requirements constrain loan growth?</oq:question>
+    </bpmn:extensionElements>
+    <bpmn:laneSet id="roles"><bpmn:lane id="bank" name="Commercial bank"><bpmn:flowNodeRef>postLoan</bpmn:flowNodeRef></bpmn:lane></bpmn:laneSet>
+    <bpmn:startEvent id="before" name="Before loan origination">
+      <bpmn:documentation>Assets: loans $70,000; reserves $20,000; securities $10,000; total $100,000. Liabilities: deposits $80,000; borrowing $10,000. Equity $10,000. Liabilities plus equity total $100,000.</bpmn:documentation>
+    </bpmn:startEvent>
+    <bpmn:task id="postLoan" name="Record loan and matching deposit">
+      <bpmn:documentation>Debit loan assets $10,000 and credit customer deposit liabilities $10,000 in one accounting transaction. No reserve transfer occurs at this step. Equity is unchanged in this simplified example.</bpmn:documentation>
+    </bpmn:task>
+    <bpmn:endEvent id="after" name="Loan and deposit recorded">
+      <bpmn:documentation>Assets: loans $80,000; reserves $20,000; securities $10,000; total $110,000. Liabilities: deposits $90,000; borrowing $10,000. Equity $10,000. Liabilities plus equity total $110,000. The equity-to-assets ratio falls from 10% to approximately 9.09%; this is not a regulatory capital ratio.</bpmn:documentation>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="f1" sourceRef="before" targetRef="postLoan"/>
+    <bpmn:sequenceFlow id="f2" sourceRef="postLoan" targetRef="after"/>
+  </bpmn:process>
+</bpmn:definitions>

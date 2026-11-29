@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions
+    xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+    xmlns:oq="urn:process-understanding:open-questions"
+    targetNamespace="urn:example:order-preparation">
+
+    <bpmn:process id="orderPreparation" name="Order Preparation" isExecutable="false">
+        <bpmn:documentation>Prepare an approved order for shipment.</bpmn:documentation>
+        <bpmn:laneSet id="preparationLanes">
+            <bpmn:lane id="warehouse" name="Warehouse">
+                <bpmn:flowNodeRef>prepareShipment</bpmn:flowNodeRef>
+            </bpmn:lane>
+            <bpmn:lane id="finance" name="Finance">
+                <bpmn:flowNodeRef>prepareInvoice</bpmn:flowNodeRef>
+            </bpmn:lane>
+        </bpmn:laneSet>
+        <bpmn:startEvent id="start" name="Order approved"/>
+        <bpmn:parallelGateway id="preparationSplit" name="Begin preparation" gatewayDirection="Diverging"/>
+        <bpmn:task id="prepareShipment" name="Prepare shipment">
+            <bpmn:documentation>Prepare the ordered products for shipment.</bpmn:documentation>
+        </bpmn:task>
+        <bpmn:task id="prepareInvoice" name="Prepare invoice">
+            <bpmn:documentation>Prepare the invoice for the approved order.</bpmn:documentation>
+            <bpmn:extensionElements>
+                <oq:question>Can the invoice be prepared before final shipment quantities are confirmed?</oq:question>
+            </bpmn:extensionElements>
+        </bpmn:task>
+        <bpmn:parallelGateway id="preparationJoin" name="Preparation complete" gatewayDirection="Converging"/>
+        <bpmn:endEvent id="end" name="Ready for shipment"/>
+        <bpmn:sequenceFlow id="flow1" sourceRef="start" targetRef="preparationSplit"/>
+        <bpmn:sequenceFlow id="flow2" sourceRef="preparationSplit" targetRef="prepareShipment"/>
+        <bpmn:sequenceFlow id="flow3" sourceRef="preparationSplit" targetRef="prepareInvoice"/>
+        <bpmn:sequenceFlow id="flow4" sourceRef="prepareShipment" targetRef="preparationJoin"/>
+        <bpmn:sequenceFlow id="flow5" sourceRef="prepareInvoice" targetRef="preparationJoin"/>
+        <bpmn:sequenceFlow id="flow6" sourceRef="preparationJoin" targetRef="end"/>
+    </bpmn:process>
+</bpmn:definitions>

@@ -1,0 +1,198 @@
+PROCESS: Purchase Request Management
+ID: purchaseManagement
+PATH: Purchase Request Management [purchaseManagement]
+
+DOCUMENTATION
+
+  Review, authorize and fulfill internal purchase requests.
+
+OPEN QUESTIONS
+
+  - Are emergency purchases handled separately?
+
+LANES
+
+  Requester [requester]
+  Purchasing [purchasing]
+  Finance [finance]
+
+FLOW NODES
+
+  [start]
+    Type: Start Event
+    Name: Purchase request received
+
+  [reviewRequest]
+    Type: Subprocess
+    Name: Review request
+    Lane: Purchasing [purchasing]
+    Internal Process: Defined
+
+  [requestComplete]
+    Type: Exclusive Gateway
+    Name: Request complete?
+    Direction: Diverging
+    Semantics:
+      Selects one outgoing path.
+
+  [correctRequest]
+    Type: Task
+    Name: Correct request
+    Lane: Requester [requester]
+
+  [authorizePurchase]
+    Type: Subprocess
+    Name: Authorize purchase
+    Lane: Finance [finance]
+    Internal Process: Undefined
+    Open Questions:
+      - Who has approval authority?
+      - What approval thresholds apply?
+
+  [fulfillPurchase]
+    Type: Subprocess
+    Name: Fulfill purchase
+    Lane: Purchasing [purchasing]
+    Internal Process: Undefined
+
+  [end]
+    Type: End Event
+    Name: Purchase completed
+
+SEQUENCE FLOWS
+
+  [f1]
+    Purchase request received [start]
+      -> Review request [reviewRequest]
+
+  [f2]
+    Review request [reviewRequest]
+      -> Request complete? [requestComplete]
+
+  [f3]
+    Request complete? [requestComplete]
+      --[No]--> Correct request [correctRequest]
+    Condition:
+      Required request information is missing.
+
+  [f4]
+    Correct request [correctRequest]
+      -> Review request [reviewRequest]
+
+  [f5]
+    Request complete? [requestComplete]
+      --[Yes]--> Authorize purchase [authorizePurchase]
+    Condition:
+      All required request information is present.
+
+  [f6]
+    Authorize purchase [authorizePurchase]
+      -> Fulfill purchase [fulfillPurchase]
+
+  [f7]
+    Fulfill purchase [fulfillPurchase]
+      -> Purchase completed [end]
+
+
+==================================================
+
+SUBPROCESS: Review request
+ID: reviewRequest
+PATH: Purchase Request Management [purchaseManagement]
+      > Review request [reviewRequest]
+
+LANES
+
+  Purchasing [purchasingReview]
+  Finance [financeReview]
+
+FLOW NODES
+
+  [reviewStart]
+    Type: Start Event
+    Name: Review started
+
+  [reviewSplit]
+    Type: Parallel Gateway
+    Name: Begin checks
+    Direction: Diverging
+    Semantics:
+      Activates all outgoing paths.
+
+  [checkRequirements]
+    Type: Task
+    Name: Check purchase requirements
+    Lane: Purchasing [purchasingReview]
+
+  [checkBudget]
+    Type: Task
+    Name: Check available budget
+    Lane: Finance [financeReview]
+    Open Questions:
+      - Which budget period applies?
+
+  [reviewJoin]
+    Type: Parallel Gateway
+    Name: Checks completed
+    Direction: Converging
+    Semantics:
+      Synchronizes all incoming paths.
+
+  [reviewEnd]
+    Type: End Event
+    Name: Review completed
+
+SEQUENCE FLOWS
+
+  [f8]
+    Review started [reviewStart]
+      -> Begin checks [reviewSplit]
+
+  [f9]
+    Begin checks [reviewSplit]
+      -> Check purchase requirements [checkRequirements]
+
+  [f10]
+    Begin checks [reviewSplit]
+      -> Check available budget [checkBudget]
+
+  [f11]
+    Check purchase requirements [checkRequirements]
+      -> Checks completed [reviewJoin]
+
+  [f12]
+    Check available budget [checkBudget]
+      -> Checks completed [reviewJoin]
+
+  [f13]
+    Checks completed [reviewJoin]
+      -> Review completed [reviewEnd]
+
+
+==================================================
+
+SUBPROCESS: Authorize purchase
+ID: authorizePurchase
+PATH: Purchase Request Management [purchaseManagement]
+      > Authorize purchase [authorizePurchase]
+
+OPEN QUESTIONS
+
+  - Who has approval authority?
+  - What approval thresholds apply?
+
+INTERNAL PROCESS
+
+  Undefined.
+
+
+==================================================
+
+SUBPROCESS: Fulfill purchase
+ID: fulfillPurchase
+PATH: Purchase Request Management [purchaseManagement]
+      > Fulfill purchase [fulfillPurchase]
+
+INTERNAL PROCESS
+
+  Undefined.

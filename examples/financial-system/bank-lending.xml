@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:oq="urn:process-understanding:open-questions" targetNamespace="urn:financial-system:bank-lending">
+  <bpmn:process id="bankLending" name="Commercial Bank Money Creation" isExecutable="false">
+    <bpmn:documentation>Illustrative loan origination into a deposit account at the lending bank. The model ends at rejection or disbursement. Source: Bank of England, Money creation in the modern economy (2014), https://www.bankofengland.co.uk/quarterly-bulletin/2014/q1/money-creation-in-the-modern-economy</bpmn:documentation>
+    <bpmn:extensionElements><oq:question>How do capital, liquidity and monetary policy constrain lending?</oq:question><oq:question>What happens when the borrower pays someone at another bank?</oq:question><oq:question>How does repayment of principal affect deposit money?</oq:question></bpmn:extensionElements>
+    <bpmn:laneSet id="participants"><bpmn:lane id="borrower" name="Borrower"><bpmn:flowNodeRef>apply</bpmn:flowNodeRef></bpmn:lane><bpmn:lane id="bank" name="Commercial bank"><bpmn:flowNodeRef>assess</bpmn:flowNodeRef><bpmn:flowNodeRef>decision</bpmn:flowNodeRef><bpmn:flowNodeRef>originate</bpmn:flowNodeRef></bpmn:lane></bpmn:laneSet>
+    <bpmn:startEvent id="start" name="Financing sought"/>
+    <bpmn:task id="apply" name="Submit loan application"/>
+    <bpmn:subProcess id="assess" name="Assess loan application"><bpmn:documentation>Assess credit risk and whether lending is commercially and regulatorily feasible.</bpmn:documentation><bpmn:extensionElements><oq:question>What criteria and constraints govern loan approval?</oq:question></bpmn:extensionElements></bpmn:subProcess>
+    <bpmn:exclusiveGateway id="decision" name="Loan approved?" gatewayDirection="Diverging"/>
+    <bpmn:task id="originate" name="Record loan and credit deposit"><bpmn:documentation>In one accounting transaction, the bank records a loan asset and an equal deposit liability. The borrower gains a deposit asset and an equal loan liability. For a $10,000 loan, both balances increase by $10,000, ignoring fees. New deposit money is created, but neither party gains net worth from origination alone.</bpmn:documentation></bpmn:task>
+    <bpmn:endEvent id="created" name="Loan disbursed and deposit created"/>
+    <bpmn:endEvent id="rejected" name="Loan rejected"/>
+    <bpmn:sequenceFlow id="f1" sourceRef="start" targetRef="apply"/>
+    <bpmn:sequenceFlow id="f2" sourceRef="apply" targetRef="assess"/>
+    <bpmn:sequenceFlow id="f3" sourceRef="assess" targetRef="decision"/>
+    <bpmn:sequenceFlow id="f4" name="Yes" sourceRef="decision" targetRef="originate"><bpmn:conditionExpression>Bank approves and proceeds with the loan.</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="f5" sourceRef="originate" targetRef="created"/>
+    <bpmn:sequenceFlow id="f6" name="No" sourceRef="decision" targetRef="rejected"><bpmn:conditionExpression>Bank rejects the application.</bpmn:conditionExpression></bpmn:sequenceFlow>
+  </bpmn:process>
+</bpmn:definitions>

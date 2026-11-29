@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions
+    xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+    xmlns:oq="urn:process-understanding:open-questions"
+    targetNamespace="urn:example:application-review">
+    <bpmn:process id="applicationReview" name="Application Review" isExecutable="false">
+        <bpmn:documentation>Review applications and obtain necessary corrections before acceptance.</bpmn:documentation>
+        <bpmn:laneSet id="applicationReviewLanes">
+            <bpmn:lane id="reviewer" name="Reviewer">
+                <bpmn:flowNodeRef>reviewApplication</bpmn:flowNodeRef>
+            </bpmn:lane>
+            <bpmn:lane id="applicant" name="Applicant">
+                <bpmn:flowNodeRef>correctApplication</bpmn:flowNodeRef>
+            </bpmn:lane>
+        </bpmn:laneSet>
+        <bpmn:startEvent id="start" name="Application received"/>
+        <bpmn:task id="reviewApplication" name="Review application">
+            <bpmn:documentation>Review the application for acceptability.</bpmn:documentation>
+        </bpmn:task>
+        <bpmn:exclusiveGateway id="acceptanceDecision" name="Application acceptable?" gatewayDirection="Diverging">
+            <bpmn:extensionElements>
+                <oq:question>What are the acceptance criteria?</oq:question>
+                <oq:question>Is there a limit on correction attempts?</oq:question>
+            </bpmn:extensionElements>
+        </bpmn:exclusiveGateway>
+        <bpmn:task id="correctApplication" name="Correct application">
+            <bpmn:documentation>Address issues identified by the reviewer.</bpmn:documentation>
+        </bpmn:task>
+        <bpmn:endEvent id="end" name="Application accepted"/>
+        <bpmn:sequenceFlow id="flow1" sourceRef="start" targetRef="reviewApplication"/>
+        <bpmn:sequenceFlow id="flow2" sourceRef="reviewApplication" targetRef="acceptanceDecision"/>
+        <bpmn:sequenceFlow id="flow3" name="Yes" sourceRef="acceptanceDecision" targetRef="end">
+            <bpmn:conditionExpression>Application satisfies acceptance criteria.</bpmn:conditionExpression>
+        </bpmn:sequenceFlow>
+        <bpmn:sequenceFlow id="flow4" name="No" sourceRef="acceptanceDecision" targetRef="correctApplication">
+            <bpmn:conditionExpression>Application requires correction.</bpmn:conditionExpression>
+        </bpmn:sequenceFlow>
+        <bpmn:sequenceFlow id="flow5" sourceRef="correctApplication" targetRef="reviewApplication"/>
+    </bpmn:process>
+</bpmn:definitions>

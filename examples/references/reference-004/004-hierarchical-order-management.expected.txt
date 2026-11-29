@@ -1,0 +1,148 @@
+PROCESS: Order Management
+ID: orderManagement
+PATH: Order Management [orderManagement]
+
+DOCUMENTATION
+
+  Manage customer orders from receipt through fulfillment.
+
+LANES
+
+  Sales [sales]
+  Operations [operations]
+  Warehouse [warehouse]
+
+FLOW NODES
+
+  [start]
+    Type: Start Event
+    Name: Order received
+
+  [recordOrder]
+    Type: Task
+    Name: Record order
+    Lane: Sales [sales]
+
+  [validateOrder]
+    Type: Subprocess
+    Name: Validate order
+    Lane: Operations [operations]
+    Internal Process: Defined
+
+  [fulfillOrder]
+    Type: Subprocess
+    Name: Fulfill order
+    Lane: Warehouse [warehouse]
+    Internal Process: Undefined
+    Documentation:
+      Fulfill the validated customer order.
+    Open Questions:
+      - What fulfillment methods are supported?
+
+  [end]
+    Type: End Event
+    Name: Order completed
+
+SEQUENCE FLOWS
+
+  [flow1]
+    Order received [start]
+      -> Record order [recordOrder]
+
+  [flow2]
+    Record order [recordOrder]
+      -> Validate order [validateOrder]
+
+  [flow3]
+    Validate order [validateOrder]
+      -> Fulfill order [fulfillOrder]
+
+  [flow4]
+    Fulfill order [fulfillOrder]
+      -> Order completed [end]
+
+
+==================================================
+
+SUBPROCESS: Validate order
+ID: validateOrder
+PATH: Order Management [orderManagement]
+      > Validate order [validateOrder]
+
+LANES
+
+  Sales [validationSales]
+  Operations [validationOperations]
+
+FLOW NODES
+
+  [checkCustomer]
+    Type: Task
+    Name: Check customer
+    Lane: Sales [validationSales]
+    Open Questions:
+      - What customer eligibility criteria apply?
+
+  [validateProducts]
+    Type: Subprocess
+    Name: Validate products
+    Lane: Operations [validationOperations]
+    Internal Process: Defined
+
+SEQUENCE FLOWS
+
+  [flow5]
+    Check customer [checkCustomer]
+      -> Validate products [validateProducts]
+
+
+==================================================
+
+SUBPROCESS: Validate products
+ID: validateProducts
+PATH: Order Management [orderManagement]
+      > Validate order [validateOrder]
+      > Validate products [validateProducts]
+
+LANES
+
+  Warehouse [productWarehouse]
+  Sales [productSales]
+
+FLOW NODES
+
+  [checkAvailability]
+    Type: Task
+    Name: Check availability
+    Lane: Warehouse [productWarehouse]
+
+  [checkPricing]
+    Type: Task
+    Name: Check pricing
+    Lane: Sales [productSales]
+
+SEQUENCE FLOWS
+
+  [flow6]
+    Check availability [checkAvailability]
+      -> Check pricing [checkPricing]
+
+
+==================================================
+
+SUBPROCESS: Fulfill order
+ID: fulfillOrder
+PATH: Order Management [orderManagement]
+      > Fulfill order [fulfillOrder]
+
+DOCUMENTATION
+
+  Fulfill the validated customer order.
+
+OPEN QUESTIONS
+
+  - What fulfillment methods are supported?
+
+INTERNAL PROCESS
+
+  Undefined.

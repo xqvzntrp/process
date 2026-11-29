@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+    xmlns:oq="urn:process-understanding:open-questions"
+    targetNamespace="urn:example:purchasing">
+  <bpmn:process id="purchasing" name="Purchasing" isExecutable="false">
+    <bpmn:documentation>Manage internal purchase requests.</bpmn:documentation>
+    <bpmn:extensionElements>
+      <oq:question>Which purchases are subject to this process?</oq:question>
+      <oq:question>Are emergency purchases handled differently?</oq:question>
+    </bpmn:extensionElements>
+    <bpmn:laneSet id="purchasingLanes">
+      <bpmn:lane id="requester" name="Requester"/>
+      <bpmn:lane id="purchasingLane" name="Purchasing">
+        <bpmn:flowNodeRef>reviewRequest</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="start" name="Purchase requested"/>
+    <bpmn:task id="reviewRequest" name="Review request"/>
+    <bpmn:exclusiveGateway id="approvalRequired" name="Approval required?" gatewayDirection="Diverging">
+      <bpmn:extensionElements>
+        <oq:question>What determines whether approval is required?</oq:question>
+      </bpmn:extensionElements>
+    </bpmn:exclusiveGateway>
+    <bpmn:subProcess id="obtainApproval" name="Obtain approval">
+      <bpmn:extensionElements>
+        <oq:question>Who has approval authority?</oq:question>
+        <oq:question>What information is required for approval?</oq:question>
+      </bpmn:extensionElements>
+    </bpmn:subProcess>
+    <bpmn:subProcess id="fulfillPurchase" name="Fulfill purchase"/>
+    <bpmn:endEvent id="end" name="Purchase completed"/>
+    <bpmn:sequenceFlow id="flow1" sourceRef="start" targetRef="reviewRequest"/>
+    <bpmn:sequenceFlow id="flow2" sourceRef="reviewRequest" targetRef="approvalRequired"/>
+    <bpmn:sequenceFlow id="flow3" name="Yes" sourceRef="approvalRequired" targetRef="obtainApproval"/>
+    <bpmn:sequenceFlow id="flow4" name="No" sourceRef="approvalRequired" targetRef="fulfillPurchase"/>
+    <bpmn:sequenceFlow id="flow5" sourceRef="obtainApproval" targetRef="fulfillPurchase"/>
+    <bpmn:sequenceFlow id="flow6" sourceRef="fulfillPurchase" targetRef="end"/>
+  </bpmn:process>
+</bpmn:definitions>

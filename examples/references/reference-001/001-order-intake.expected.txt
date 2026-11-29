@@ -1,0 +1,50 @@
+PROCESS: Order Intake
+ID: orderIntake
+PATH: Order Intake [orderIntake]
+
+DOCUMENTATION
+
+  Receive and review customer orders.
+
+LANES
+
+  Sales [sales]
+  Operations [operations]
+
+FLOW NODES
+
+  [start]
+    Type: Start Event
+    Name: Order received
+
+  [recordOrder]
+    Type: Task
+    Name: Record order
+    Lane: Sales [sales]
+    Documentation:
+      Capture the customer's order information.
+    Open Questions:
+      - What information must be collected?
+
+  [reviewOrder]
+    Type: Task
+    Name: Review order
+    Lane: Operations [operations]
+
+  [end]
+    Type: End Event
+    Name: Order accepted
+
+SEQUENCE FLOWS
+
+  [flow1]
+    Order received [start]
+      -> Record order [recordOrder]
+
+  [flow2]
+    Record order [recordOrder]
+      -> Review order [reviewOrder]
+
+  [flow3]
+    Review order [reviewOrder]
+      -> Order accepted [end]

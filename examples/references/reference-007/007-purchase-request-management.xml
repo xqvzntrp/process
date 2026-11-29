@@ -1,0 +1,69 @@
+<?xml version='1.0' encoding='utf-8'?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:oq="urn:process-understanding:open-questions" targetNamespace="urn:example:purchase-management">
+    <bpmn:process id="purchaseManagement" name="Purchase Request Management" isExecutable="false">
+        <bpmn:documentation>Review, authorize and fulfill internal purchase requests.</bpmn:documentation>
+        <bpmn:extensionElements>
+            <oq:question>Are emergency purchases handled separately?</oq:question>
+        </bpmn:extensionElements>
+        <bpmn:laneSet id="rootLanes">
+            <bpmn:lane id="requester" name="Requester">
+                <bpmn:flowNodeRef>correctRequest</bpmn:flowNodeRef>
+            </bpmn:lane>
+            <bpmn:lane id="purchasing" name="Purchasing">
+                <bpmn:flowNodeRef>reviewRequest</bpmn:flowNodeRef>
+                <bpmn:flowNodeRef>fulfillPurchase</bpmn:flowNodeRef>
+            </bpmn:lane>
+            <bpmn:lane id="finance" name="Finance">
+                <bpmn:flowNodeRef>authorizePurchase</bpmn:flowNodeRef>
+            </bpmn:lane>
+        </bpmn:laneSet>
+        <bpmn:startEvent id="start" name="Purchase request received" />
+        <bpmn:subProcess id="reviewRequest" name="Review request">
+            <bpmn:laneSet id="reviewLanes">
+                <bpmn:lane id="purchasingReview" name="Purchasing">
+                    <bpmn:flowNodeRef>checkRequirements</bpmn:flowNodeRef>
+                </bpmn:lane>
+                <bpmn:lane id="financeReview" name="Finance">
+                    <bpmn:flowNodeRef>checkBudget</bpmn:flowNodeRef>
+                </bpmn:lane>
+            </bpmn:laneSet>
+            <bpmn:startEvent id="reviewStart" name="Review started" />
+            <bpmn:parallelGateway id="reviewSplit" name="Begin checks" gatewayDirection="Diverging" />
+            <bpmn:task id="checkRequirements" name="Check purchase requirements" />
+            <bpmn:task id="checkBudget" name="Check available budget">
+                <bpmn:extensionElements>
+                    <oq:question>Which budget period applies?</oq:question>
+                </bpmn:extensionElements>
+            </bpmn:task>
+            <bpmn:parallelGateway id="reviewJoin" name="Checks completed" gatewayDirection="Converging" />
+            <bpmn:endEvent id="reviewEnd" name="Review completed" />
+            <bpmn:sequenceFlow id="f8" sourceRef="reviewStart" targetRef="reviewSplit" />
+            <bpmn:sequenceFlow id="f9" sourceRef="reviewSplit" targetRef="checkRequirements" />
+            <bpmn:sequenceFlow id="f10" sourceRef="reviewSplit" targetRef="checkBudget" />
+            <bpmn:sequenceFlow id="f11" sourceRef="checkRequirements" targetRef="reviewJoin" />
+            <bpmn:sequenceFlow id="f12" sourceRef="checkBudget" targetRef="reviewJoin" />
+            <bpmn:sequenceFlow id="f13" sourceRef="reviewJoin" targetRef="reviewEnd" />
+        </bpmn:subProcess>
+        <bpmn:exclusiveGateway id="requestComplete" name="Request complete?" gatewayDirection="Diverging" />
+        <bpmn:task id="correctRequest" name="Correct request" />
+        <bpmn:subProcess id="authorizePurchase" name="Authorize purchase">
+            <bpmn:extensionElements>
+                <oq:question>Who has approval authority?</oq:question>
+                <oq:question>What approval thresholds apply?</oq:question>
+            </bpmn:extensionElements>
+        </bpmn:subProcess>
+        <bpmn:subProcess id="fulfillPurchase" name="Fulfill purchase" />
+        <bpmn:endEvent id="end" name="Purchase completed" />
+        <bpmn:sequenceFlow id="f1" sourceRef="start" targetRef="reviewRequest" />
+        <bpmn:sequenceFlow id="f2" sourceRef="reviewRequest" targetRef="requestComplete" />
+        <bpmn:sequenceFlow id="f3" sourceRef="requestComplete" targetRef="correctRequest" name="No">
+            <bpmn:conditionExpression>Required request information is missing.</bpmn:conditionExpression>
+        </bpmn:sequenceFlow>
+        <bpmn:sequenceFlow id="f4" sourceRef="correctRequest" targetRef="reviewRequest" />
+        <bpmn:sequenceFlow id="f5" sourceRef="requestComplete" targetRef="authorizePurchase" name="Yes">
+            <bpmn:conditionExpression>All required request information is present.</bpmn:conditionExpression>
+        </bpmn:sequenceFlow>
+        <bpmn:sequenceFlow id="f6" sourceRef="authorizePurchase" targetRef="fulfillPurchase" />
+        <bpmn:sequenceFlow id="f7" sourceRef="fulfillPurchase" targetRef="end" />
+    </bpmn:process>
+</bpmn:definitions>

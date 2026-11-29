@@ -1,0 +1,59 @@
+<?xml version='1.0' encoding='utf-8'?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:oq="urn:process-understanding:open-questions" targetNamespace="urn:example:order-management">
+    <bpmn:process id="orderManagement" name="Order Management" isExecutable="false">
+        <bpmn:documentation>Manage customer orders from receipt through fulfillment.</bpmn:documentation>
+        <bpmn:laneSet id="rootLanes">
+            <bpmn:lane id="sales" name="Sales">
+                <bpmn:flowNodeRef>recordOrder</bpmn:flowNodeRef>
+            </bpmn:lane>
+            <bpmn:lane id="operations" name="Operations">
+                <bpmn:flowNodeRef>validateOrder</bpmn:flowNodeRef>
+            </bpmn:lane>
+            <bpmn:lane id="warehouse" name="Warehouse">
+                <bpmn:flowNodeRef>fulfillOrder</bpmn:flowNodeRef>
+            </bpmn:lane>
+        </bpmn:laneSet>
+        <bpmn:startEvent id="start" name="Order received" />
+        <bpmn:task id="recordOrder" name="Record order" />
+        <bpmn:subProcess id="validateOrder" name="Validate order">
+            <bpmn:laneSet id="validationLanes">
+                <bpmn:lane id="validationSales" name="Sales">
+                    <bpmn:flowNodeRef>checkCustomer</bpmn:flowNodeRef>
+                </bpmn:lane>
+                <bpmn:lane id="validationOperations" name="Operations">
+                    <bpmn:flowNodeRef>validateProducts</bpmn:flowNodeRef>
+                </bpmn:lane>
+            </bpmn:laneSet>
+            <bpmn:task id="checkCustomer" name="Check customer">
+                <bpmn:extensionElements>
+                    <oq:question>What customer eligibility criteria apply?</oq:question>
+                </bpmn:extensionElements>
+            </bpmn:task>
+            <bpmn:subProcess id="validateProducts" name="Validate products">
+                <bpmn:laneSet id="productLanes">
+                    <bpmn:lane id="productWarehouse" name="Warehouse">
+                        <bpmn:flowNodeRef>checkAvailability</bpmn:flowNodeRef>
+                    </bpmn:lane>
+                    <bpmn:lane id="productSales" name="Sales">
+                        <bpmn:flowNodeRef>checkPricing</bpmn:flowNodeRef>
+                    </bpmn:lane>
+                </bpmn:laneSet>
+                <bpmn:task id="checkAvailability" name="Check availability" />
+                <bpmn:task id="checkPricing" name="Check pricing" />
+                <bpmn:sequenceFlow id="flow6" sourceRef="checkAvailability" targetRef="checkPricing" />
+            </bpmn:subProcess>
+            <bpmn:sequenceFlow id="flow5" sourceRef="checkCustomer" targetRef="validateProducts" />
+        </bpmn:subProcess>
+        <bpmn:subProcess id="fulfillOrder" name="Fulfill order">
+            <bpmn:documentation>Fulfill the validated customer order.</bpmn:documentation>
+            <bpmn:extensionElements>
+                <oq:question>What fulfillment methods are supported?</oq:question>
+            </bpmn:extensionElements>
+        </bpmn:subProcess>
+        <bpmn:endEvent id="end" name="Order completed" />
+        <bpmn:sequenceFlow id="flow1" sourceRef="start" targetRef="recordOrder" />
+        <bpmn:sequenceFlow id="flow2" sourceRef="recordOrder" targetRef="validateOrder" />
+        <bpmn:sequenceFlow id="flow3" sourceRef="validateOrder" targetRef="fulfillOrder" />
+        <bpmn:sequenceFlow id="flow4" sourceRef="fulfillOrder" targetRef="end" />
+    </bpmn:process>
+</bpmn:definitions>

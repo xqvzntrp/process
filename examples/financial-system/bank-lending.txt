@@ -1,0 +1,113 @@
+PROCESS: Commercial Bank Money Creation
+ID: bankLending
+PATH: Commercial Bank Money Creation [bankLending]
+
+DOCUMENTATION
+
+  Illustrative loan origination into a deposit account at the lending bank. The model ends at rejection or disbursement. Source: Bank of England, Money creation in the modern economy (2014), https://www.bankofengland.co.uk/quarterly-bulletin/2014/q1/money-creation-in-the-modern-economy
+
+OPEN QUESTIONS
+
+  - How do capital, liquidity and monetary policy constrain lending?
+  - What happens when the borrower pays someone at another bank?
+  - How does repayment of principal affect deposit money?
+
+LANES
+
+  Borrower [borrower]
+  Commercial bank [bank]
+
+FLOW NODES
+
+  [start]
+    Type: Start Event
+    Name: Financing sought
+
+  [apply]
+    Type: Task
+    Name: Submit loan application
+    Lane: Borrower [borrower]
+
+  [assess]
+    Type: Subprocess
+    Name: Assess loan application
+    Lane: Commercial bank [bank]
+    Internal Process: Undefined
+    Documentation:
+      Assess credit risk and whether lending is commercially and regulatorily feasible.
+    Open Questions:
+      - What criteria and constraints govern loan
+        approval?
+
+  [decision]
+    Type: Exclusive Gateway
+    Name: Loan approved?
+    Lane: Commercial bank [bank]
+    Direction: Diverging
+    Semantics:
+      Selects one outgoing path.
+
+  [originate]
+    Type: Task
+    Name: Record loan and credit deposit
+    Lane: Commercial bank [bank]
+    Documentation:
+      In one accounting transaction, the bank records a loan asset and an equal deposit liability. The borrower gains a deposit asset and an equal loan liability. For a $10,000 loan, both balances increase by $10,000, ignoring fees. New deposit money is created, but neither party gains net worth from origination alone.
+
+  [created]
+    Type: End Event
+    Name: Loan disbursed and deposit created
+
+  [rejected]
+    Type: End Event
+    Name: Loan rejected
+
+SEQUENCE FLOWS
+
+  [f1]
+    Financing sought [start]
+      -> Submit loan application [apply]
+
+  [f2]
+    Submit loan application [apply]
+      -> Assess loan application [assess]
+
+  [f3]
+    Assess loan application [assess]
+      -> Loan approved? [decision]
+
+  [f4]
+    Loan approved? [decision]
+      --[Yes]--> Record loan and credit deposit [originate]
+    Condition:
+      Bank approves and proceeds with the loan.
+
+  [f5]
+    Record loan and credit deposit [originate]
+      -> Loan disbursed and deposit created [created]
+
+  [f6]
+    Loan approved? [decision]
+      --[No]--> Loan rejected [rejected]
+    Condition:
+      Bank rejects the application.
+
+
+==================================================
+
+SUBPROCESS: Assess loan application
+ID: assess
+PATH: Commercial Bank Money Creation [bankLending]
+      > Assess loan application [assess]
+
+DOCUMENTATION
+
+  Assess credit risk and whether lending is commercially and regulatorily feasible.
+
+OPEN QUESTIONS
+
+  - What criteria and constraints govern loan approval?
+
+INTERNAL PROCESS
+
+  Undefined.
