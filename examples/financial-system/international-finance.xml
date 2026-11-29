@@ -1,0 +1,166 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:oq="urn:process-understanding:open-questions" targetNamespace="urn:financial-system:international-finance">
+  <bpmn:process id="internationalFinance" name="International Finance" isExecutable="false">
+    <bpmn:documentation>
+      Purpose: Explain cross-border payments, foreign exchange, foreign currency debt, investment, official reserves and balance of payments.
+      
+      Scope: Independent illustrative US and euro-area cases; exchange rate USD 1.10 per EUR unless specified. Existing deposits, sufficient funds, no fees, taxes or new credit except where stated. Settlement and accounting are teaching abstractions. Residence and currency denomination are distinct. Do not sum different currencies without conversion. Deposit aggregates refer to non-bank holders of each currency in the modeled institutions, not official national monetary aggregates.
+      
+      Sources:
+      BIS, Payments without borders
+      https://www.bis.org/publications/payments-without-borders
+      BIS, Foreign exchange risks
+      https://www.bis.org/committees/bcbs/basel-consolidated-guidelines/module/rma/20
+      Bank of England, Cross-border payments
+      https://www.bankofengland.co.uk/payment-and-settlement/cross-border-payments
+      IMF, Balance of Payments data and BPM7
+      https://data.imf.org/en/datasets/IMF.STA%3ABOP
+      Federal Reserve, International Role of the U.S. Dollar
+      https://www.federalreserve.gov/econres/notes/feds-notes/the-international-role-of-the-u-s-dollar-20211006.html
+    </bpmn:documentation>
+    <bpmn:extensionElements>
+      <oq:question>How do offshore dollar deposits and foreign currency funding markets interact with domestic monetary aggregates?</oq:question>
+      <oq:question>How do exchange rate regimes, capital controls and hedging change cross-border flows?</oq:question>
+      <oq:question>How do central bank swap lines and international liquidity facilities operate?</oq:question>
+    </bpmn:extensionElements>
+    <bpmn:laneSet id="roles">
+      <bpmn:lane id="participants" name="Businesses and investors">
+        <bpmn:flowNodeRef>assess</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>choose</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>trade</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>invest</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>debt</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="banks" name="Banks and FX intermediaries">
+        <bpmn:flowNodeRef>correspondent</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>settle</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="official" name="Central banks and external accounts">
+        <bpmn:flowNodeRef>reserves</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>bop</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>dollar</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="reviewLane" name="Accounting and review">
+        <bpmn:flowNodeRef>merge</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>review</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>end</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="start" name="International financial activity considered" />
+    <bpmn:task id="assess" name="Identify cross-border financial objective">
+      <bpmn:documentation>
+      Distinguish payment for goods, investment, foreign currency borrowing, official intervention and statistical recording. Alternatives are independent, except explicitly linked trade and settlement tasks.
+    </bpmn:documentation>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="choose" name="Which activity is illustrated?" gatewayDirection="Diverging" />
+    <bpmn:task id="trade" name="Arrange import payment">
+      <bpmn:documentation>
+      US importer buys equipment for EUR 100,000. At USD 1.10 per EUR, payment costs USD 110,000. An independent non-bank FX counterparty exchanges existing euro deposits for existing dollar deposits. No new credit is assumed.
+    </bpmn:documentation>
+    </bpmn:task>
+    <bpmn:subProcess id="correspondent" name="Arrange correspondent banking and FX settlement">
+      <bpmn:documentation>
+      A nostro account is our account at another bank, an asset; the same account is a vostro liability on the correspondent books. Example: a prefunded EUR 100,000 nostro asset is a EUR 100,000 correspondent liability. Payment messages are not themselves transfers of settlement assets. Domestic payment systems and correspondent balances may support each currency leg. Payment-versus-payment links final delivery of both currencies, reducing principal risk. Actual routing, compliance, prefunding and timing are abstracted.
+    </bpmn:documentation>
+      <bpmn:extensionElements>
+        <oq:question>How are correspondent balances funded, reconciled and settled in each currency?</oq:question>
+        <oq:question>How do payment-versus-payment systems handle liquidity and settlement failures?</oq:question>
+      </bpmn:extensionElements>
+    </bpmn:subProcess>
+    <bpmn:task id="settle" name="Complete cross-border trade payment">
+      <bpmn:documentation>
+      Completed non-bank deposit changes (native currencies):
+                             USD          EUR
+        US importer      -110,000           0
+        FX counterparty  +110,000    -100,000
+        Exporter                0    +100,000
+        Total                   0           0
+      Importer receives equipment; exporter receives payment. Domestic reserves may redistribute in each currency, but aggregate reserves are unchanged under the assumed existing-funds settlement with no central bank transaction. Other bank FX or credit arrangements may change deposits.
+    </bpmn:documentation>
+    </bpmn:task>
+    <bpmn:task id="invest" name="Purchase foreign securities">
+      <bpmn:documentation>
+      US investor buys EUR 50,000 of existing shares from a euro-area resident, using USD 55,000 exchanged for existing euros through a non-bank FX counterparty. Investor USD deposits -55,000; FX counterparty USD deposits +55,000 and EUR deposits -50,000; seller EUR deposits +50,000. Investor acquires securities, seller relinquishes them. Issuer receives no funds. Aggregate deposits and reserves unchanged in each currency under these assumptions. Residence of holder changes; currency denomination need not change.
+    </bpmn:documentation>
+    </bpmn:task>
+    <bpmn:task id="debt" name="Assess foreign currency debt exposure">
+      <bpmn:documentation>
+      A euro-area firm owes USD 110,000 principal, without a hedge or matching dollar assets. No new borrowing or repayment occurs in this valuation example.
+        USD per EUR    EUR equivalent of USD debt
+        1.10                         100,000
+        1.00                         110,000
+        Change                       +10,000
+      Dollar principal unchanged. Euro depreciation increases the euro equivalent liability; no deposit or reserve creation follows from repricing alone. A hedge or dollar revenues may offset exposure. Actual accounting depends on functional currency and applicable rules.
+    </bpmn:documentation>
+    </bpmn:task>
+    <bpmn:task id="reserves" name="Illustrate official foreign exchange purchase">
+      <bpmn:documentation>
+      Illustrative Eurosystem purchase of USD 110,000 existing foreign bank deposit assets from a resident non-bank investor, via its euro-area bank, at USD 1.10 per EUR. Assume foreign asset qualifies as an official reserve asset, no sterilization, fees or valuation changes.
+        Eurosystem: foreign assets +EUR 100,000 equivalent; EUR reserve liabilities +100,000.
+        Euro-area bank: EUR reserve assets +100,000; investor EUR deposit liabilities +100,000.
+        Investor: USD deposits -110,000; EUR deposits +100,000.
+        Foreign bank: USD liability to investor -110,000; USD liability to Eurosystem +110,000.
+      USD total bank deposit liabilities unchanged, but USD non-bank deposits decrease 110,000 because holder is now a central bank. Aggregate USD central bank reserves unchanged. EUR reserves and non-bank deposits increase 100,000. Official FX reserves are external assets controlled by monetary authorities; distinguish these from domestic commercial bank reserve balances. Sterilization may offset domestic liquidity effects.
+    </bpmn:documentation>
+    </bpmn:task>
+    <bpmn:task id="bop" name="Record balance of payments example">
+      <bpmn:documentation>
+      Independent US import of EUR 100,000 equipment (USD 110,000 equivalent), financed by drawing down a US resident existing foreign bank deposit. No other transactions, capital account flows or statistical discrepancy.
+        US current account: goods import debit 110,000; balance -110,000.
+        US financial account: net acquisition of foreign assets -110,000; net incurrence of liabilities 0; balance -110,000.
+        Current + capital account = financial account (net acquisition minus net incurrence convention).
+      Balance of payments records resident/nonresident transactions over a period. International investment position records external asset and liability stocks at a point in time; valuation changes may alter stocks without transactions. The capital account in IMF terminology is distinct from the financial account. This simplified case is not a statistical decomposition of the earlier FX-counterparty example.
+    </bpmn:documentation>
+    </bpmn:task>
+    <bpmn:task id="dollar" name="Review international currency roles">
+      <bpmn:documentation>
+      The US dollar is widely used for international invoicing, payments, borrowing and official reserves. Dollar claims can be issued outside the United States; not all dollar deposits are direct Federal Reserve liabilities. Currency denomination, issuer residence, holder residence and settlement location are different dimensions. Network effects, financial market depth and institutional confidence help explain international currency use. No current market shares are asserted.
+    </bpmn:documentation>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="merge" name="Illustrative activity completed" gatewayDirection="Converging" />
+    <bpmn:task id="review" name="Review international financial effects">
+      <bpmn:documentation>
+      Independent changes under stated assumptions:
+        Activity             USD reserves   EUR reserves   USD nonbank dep   EUR nonbank dep
+        Trade payment                  0              0                 0                 0
+        Foreign share purchase         0              0                 0                 0
+        Debt revaluation                0              0                 0                 0
+        Official FX purchase            0        +100,000          -110,000          +100,000
+        External accounts example: a separate statistical illustration, not an additional payment path with specified reserve effects.
+        Currency role review: no transaction.
+      Do not combine USD and EUR amounts without a valuation convention. Official reserve assets, commercial bank settlement reserves and non-bank deposits are different instruments.
+    </bpmn:documentation>
+    </bpmn:task>
+    <bpmn:endEvent id="end" name="International financial activity understood" />
+    <bpmn:sequenceFlow id="f1" sourceRef="start" targetRef="assess" />
+    <bpmn:sequenceFlow id="f2" sourceRef="assess" targetRef="choose" />
+    <bpmn:sequenceFlow id="f3" sourceRef="choose" targetRef="trade">
+      <bpmn:conditionExpression>Pay for imports</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="f4" sourceRef="choose" targetRef="invest">
+      <bpmn:conditionExpression>Invest across borders</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="f5" sourceRef="choose" targetRef="debt">
+      <bpmn:conditionExpression>Assess foreign currency debt</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="f6" sourceRef="choose" targetRef="reserves">
+      <bpmn:conditionExpression>Illustrate official FX purchase</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="f7" sourceRef="choose" targetRef="bop">
+      <bpmn:conditionExpression>Record external accounts</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="f8" sourceRef="choose" targetRef="dollar">
+      <bpmn:conditionExpression>Review international currency use</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="f9" sourceRef="trade" targetRef="correspondent" />
+    <bpmn:sequenceFlow id="f10" sourceRef="correspondent" targetRef="settle" />
+    <bpmn:sequenceFlow id="f11" sourceRef="settle" targetRef="merge" />
+    <bpmn:sequenceFlow id="f12" sourceRef="invest" targetRef="merge" />
+    <bpmn:sequenceFlow id="f13" sourceRef="debt" targetRef="merge" />
+    <bpmn:sequenceFlow id="f14" sourceRef="reserves" targetRef="merge" />
+    <bpmn:sequenceFlow id="f15" sourceRef="bop" targetRef="merge" />
+    <bpmn:sequenceFlow id="f16" sourceRef="dollar" targetRef="merge" />
+    <bpmn:sequenceFlow id="f17" sourceRef="merge" targetRef="review" />
+    <bpmn:sequenceFlow id="f18" sourceRef="review" targetRef="end" />
+  </bpmn:process>
+</bpmn:definitions>

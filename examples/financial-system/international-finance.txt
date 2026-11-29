@@ -1,0 +1,272 @@
+PROCESS: International Finance
+ID: internationalFinance
+PATH: International Finance [internationalFinance]
+
+DOCUMENTATION
+
+  Purpose: Explain cross-border payments, foreign exchange, foreign currency debt, investment, official reserves and balance of payments.
+
+  Scope: Independent illustrative US and euro-area cases; exchange rate USD 1.10 per EUR unless specified. Existing deposits, sufficient funds, no fees, taxes or new credit except where stated. Settlement and accounting are teaching abstractions. Residence and currency denomination are distinct. Do not sum different currencies without conversion. Deposit aggregates refer to non-bank holders of each currency in the modeled institutions, not official national monetary aggregates.
+
+  Sources:
+  BIS, Payments without borders
+  https://www.bis.org/publications/payments-without-borders
+  BIS, Foreign exchange risks
+  https://www.bis.org/committees/bcbs/basel-consolidated-guidelines/module/rma/20
+  Bank of England, Cross-border payments
+  https://www.bankofengland.co.uk/payment-and-settlement/cross-border-payments
+  IMF, Balance of Payments data and BPM7
+  https://data.imf.org/en/datasets/IMF.STA%3ABOP
+  Federal Reserve, International Role of the U.S. Dollar
+  https://www.federalreserve.gov/econres/notes/feds-notes/the-international-role-of-the-u-s-dollar-20211006.html
+
+OPEN QUESTIONS
+
+  - How do offshore dollar deposits and foreign currency funding markets interact with domestic monetary aggregates?
+  - How do exchange rate regimes, capital controls and hedging change cross-border flows?
+  - How do central bank swap lines and international liquidity facilities operate?
+
+LANES
+
+  Businesses and investors [participants]
+  Banks and FX intermediaries [banks]
+  Central banks and external accounts [official]
+  Accounting and review [reviewLane]
+
+FLOW NODES
+
+  [start]
+    Type: Start Event
+    Name: International financial activity considered
+
+  [assess]
+    Type: Task
+    Name: Identify cross-border financial objective
+    Lane: Businesses and investors [participants]
+    Documentation:
+      Distinguish payment for goods, investment, foreign currency borrowing, official intervention and statistical recording. Alternatives are independent, except explicitly linked trade and settlement tasks.
+
+  [choose]
+    Type: Exclusive Gateway
+    Name: Which activity is illustrated?
+    Lane: Businesses and investors [participants]
+    Direction: Diverging
+    Semantics:
+      Selects one outgoing path.
+
+  [trade]
+    Type: Task
+    Name: Arrange import payment
+    Lane: Businesses and investors [participants]
+    Documentation:
+      US importer buys equipment for EUR 100,000. At USD 1.10 per EUR, payment costs USD 110,000. An independent non-bank FX counterparty exchanges existing euro deposits for existing dollar deposits. No new credit is assumed.
+
+  [correspondent]
+    Type: Subprocess
+    Name: Arrange correspondent banking and FX settlement
+    Lane: Banks and FX intermediaries [banks]
+    Internal Process: Undefined
+    Documentation:
+      A nostro account is our account at another bank, an asset; the same account is a vostro liability on the correspondent books. Example: a prefunded EUR 100,000 nostro asset is a EUR 100,000 correspondent liability. Payment messages are not themselves transfers of settlement assets. Domestic payment systems and correspondent balances may support each currency leg. Payment-versus-payment links final delivery of both currencies, reducing principal risk. Actual routing, compliance, prefunding and timing are abstracted.
+    Open Questions:
+      - How are correspondent balances funded,
+        reconciled and settled in each currency?
+      - How do payment-versus-payment systems handle
+        liquidity and settlement failures?
+
+  [settle]
+    Type: Task
+    Name: Complete cross-border trade payment
+    Lane: Banks and FX intermediaries [banks]
+    Documentation:
+      Completed non-bank deposit changes (native currencies):
+                             USD          EUR
+        US importer      -110,000           0
+        FX counterparty  +110,000    -100,000
+        Exporter                0    +100,000
+        Total                   0           0
+      Importer receives equipment; exporter receives payment. Domestic reserves may redistribute in each currency, but aggregate reserves are unchanged under the assumed existing-funds settlement with no central bank transaction. Other bank FX or credit arrangements may change deposits.
+
+  [invest]
+    Type: Task
+    Name: Purchase foreign securities
+    Lane: Businesses and investors [participants]
+    Documentation:
+      US investor buys EUR 50,000 of existing shares from a euro-area resident, using USD 55,000 exchanged for existing euros through a non-bank FX counterparty. Investor USD deposits -55,000; FX counterparty USD deposits +55,000 and EUR deposits -50,000; seller EUR deposits +50,000. Investor acquires securities, seller relinquishes them. Issuer receives no funds. Aggregate deposits and reserves unchanged in each currency under these assumptions. Residence of holder changes; currency denomination need not change.
+
+  [debt]
+    Type: Task
+    Name: Assess foreign currency debt exposure
+    Lane: Businesses and investors [participants]
+    Documentation:
+      A euro-area firm owes USD 110,000 principal, without a hedge or matching dollar assets. No new borrowing or repayment occurs in this valuation example.
+        USD per EUR    EUR equivalent of USD debt
+        1.10                         100,000
+        1.00                         110,000
+        Change                       +10,000
+      Dollar principal unchanged. Euro depreciation increases the euro equivalent liability; no deposit or reserve creation follows from repricing alone. A hedge or dollar revenues may offset exposure. Actual accounting depends on functional currency and applicable rules.
+
+  [reserves]
+    Type: Task
+    Name: Illustrate official foreign exchange purchase
+    Lane: Central banks and external accounts [official]
+    Documentation:
+      Illustrative Eurosystem purchase of USD 110,000 existing foreign bank deposit assets from a resident non-bank investor, via its euro-area bank, at USD 1.10 per EUR. Assume foreign asset qualifies as an official reserve asset, no sterilization, fees or valuation changes.
+        Eurosystem: foreign assets +EUR 100,000 equivalent; EUR reserve liabilities +100,000.
+        Euro-area bank: EUR reserve assets +100,000; investor EUR deposit liabilities +100,000.
+        Investor: USD deposits -110,000; EUR deposits +100,000.
+        Foreign bank: USD liability to investor -110,000; USD liability to Eurosystem +110,000.
+      USD total bank deposit liabilities unchanged, but USD non-bank deposits decrease 110,000 because holder is now a central bank. Aggregate USD central bank reserves unchanged. EUR reserves and non-bank deposits increase 100,000. Official FX reserves are external assets controlled by monetary authorities; distinguish these from domestic commercial bank reserve balances. Sterilization may offset domestic liquidity effects.
+
+  [bop]
+    Type: Task
+    Name: Record balance of payments example
+    Lane: Central banks and external accounts [official]
+    Documentation:
+      Independent US import of EUR 100,000 equipment (USD 110,000 equivalent), financed by drawing down a US resident existing foreign bank deposit. No other transactions, capital account flows or statistical discrepancy.
+        US current account: goods import debit 110,000; balance -110,000.
+        US financial account: net acquisition of foreign assets -110,000; net incurrence of liabilities 0; balance -110,000.
+        Current + capital account = financial account (net acquisition minus net incurrence convention).
+      Balance of payments records resident/nonresident transactions over a period. International investment position records external asset and liability stocks at a point in time; valuation changes may alter stocks without transactions. The capital account in IMF terminology is distinct from the financial account. This simplified case is not a statistical decomposition of the earlier FX-counterparty example.
+
+  [dollar]
+    Type: Task
+    Name: Review international currency roles
+    Lane: Central banks and external accounts [official]
+    Documentation:
+      The US dollar is widely used for international invoicing, payments, borrowing and official reserves. Dollar claims can be issued outside the United States; not all dollar deposits are direct Federal Reserve liabilities. Currency denomination, issuer residence, holder residence and settlement location are different dimensions. Network effects, financial market depth and institutional confidence help explain international currency use. No current market shares are asserted.
+
+  [merge]
+    Type: Exclusive Gateway
+    Name: Illustrative activity completed
+    Lane: Accounting and review [reviewLane]
+    Direction: Converging
+    Semantics:
+      Continues on an incoming path without synchronization.
+
+  [review]
+    Type: Task
+    Name: Review international financial effects
+    Lane: Accounting and review [reviewLane]
+    Documentation:
+      Independent changes under stated assumptions:
+        Activity             USD reserves   EUR reserves   USD nonbank dep   EUR nonbank dep
+        Trade payment                  0              0                 0                 0
+        Foreign share purchase         0              0                 0                 0
+        Debt revaluation                0              0                 0                 0
+        Official FX purchase            0        +100,000          -110,000          +100,000
+        External accounts example: a separate statistical illustration, not an additional payment path with specified reserve effects.
+        Currency role review: no transaction.
+      Do not combine USD and EUR amounts without a valuation convention. Official reserve assets, commercial bank settlement reserves and non-bank deposits are different instruments.
+
+  [end]
+    Type: End Event
+    Name: International financial activity understood
+    Lane: Accounting and review [reviewLane]
+
+SEQUENCE FLOWS
+
+  [f1]
+    International financial activity considered [start]
+      -> Identify cross-border financial objective [assess]
+
+  [f2]
+    Identify cross-border financial objective [assess]
+      -> Which activity is illustrated? [choose]
+
+  [f3]
+    Which activity is illustrated? [choose]
+      -> Arrange import payment [trade]
+    Condition:
+      Pay for imports
+
+  [f4]
+    Which activity is illustrated? [choose]
+      -> Purchase foreign securities [invest]
+    Condition:
+      Invest across borders
+
+  [f5]
+    Which activity is illustrated? [choose]
+      -> Assess foreign currency debt exposure [debt]
+    Condition:
+      Assess foreign currency debt
+
+  [f6]
+    Which activity is illustrated? [choose]
+      -> Illustrate official foreign exchange purchase [reserves]
+    Condition:
+      Illustrate official FX purchase
+
+  [f7]
+    Which activity is illustrated? [choose]
+      -> Record balance of payments example [bop]
+    Condition:
+      Record external accounts
+
+  [f8]
+    Which activity is illustrated? [choose]
+      -> Review international currency roles [dollar]
+    Condition:
+      Review international currency use
+
+  [f9]
+    Arrange import payment [trade]
+      -> Arrange correspondent banking and FX settlement [correspondent]
+
+  [f10]
+    Arrange correspondent banking and FX settlement [correspondent]
+      -> Complete cross-border trade payment [settle]
+
+  [f11]
+    Complete cross-border trade payment [settle]
+      -> Illustrative activity completed [merge]
+
+  [f12]
+    Purchase foreign securities [invest]
+      -> Illustrative activity completed [merge]
+
+  [f13]
+    Assess foreign currency debt exposure [debt]
+      -> Illustrative activity completed [merge]
+
+  [f14]
+    Illustrate official foreign exchange purchase [reserves]
+      -> Illustrative activity completed [merge]
+
+  [f15]
+    Record balance of payments example [bop]
+      -> Illustrative activity completed [merge]
+
+  [f16]
+    Review international currency roles [dollar]
+      -> Illustrative activity completed [merge]
+
+  [f17]
+    Illustrative activity completed [merge]
+      -> Review international financial effects [review]
+
+  [f18]
+    Review international financial effects [review]
+      -> International financial activity understood [end]
+
+
+==================================================
+
+SUBPROCESS: Arrange correspondent banking and FX settlement
+ID: correspondent
+PATH: International Finance [internationalFinance]
+      > Arrange correspondent banking and FX settlement [correspondent]
+
+DOCUMENTATION
+
+  A nostro account is our account at another bank, an asset; the same account is a vostro liability on the correspondent books. Example: a prefunded EUR 100,000 nostro asset is a EUR 100,000 correspondent liability. Payment messages are not themselves transfers of settlement assets. Domestic payment systems and correspondent balances may support each currency leg. Payment-versus-payment links final delivery of both currencies, reducing principal risk. Actual routing, compliance, prefunding and timing are abstracted.
+
+OPEN QUESTIONS
+
+  - How are correspondent balances funded, reconciled and settled in each currency?
+  - How do payment-versus-payment systems handle liquidity and settlement failures?
+
+INTERNAL PROCESS
+
+  Undefined.
