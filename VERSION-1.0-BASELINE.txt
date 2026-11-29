@@ -1,0 +1,46 @@
+VERSION 1.0 — ACCEPTED WORKING BASELINE
+Preserved: 2026-11-29
+
+Final housekeeping completed:
+- Maven exec.mainClass: local.dev.mavenproject7process.Main
+- Removed unused generated Mavenproject7process.java.
+- JDK 21 Maven clean package: BUILD SUCCESS.
+- Maven artifact version retained as 1.0-SNAPSHOT.
+- No automated test sources exist; model verification performed separately below.
+
+Development freeze:
+- BPMN subset and open question extension frozen.
+- Documentation support retained; Java architecture unchanged.
+- Deterministic system printout is a permanent capability.
+- Third-party application dependencies prohibited.
+- Graphical viewer deferred.
+- Further software development requires demonstrated need and explicit user approval.
+
+Modeling philosophy:
+BPMN for structure. Documentation for knowledge. Open questions for uncertainty.
+
+Financial-system learning roadmap (not software development commitments):
+001 Commercial bank money creation — created
+002 Bank balance sheets — created
+003 Interbank payments and settlement — next
+004 Loan repayment and money destruction — planned
+005 Bank capital and liquidity — planned
+006 Central bank operations — planned
+007 Government borrowing and spending — proposed
+008 Capital markets — proposed
+009 International finance — proposed
+
+Verification:
+PASS exact output: examples/financial-system/bank-balance-sheets.xml
+PASS exact output: examples/financial-system/bank-lending.xml
+PASS exact output: examples/references/reference-001/001-order-intake.xml
+PASS exact output: examples/references/reference-002/002-conditional-order-intake.xml
+PASS exact output: examples/references/reference-003/003-parallel-order-preparation.xml
+PASS exact output: examples/references/reference-004/004-hierarchical-order-management.xml
+PASS exact output: examples/references/reference-005/005-application-review.xml
+PASS exact output: examples/references/reference-006/006-incomplete-purchasing.xml
+PASS exact output: examples/references/reference-007/007-purchase-request-management.xml
+PASS default example output and notification on stderr
+PASS unused generated class absent from clean build
+
+Full official BPMN XSD conformance remains unverified.

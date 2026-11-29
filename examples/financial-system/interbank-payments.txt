@@ -1,0 +1,186 @@
+PROCESS: Interbank Payments and Settlement
+ID: interbankPayment
+PATH: Interbank Payments and Settlement [interbankPayment]
+
+DOCUMENTATION
+
+  Purpose: Explain the transfer of deposit money between customers of different banks and settlement in central bank money.
+
+  Continuation of Financial Models 001 and 002: a borrower spends a $10,000 deposit created by Bank A's loan, paying a supplier at Bank B.
+
+  Scope: illustrative successful domestic payment in one currency, using direct real-time gross settlement (RTGS). Both banks have central bank accounts and sufficient settlement liquidity. No fees, overdrafts, intermediaries or other simultaneous transactions are modeled. The sequence is a teaching abstraction, not a bank operating procedure. Actual customer posting times and settlement arrangements vary.
+
+  Clearing exchanges and reconciles payment instructions and may calculate obligations. Settlement discharges obligations by transferring settlement assets. Gross settlement handles individual obligations; net settlement offsets obligations before settling the resulting positions.
+
+  Sources:
+  Bank of England, How is money created?
+  https://www.bankofengland.co.uk/explainers/how-is-money-created
+  Bank of England, Payment and settlement
+  https://www.bankofengland.co.uk/payments/payment-settlement
+  Federal Reserve Board, Fedwire Funds Services
+  https://www.federalreserve.gov/paymentsystems/fedfunds_about.htm
+  Federal Reserve Financial Services, Fedwire Funds Service Business Continuity Guide
+  https://www.frbservices.org/financial-services/fedwire-funds-service/fedwire-funds-service-business-continuity-guide/
+
+OPEN QUESTIONS
+
+  - How do banks obtain additional reserves when settlement liquidity is insufficient?
+  - How do deferred net settlement systems manage exposures before settlement?
+  - How do customer payment finality and interbank settlement finality differ across payment systems?
+  - How does settlement work when banks use different currencies or correspondent banks?
+
+LANES
+
+  Borrower [borrower]
+  Bank A [bankA]
+  Central bank [centralBank]
+  Bank B [bankB]
+  Supplier [supplier]
+
+FLOW NODES
+
+  [start]
+    Type: Start Event
+    Name: Supplier payment due
+    Documentation:
+      Starting point: loan already originated and deposit available at Bank A. No new lending occurs in this model.
+      Bank A balance sheet (USD):
+        Loans                 80,000
+        Reserves              20,000
+        Securities            10,000
+        Total assets         110,000
+        Deposits              90,000
+        Borrowing             10,000
+        Equity                10,000
+        Liabilities + equity 110,000
+
+  [submit]
+    Type: Task
+    Name: Instruct payment to supplier
+    Lane: Borrower [borrower]
+    Documentation:
+      Borrower instructs Bank A to transfer $10,000 to the supplier's account at Bank B.
+
+  [prepare]
+    Type: Subprocess
+    Name: Prepare payment for settlement
+    Lane: Bank A [bankA]
+    Internal Process: Undefined
+    Documentation:
+      Validate the instruction, check available customer funds, and assess settlement liquidity. Internal controls are not yet modeled. Assume these checks succeed.
+    Open Questions:
+      - What validation and liquidity controls occur
+        before a bank submits a payment instruction?
+      - What happens to the instruction when settlement
+        liquidity is insufficient?
+
+  [send]
+    Type: Task
+    Name: Submit interbank payment instruction
+    Lane: Bank A [bankA]
+    Documentation:
+      Bank A sends an instruction authorizing the central bank to transfer $10,000 to Bank B. The instruction is distinct from the actual transfer of reserves.
+
+  [settle]
+    Type: Task
+    Name: Settle payment in central bank money
+    Lane: Central bank [centralBank]
+    Documentation:
+      The settlement system debits Bank A's central bank account and credits Bank B's account by the same amount. In a Fedwire-style RTGS system, processed transfers are final and irrevocable under the applicable system rules. This is interbank settlement finality, not necessarily the moment of customer account availability.
+
+      Central bank liability changes (USD):
+        Bank A reserve balance  -10,000
+        Bank B reserve balance  +10,000
+        Total reserves                0  (net change)
+
+      The customer debit and Bank A reserve reduction together produce these completed accounting effects on Bank A:
+        Debit customer deposit liability  10,000
+        Credit reserve asset              10,000
+
+      Customer-account posting and temporary clearing entries may occur at different times in actual systems. This model describes completed accounting effects, not an exact posting schedule.
+
+  [credit]
+    Type: Task
+    Name: Credit supplier deposit
+    Lane: Bank B [bankB]
+    Documentation:
+      Bank B makes the payment available in the supplier's deposit account.
+
+      Completed accounting effects on Bank B (USD):
+        Debit reserve asset                10,000
+        Credit customer deposit liability  10,000
+
+      The reserve receipt is the same transfer described in the settlement task, not a second receipt. No loan or additional aggregate deposit money is created by this payment.
+
+  [complete]
+    Type: End Event
+    Name: Supplier payment completed
+    Lane: Supplier [supplier]
+    Documentation:
+      Final balance sheet changes (USD):
+                              Bank A      Bank B
+        Loan assets                 0           0
+        Reserves              -10,000     +10,000
+        Deposit liabilities   -10,000     +10,000
+        Equity                      0           0
+
+      Bank A closing balance sheet (USD):
+        Loans                 80,000
+        Reserves              10,000
+        Securities            10,000
+        Total assets         100,000
+        Deposits              80,000
+        Borrowing             10,000
+        Equity                10,000
+        Liabilities + equity 100,000
+
+      Borrower's deposit decreases by $10,000; supplier's deposit increases by $10,000. The borrower's loan obligation remains outstanding.
+
+      Across the two banks, aggregate deposit liabilities and aggregate reserves are unchanged by the payment itself. Bank A retains the loan asset but has fewer reserves. Bank B has more reserves and a matching deposit obligation.
+
+SEQUENCE FLOWS
+
+  [f1]
+    Supplier payment due [start]
+      -> Instruct payment to supplier [submit]
+
+  [f2]
+    Instruct payment to supplier [submit]
+      -> Prepare payment for settlement [prepare]
+
+  [f3]
+    Prepare payment for settlement [prepare]
+      -> Submit interbank payment instruction [send]
+
+  [f4]
+    Submit interbank payment instruction [send]
+      -> Settle payment in central bank money [settle]
+
+  [f5]
+    Settle payment in central bank money [settle]
+      -> Credit supplier deposit [credit]
+
+  [f6]
+    Credit supplier deposit [credit]
+      -> Supplier payment completed [complete]
+
+
+==================================================
+
+SUBPROCESS: Prepare payment for settlement
+ID: prepare
+PATH: Interbank Payments and Settlement [interbankPayment]
+      > Prepare payment for settlement [prepare]
+
+DOCUMENTATION
+
+  Validate the instruction, check available customer funds, and assess settlement liquidity. Internal controls are not yet modeled. Assume these checks succeed.
+
+OPEN QUESTIONS
+
+  - What validation and liquidity controls occur before a bank submits a payment instruction?
+  - What happens to the instruction when settlement liquidity is insufficient?
+
+INTERNAL PROCESS
+
+  Undefined.

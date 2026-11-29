@@ -1,0 +1,123 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+    xmlns:oq="urn:process-understanding:open-questions"
+    targetNamespace="urn:financial-system:interbank-payments">
+  <bpmn:process id="interbankPayment" name="Interbank Payments and Settlement" isExecutable="false">
+    <bpmn:documentation>
+      Purpose: Explain the transfer of deposit money between customers of different banks and settlement in central bank money.
+
+      Continuation of Financial Models 001 and 002: a borrower spends a $10,000 deposit created by Bank A's loan, paying a supplier at Bank B.
+
+      Scope: illustrative successful domestic payment in one currency, using direct real-time gross settlement (RTGS). Both banks have central bank accounts and sufficient settlement liquidity. No fees, overdrafts, intermediaries or other simultaneous transactions are modeled. The sequence is a teaching abstraction, not a bank operating procedure. Actual customer posting times and settlement arrangements vary.
+
+      Clearing exchanges and reconciles payment instructions and may calculate obligations. Settlement discharges obligations by transferring settlement assets. Gross settlement handles individual obligations; net settlement offsets obligations before settling the resulting positions.
+
+      Sources:
+      Bank of England, How is money created?
+      https://www.bankofengland.co.uk/explainers/how-is-money-created
+      Bank of England, Payment and settlement
+      https://www.bankofengland.co.uk/payments/payment-settlement
+      Federal Reserve Board, Fedwire Funds Services
+      https://www.federalreserve.gov/paymentsystems/fedfunds_about.htm
+      Federal Reserve Financial Services, Fedwire Funds Service Business Continuity Guide
+      https://www.frbservices.org/financial-services/fedwire-funds-service/fedwire-funds-service-business-continuity-guide/
+    </bpmn:documentation>
+    <bpmn:extensionElements>
+      <oq:question>How do banks obtain additional reserves when settlement liquidity is insufficient?</oq:question>
+      <oq:question>How do deferred net settlement systems manage exposures before settlement?</oq:question>
+      <oq:question>How do customer payment finality and interbank settlement finality differ across payment systems?</oq:question>
+      <oq:question>How does settlement work when banks use different currencies or correspondent banks?</oq:question>
+    </bpmn:extensionElements>
+    <bpmn:laneSet id="roles">
+      <bpmn:lane id="borrower" name="Borrower"><bpmn:flowNodeRef>submit</bpmn:flowNodeRef></bpmn:lane>
+      <bpmn:lane id="bankA" name="Bank A"><bpmn:flowNodeRef>prepare</bpmn:flowNodeRef><bpmn:flowNodeRef>send</bpmn:flowNodeRef></bpmn:lane>
+      <bpmn:lane id="centralBank" name="Central bank"><bpmn:flowNodeRef>settle</bpmn:flowNodeRef></bpmn:lane>
+      <bpmn:lane id="bankB" name="Bank B"><bpmn:flowNodeRef>credit</bpmn:flowNodeRef></bpmn:lane>
+      <bpmn:lane id="supplier" name="Supplier"><bpmn:flowNodeRef>complete</bpmn:flowNodeRef></bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="start" name="Supplier payment due">
+      <bpmn:documentation>
+        Starting point: loan already originated and deposit available at Bank A. No new lending occurs in this model.
+        Bank A balance sheet (USD):
+          Loans                 80,000
+          Reserves              20,000
+          Securities            10,000
+          Total assets         110,000
+          Deposits              90,000
+          Borrowing             10,000
+          Equity                10,000
+          Liabilities + equity 110,000
+      </bpmn:documentation>
+    </bpmn:startEvent>
+    <bpmn:task id="submit" name="Instruct payment to supplier">
+      <bpmn:documentation>Borrower instructs Bank A to transfer $10,000 to the supplier's account at Bank B.</bpmn:documentation>
+    </bpmn:task>
+    <bpmn:subProcess id="prepare" name="Prepare payment for settlement">
+      <bpmn:documentation>Validate the instruction, check available customer funds, and assess settlement liquidity. Internal controls are not yet modeled. Assume these checks succeed.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <oq:question>What validation and liquidity controls occur before a bank submits a payment instruction?</oq:question>
+        <oq:question>What happens to the instruction when settlement liquidity is insufficient?</oq:question>
+      </bpmn:extensionElements>
+    </bpmn:subProcess>
+    <bpmn:task id="send" name="Submit interbank payment instruction">
+      <bpmn:documentation>Bank A sends an instruction authorizing the central bank to transfer $10,000 to Bank B. The instruction is distinct from the actual transfer of reserves.</bpmn:documentation>
+    </bpmn:task>
+    <bpmn:task id="settle" name="Settle payment in central bank money">
+      <bpmn:documentation>
+        The settlement system debits Bank A's central bank account and credits Bank B's account by the same amount. In a Fedwire-style RTGS system, processed transfers are final and irrevocable under the applicable system rules. This is interbank settlement finality, not necessarily the moment of customer account availability.
+
+        Central bank liability changes (USD):
+          Bank A reserve balance  -10,000
+          Bank B reserve balance  +10,000
+          Total reserves                0  (net change)
+
+        The customer debit and Bank A reserve reduction together produce these completed accounting effects on Bank A:
+          Debit customer deposit liability  10,000
+          Credit reserve asset              10,000
+
+        Customer-account posting and temporary clearing entries may occur at different times in actual systems. This model describes completed accounting effects, not an exact posting schedule.
+      </bpmn:documentation>
+    </bpmn:task>
+    <bpmn:task id="credit" name="Credit supplier deposit">
+      <bpmn:documentation>
+        Bank B makes the payment available in the supplier's deposit account.
+
+        Completed accounting effects on Bank B (USD):
+          Debit reserve asset                10,000
+          Credit customer deposit liability  10,000
+
+        The reserve receipt is the same transfer described in the settlement task, not a second receipt. No loan or additional aggregate deposit money is created by this payment.
+      </bpmn:documentation>
+    </bpmn:task>
+    <bpmn:endEvent id="complete" name="Supplier payment completed">
+      <bpmn:documentation>
+        Final balance sheet changes (USD):
+                                Bank A      Bank B
+          Loan assets                 0           0
+          Reserves              -10,000     +10,000
+          Deposit liabilities   -10,000     +10,000
+          Equity                      0           0
+
+        Bank A closing balance sheet (USD):
+          Loans                 80,000
+          Reserves              10,000
+          Securities            10,000
+          Total assets         100,000
+          Deposits              80,000
+          Borrowing             10,000
+          Equity                10,000
+          Liabilities + equity 100,000
+
+        Borrower's deposit decreases by $10,000; supplier's deposit increases by $10,000. The borrower's loan obligation remains outstanding.
+
+        Across the two banks, aggregate deposit liabilities and aggregate reserves are unchanged by the payment itself. Bank A retains the loan asset but has fewer reserves. Bank B has more reserves and a matching deposit obligation.
+      </bpmn:documentation>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="f1" sourceRef="start" targetRef="submit"/>
+    <bpmn:sequenceFlow id="f2" sourceRef="submit" targetRef="prepare"/>
+    <bpmn:sequenceFlow id="f3" sourceRef="prepare" targetRef="send"/>
+    <bpmn:sequenceFlow id="f4" sourceRef="send" targetRef="settle"/>
+    <bpmn:sequenceFlow id="f5" sourceRef="settle" targetRef="credit"/>
+    <bpmn:sequenceFlow id="f6" sourceRef="credit" targetRef="complete"/>
+  </bpmn:process>
+</bpmn:definitions>

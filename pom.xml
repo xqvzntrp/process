@@ -8,6 +8,6 @@
     <properties>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <maven.compiler.release>21</maven.compiler.release>
-        <exec.mainClass>local.dev.mavenproject7process.Mavenproject7process</exec.mainClass>
+        <exec.mainClass>local.dev.mavenproject7process.Main</exec.mainClass>
     </properties>
 </project>
