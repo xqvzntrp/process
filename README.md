@@ -1,26 +1,103 @@
-# BPMN Process Understanding — 1.0
+# BPMN Process Understanding — Software 1.0
 
-A dependency-free Java command-line tool for human and AI review of semantic BPMN models. No viewer, network, execution engine or third-party libraries.
+A dependency-free Java command-line tool for human and AI understanding of business
+processes. It reads a restricted, descriptive BPMN vocabulary and produces a
+deterministic textual representation, including documentation and open questions.
+It does not execute processes or provide a graphical viewer.
 
-## Run
-Requires Java 21 or newer. With no arguments, the program reads
+**BPMN for structure. Documentation for knowledge. Open questions for uncertainty.**
+
+## Start with the financial knowledge model
+
+- [Global Financial System XML](examples/financial-system/global-financial-system.xml)
+  is the authoritative working knowledge artifact.
+- [Global Financial System printout](examples/financial-system/global-financial-system.txt)
+  is generated from that XML for human and AI reading.
+- [Project status](PROJECT-STATUS.md) records the current knowledge revision,
+  unresolved questions, and instructions for resuming work.
+
+The consolidated model covers nine subjects: commercial bank money creation,
+bank balance sheets, interbank payments and settlement, loan repayment,
+capital and liquidity, central bank operations, government borrowing and spending,
+capital markets, and international finance. Its root groups related mechanisms;
+it is not a chronological global workflow or a simulation. Individual models
+remain in [examples/financial-system](examples/financial-system/), and seven
+reference examples demonstrate the supported modeling profile in
+[examples/references](examples/references/).
+
+## Build and run
+
+Requires JDK 21 or newer and Maven. Set `JAVA_HOME` to your JDK 21 installation
+if needed. Run these commands from the project root, alongside `pom.xml`:
+
+```sh
+mvn clean package
+java -cp target/classes local.dev.mavenproject7process.Main examples/financial-system/global-financial-system.xml
+```
+
+Generate the consolidated printout from the authoritative XML:
+
+```sh
+java -cp target/classes local.dev.mavenproject7process.Main examples/financial-system/global-financial-system.xml > examples/financial-system/global-financial-system.txt
+```
+
+For another model, substitute its XML path. With no arguments, `Main` loads
 `examples/references/reference-001/001-order-intake.xml` relative to the working
-directory and reports that choice on stderr. Supply a filename to read another model.
+directory and reports that choice on stderr. It does not automatically select the
+latest financial model.
 
-From the extracted directory:
+Business output is UTF-8 on stdout; application messages and diagnostics go to
+stderr. Errors return a nonzero exit code. The application never modifies source
+XML. Documentation preserves paragraphs, line breaks and relative indentation.
 
-```sh
-java -jar bpmn-process-understanding.jar examples/references/reference-001/001-order-intake.xml
-java -jar bpmn-process-understanding.jar model.xml > model.txt
-```
+### NetBeans
 
-To rebuild with JDK 21 or newer:
+Open this directory as a Maven project and select JDK 21 or newer. For the
+consolidated model, open package `local.dev.mavenproject7process.launchers`,
+right-click `GlobalFinancialSystemLauncher.java`, and choose **Run File**.
+The other launchers run their named examples without arguments. Launchers expect
+the project root as their working directory.
 
-```sh
-mkdir -p out
-javac --release 21 -d out src/*.java
-jar --create --file bpmn-process-understanding.jar --main-class Main -C out .
-```
+To use `Main` directly, select `local.dev.mavenproject7process.Main` as the main
+class and set the Run arguments to the desired XML path. An empty argument list
+uses the Order Intake fallback.
 
-Read DESIGN-BASELINE.md, BPMN-SUBSET.md and AI-AUTHORING-GUIDE.md before authoring. Source XML is never modified. Errors go to stderr and return a nonzero exit code. Output is UTF-8. See RELEASE-TESTS.txt for verification and limitations. Full official BPMN XSD conformance remains unverified; this product checks its restricted profile and structural references, not full BPMN semantics. Documentation formatting is now preserved rather than wrapped. Only expected files 004 and 005 changed from Increment 007 (documentation line breaks); 007 now matches its original expected output.
-# process
+## Software and knowledge versions
+
+Software Version 1.0 is the accepted, frozen core application. The Maven artifact
+still uses the existing `1.0-SNAPSHOT` version. Example launchers were subsequently
+added with explicit approval; the preserved Version 1.0 baseline remains a
+historical snapshot.
+
+Financial knowledge is revised independently of software. The consolidated
+knowledge baseline is tagged `financial-knowledge-v1.0`; the current knowledge
+revision is 1.1. See [Project status](PROJECT-STATUS.md) for its reference commit
+and investigation priorities. A knowledge revision does not require a software
+release or vocabulary change.
+
+## Modeling and development boundaries
+
+Read the [design baseline](DESIGN-BASELINE.md),
+[supported BPMN profile](BPMN-SUBSET.md), and
+[AI authoring guide](AI-AUTHORING-GUIDE.md) before authoring or revising models.
+Prefer documentation over vocabulary expansion. Maintain stable identifiers and
+record uncertainty as open questions.
+
+The BPMN subset and open question extension are frozen. Preserve the dependency-free
+Java architecture and permanent system printout capability. Viewer development is
+deferred. Further software changes require demonstrated need and explicit user
+approval; modeling limitations are observations, not automatic development tasks.
+
+## Verification and limits
+
+The application checks its restricted profile and structural references, not full
+BPMN semantics or economic correctness. Official BPMN XSD conformance remains
+unverified. Financial examples contain scoped teaching assumptions, not universal
+banking procedures.
+
+[VERSION-1.0-BASELINE.txt](VERSION-1.0-BASELINE.txt) and
+[RELEASE-TESTS.txt](RELEASE-TESTS.txt) preserve historical acceptance and verification
+evidence. They do not certify subsequent knowledge revisions. Maven currently has
+no automated test sources; a successful build alone does not verify model output.
+For a model revision, run the application, review its printout, and check that
+repeated runs produce identical output.
