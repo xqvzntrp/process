@@ -1,0 +1,397 @@
+PROCESS: Government Borrowing and Spending
+ID: governmentBorrowingSpending
+PATH: Government Borrowing and Spending [governmentBorrowingSpending]
+
+DOCUMENTATION
+
+  Purpose: Explain fiscal cash flows, public debt issuance and redemption, and their effects on bank reserves and non-government deposits.
+
+  Scope: US Treasury and Federal Reserve institutional reference. Independent alternatives start from the same illustrative central bank balance sheet unless explicitly combined in the fiscal-cycle example. Assume authorized transactions, sufficient balances, domestic bank settlement, securities issued or redeemed at par, no fees or valuation changes. Dealers, tax collection intermediaries and agency accounting are abstracted. This is not an operating procedure or a statement of current debt-limit headroom.
+
+  The Treasury General Account (TGA) is a Treasury asset and Federal Reserve liability. Bank reserves are commercial bank assets and Federal Reserve liabilities. Tax and debt receipts into the TGA drain reserves in these examples; spending and redemption to bank accounts add reserves. Federal Reserve assets are unchanged unless explicitly stated. Fiscal decisions and monetary policy are institutionally distinct. Treasury spending requires legal authority and available financing; securities issuance is subject to applicable borrowing authority.
+
+  Sources:
+  Federal Reserve, Federal Reserve liabilities
+  https://www.federalreserve.gov/monetarypolicy/bst_frliabilities.htm
+  Federal Reserve, Fluctuations in the Treasury General Account and their effect on the Fed's balance sheet
+  https://www.federalreserve.gov/econres/notes/feds-notes/fluctuations-in-the-treasury-general-account-and-their-effect-on-the-feds-balance-sheet-20250806.html
+  US Treasury Fiscal Data, National Deficit
+  https://fiscaldata.treasury.gov/americas-finance-guide/national-deficit/
+  US Treasury Fiscal Data, Monthly Treasury Statement
+  https://fiscaldata.treasury.gov/datasets/monthly-treasury-statement/summary-of-receipts-outlays-and-the-deficit-surplus-of-the-u-s-government/
+  US Treasury Fiscal Data, Daily Treasury Statement
+  https://fiscaldata.treasury.gov/datasets/daily-treasury-statement/
+
+OPEN QUESTIONS
+
+  - How do money market fund purchases financed by reverse repo balances affect reserves differently?
+  - How do auction demand, maturity choices and interest rates influence debt servicing costs?
+  - How do fiscal flows interact with central bank reserve management and monetary policy?
+
+LANES
+
+  Treasury fiscal and debt management [fiscal]
+  Commercial banks and investors [market]
+  Accounting and review [reviewLane]
+
+FLOW NODES
+
+  [start]
+    Type: Start Event
+    Name: Government financial operation considered
+    Documentation:
+      Opening Federal Reserve balance sheet (USD):
+        Government securities       900,000
+        Loans to banks              100,000
+        Total assets              1,000,000
+        Bank reserves               600,000
+        Currency                    300,000
+        Treasury General Account     80,000
+        Equity                        20,000
+        Liabilities + equity      1,000,000
+
+  [assess]
+    Type: Task
+    Name: Identify authorized fiscal or financing operation
+    Lane: Treasury fiscal and debt management [fiscal]
+    Documentation:
+      Distinguish tax receipts, authorized expenditure, debt financing, principal redemption and interest. Assume all required legal approvals and balances exist. A deficit is outlays less receipts over a period; debt is a stock. Gross issuance also finances maturing debt and cash management.
+
+  [choose]
+    Type: Exclusive Gateway
+    Name: Which operation is illustrated?
+    Lane: Treasury fiscal and debt management [fiscal]
+    Direction: Diverging
+    Semantics:
+      Selects one outgoing path.
+
+  [tax]
+    Type: Task
+    Name: Collect federal tax payment
+    Lane: Treasury fiscal and debt management [fiscal]
+    Documentation:
+      Business pays 20,000 from bank deposit.
+        Business: credit deposits 20,000; debit tax expense or payable 20,000.
+        Bank: debit deposit liabilities 20,000; credit reserves 20,000.
+        Fed: debit reserve liabilities 20,000; credit TGA 20,000.
+        Treasury cash +20,000; tax receipt +20,000.
+        Reserves 580,000; TGA 100,000; Fed assets unchanged.
+
+  [spend]
+    Type: Task
+    Name: Pay government contractor
+    Lane: Treasury fiscal and debt management [fiscal]
+    Documentation:
+      Treasury pays 50,000 for authorized expenditure.
+        Fed: debit TGA 50,000; credit reserve liabilities 50,000.
+        Bank: debit reserves 50,000; credit contractor deposits 50,000.
+        Contractor deposits +50,000; Treasury cash -50,000.
+        Reserves 650,000; TGA 30,000; Fed assets unchanged.
+        Expense or asset recognition and prior payable entries are outside scope.
+
+  [issue]
+    Type: Subprocess
+    Name: Arrange Treasury securities issuance
+    Lane: Treasury fiscal and debt management [fiscal]
+    Internal Process: Undefined
+    Documentation:
+      Issue 30,000 of new securities at par through authorized auction arrangements. Treasury cash and outstanding debt increase by 30,000. Auction mechanics, dealers and bidding are not modeled.
+    Open Questions:
+      - How do competitive and noncompetitive bids
+        determine allocations and yields?
+
+  [buyer]
+    Type: Exclusive Gateway
+    Name: Who ultimately purchases new securities?
+    Lane: Commercial banks and investors [market]
+    Direction: Diverging
+    Semantics:
+      Selects one outgoing path.
+
+  [issueBank]
+    Type: Task
+    Name: Settle new issuance purchased by bank
+    Lane: Commercial banks and investors [market]
+    Documentation:
+      Bank: debit securities 30,000; credit reserves 30,000.
+      Fed: debit reserve liabilities 30,000; credit TGA 30,000.
+      Treasury: debit TGA asset 30,000; credit debt liability 30,000.
+      Reserves 570,000; TGA 110,000; non-bank deposits unchanged.
+
+  [issueInvestor]
+    Type: Task
+    Name: Settle new issuance purchased by investor
+    Lane: Commercial banks and investors [market]
+    Documentation:
+      Investor: debit securities 30,000; credit deposits 30,000.
+      Bank: debit deposit liabilities 30,000; credit reserves 30,000.
+      Fed: debit reserve liabilities 30,000; credit TGA 30,000.
+      Treasury: debit TGA asset 30,000; credit debt liability 30,000.
+      Reserves 570,000; TGA 110,000; non-bank deposits -30,000.
+
+  [redeem]
+    Type: Task
+    Name: Arrange principal redemption at maturity
+    Lane: Treasury fiscal and debt management [fiscal]
+    Documentation:
+      Redeem 30,000 of existing securities at par from available TGA cash. Outstanding Treasury debt decreases by 30,000. Principal redemption is a financing transaction, not a budget outlay; interest is separate.
+
+  [holder]
+    Type: Exclusive Gateway
+    Name: Who holds the maturing security?
+    Lane: Commercial banks and investors [market]
+    Direction: Diverging
+    Semantics:
+      Selects one outgoing path.
+
+  [redeemBank]
+    Type: Task
+    Name: Redeem security held by bank
+    Lane: Commercial banks and investors [market]
+    Documentation:
+      Treasury: debit debt 30,000; credit TGA asset 30,000.
+      Fed: debit TGA 30,000; credit reserve liabilities 30,000.
+      Bank: debit reserves 30,000; credit securities 30,000.
+      Reserves 630,000; TGA 50,000; non-bank deposits unchanged.
+
+  [redeemInvestor]
+    Type: Task
+    Name: Redeem security held by investor
+    Lane: Commercial banks and investors [market]
+    Documentation:
+      Treasury: debit debt 30,000; credit TGA asset 30,000.
+      Fed: debit TGA 30,000; credit reserve liabilities 30,000.
+      Bank: debit reserves 30,000; credit investor deposits 30,000.
+      Investor: debit deposits 30,000; credit securities 30,000.
+      Reserves 630,000; TGA 50,000; non-bank deposits +30,000.
+      If the Fed itself holds the maturing security, payment from existing TGA instead reduces Fed assets and TGA, with no immediate reserve change (Model 006).
+
+  [interest]
+    Type: Task
+    Name: Pay interest to non-bank security holder
+    Lane: Treasury fiscal and debt management [fiscal]
+    Documentation:
+      Pay 5,000 interest from TGA to investor bank account.
+      Fed: debit TGA 5,000; credit reserve liabilities 5,000.
+      Bank: debit reserves 5,000; credit investor deposits 5,000.
+      Investor receives interest income (or settles accrued receivable). Treasury cash -5,000; interest is a budget outlay, not principal redemption.
+      Reserves 605,000; TGA 75,000; non-bank deposits +5,000; debt principal unchanged.
+
+  [cycle]
+    Type: Subprocess
+    Name: Illustrate combined deficit financing cycle
+    Lane: Treasury fiscal and debt management [fiscal]
+    Internal Process: Undefined
+    Documentation:
+      Sequential teaching example, unlike the other independent alternatives: collect taxes 20,000, issue securities 30,000 to non-bank investors, then spend 50,000.
+        Stage                  Reserves      TGA   Deposit change   Debt change
+        Opening                 600,000   80,000                0             0
+        Tax receipts            580,000  100,000          -20,000             0
+        Securities issuance     550,000  130,000          -50,000       +30,000
+        Expenditure             600,000   80,000                0       +30,000
+        Budget deficit = 50,000 - 20,000 = 30,000.
+        Net debt issuance = 30,000; TGA unchanged; reserves unchanged; deposits unchanged.
+        Non-government sector holds 30,000 more Treasury securities. If a bank instead buys the new issue, final aggregate deposits are 30,000 higher, other assumptions unchanged.
+        Refinancing example: issue 30,000 to non-bank investors and redeem 30,000 held by non-bank investors; net debt, TGA, reserves and aggregate deposits unchanged, absent interest and fees. Actual gross issuance and deficits differ due to refinancing, cash changes and other financing adjustments.
+    Open Questions:
+      - How do other financing adjustments reconcile the
+        budget deficit with changes in outstanding debt?
+
+  [merge]
+    Type: Exclusive Gateway
+    Name: Illustrative operation completed
+    Lane: Accounting and review [reviewLane]
+    Direction: Converging
+    Semantics:
+      Continues on an incoming path without synchronization.
+
+  [review]
+    Type: Task
+    Name: Review fiscal and monetary effects
+    Lane: Accounting and review [reviewLane]
+    Documentation:
+      Independent changes in USD (except explicitly combined cycle):
+        Operation                  Reserves   Deposits       TGA      Debt
+        Tax receipts                -20,000    -20,000   +20,000         0
+        Expenditure                 +50,000    +50,000   -50,000         0
+        Issue to bank               -30,000          0   +30,000   +30,000
+        Issue to non-bank           -30,000    -30,000   +30,000   +30,000
+        Redeem bank holding         +30,000          0   -30,000   -30,000
+        Redeem non-bank holding     +30,000    +30,000   -30,000   -30,000
+        Interest to non-bank         +5,000     +5,000    -5,000         0
+        Combined deficit cycle            0          0         0   +30,000
+        Fed total assets unchanged in these eight cases. Other liabilities, investor funding sources and subsequent transactions can change monetary effects.
+
+  [end]
+    Type: End Event
+    Name: Government financial operation understood
+    Lane: Accounting and review [reviewLane]
+    Documentation:
+      Deficits, debt, reserves and deposits measure different things. Government borrowing is not identical to money creation. Treasury issuance differs from Federal Reserve secondary-market asset purchases in Model 006.
+
+SEQUENCE FLOWS
+
+  [f1]
+    Government financial operation considered [start]
+      -> Identify authorized fiscal or financing operation [assess]
+
+  [f2]
+    Identify authorized fiscal or financing operation [assess]
+      -> Which operation is illustrated? [choose]
+
+  [f3]
+    Which operation is illustrated? [choose]
+      -> Collect federal tax payment [tax]
+    Condition:
+      Collect tax
+
+  [f4]
+    Which operation is illustrated? [choose]
+      -> Pay government contractor [spend]
+    Condition:
+      Make expenditure
+
+  [f5]
+    Which operation is illustrated? [choose]
+      -> Arrange Treasury securities issuance [issue]
+    Condition:
+      Issue debt
+
+  [f6]
+    Which operation is illustrated? [choose]
+      -> Arrange principal redemption at maturity [redeem]
+    Condition:
+      Redeem principal
+
+  [f7]
+    Which operation is illustrated? [choose]
+      -> Pay interest to non-bank security holder [interest]
+    Condition:
+      Pay interest
+
+  [f8]
+    Which operation is illustrated? [choose]
+      -> Illustrate combined deficit financing cycle [cycle]
+    Condition:
+      Illustrate combined fiscal cycle
+
+  [f9]
+    Arrange Treasury securities issuance [issue]
+      -> Who ultimately purchases new securities? [buyer]
+
+  [f10]
+    Who ultimately purchases new securities? [buyer]
+      -> Settle new issuance purchased by bank [issueBank]
+    Condition:
+      Bank purchases
+
+  [f11]
+    Who ultimately purchases new securities? [buyer]
+      -> Settle new issuance purchased by investor [issueInvestor]
+    Condition:
+      Non-bank purchases
+
+  [f12]
+    Arrange principal redemption at maturity [redeem]
+      -> Who holds the maturing security? [holder]
+
+  [f13]
+    Who holds the maturing security? [holder]
+      -> Redeem security held by bank [redeemBank]
+    Condition:
+      Bank holds security
+
+  [f14]
+    Who holds the maturing security? [holder]
+      -> Redeem security held by investor [redeemInvestor]
+    Condition:
+      Non-bank holds security
+
+  [f15]
+    Collect federal tax payment [tax]
+      -> Illustrative operation completed [merge]
+
+  [f16]
+    Pay government contractor [spend]
+      -> Illustrative operation completed [merge]
+
+  [f17]
+    Settle new issuance purchased by bank [issueBank]
+      -> Illustrative operation completed [merge]
+
+  [f18]
+    Settle new issuance purchased by investor [issueInvestor]
+      -> Illustrative operation completed [merge]
+
+  [f19]
+    Redeem security held by bank [redeemBank]
+      -> Illustrative operation completed [merge]
+
+  [f20]
+    Redeem security held by investor [redeemInvestor]
+      -> Illustrative operation completed [merge]
+
+  [f21]
+    Pay interest to non-bank security holder [interest]
+      -> Illustrative operation completed [merge]
+
+  [f22]
+    Illustrate combined deficit financing cycle [cycle]
+      -> Illustrative operation completed [merge]
+
+  [f23]
+    Illustrative operation completed [merge]
+      -> Review fiscal and monetary effects [review]
+
+  [f24]
+    Review fiscal and monetary effects [review]
+      -> Government financial operation understood [end]
+
+
+==================================================
+
+SUBPROCESS: Arrange Treasury securities issuance
+ID: issue
+PATH: Government Borrowing and Spending [governmentBorrowingSpending]
+      > Arrange Treasury securities issuance [issue]
+
+DOCUMENTATION
+
+  Issue 30,000 of new securities at par through authorized auction arrangements. Treasury cash and outstanding debt increase by 30,000. Auction mechanics, dealers and bidding are not modeled.
+
+OPEN QUESTIONS
+
+  - How do competitive and noncompetitive bids determine allocations and yields?
+
+INTERNAL PROCESS
+
+  Undefined.
+
+
+==================================================
+
+SUBPROCESS: Illustrate combined deficit financing cycle
+ID: cycle
+PATH: Government Borrowing and Spending [governmentBorrowingSpending]
+      > Illustrate combined deficit financing cycle [cycle]
+
+DOCUMENTATION
+
+  Sequential teaching example, unlike the other independent alternatives: collect taxes 20,000, issue securities 30,000 to non-bank investors, then spend 50,000.
+    Stage                  Reserves      TGA   Deposit change   Debt change
+    Opening                 600,000   80,000                0             0
+    Tax receipts            580,000  100,000          -20,000             0
+    Securities issuance     550,000  130,000          -50,000       +30,000
+    Expenditure             600,000   80,000                0       +30,000
+    Budget deficit = 50,000 - 20,000 = 30,000.
+    Net debt issuance = 30,000; TGA unchanged; reserves unchanged; deposits unchanged.
+    Non-government sector holds 30,000 more Treasury securities. If a bank instead buys the new issue, final aggregate deposits are 30,000 higher, other assumptions unchanged.
+    Refinancing example: issue 30,000 to non-bank investors and redeem 30,000 held by non-bank investors; net debt, TGA, reserves and aggregate deposits unchanged, absent interest and fees. Actual gross issuance and deficits differ due to refinancing, cash changes and other financing adjustments.
+
+OPEN QUESTIONS
+
+  - How do other financing adjustments reconcile the budget deficit with changes in outstanding debt?
+
+INTERNAL PROCESS
+
+  Undefined.

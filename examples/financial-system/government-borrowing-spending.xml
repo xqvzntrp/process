@@ -1,0 +1,234 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:oq="urn:process-understanding:open-questions" targetNamespace="urn:financial-system:government-borrowing-spending">
+  <bpmn:process id="governmentBorrowingSpending" name="Government Borrowing and Spending" isExecutable="false">
+    <bpmn:documentation>
+      Purpose: Explain fiscal cash flows, public debt issuance and redemption, and their effects on bank reserves and non-government deposits.
+      
+      Scope: US Treasury and Federal Reserve institutional reference. Independent alternatives start from the same illustrative central bank balance sheet unless explicitly combined in the fiscal-cycle example. Assume authorized transactions, sufficient balances, domestic bank settlement, securities issued or redeemed at par, no fees or valuation changes. Dealers, tax collection intermediaries and agency accounting are abstracted. This is not an operating procedure or a statement of current debt-limit headroom.
+      
+      The Treasury General Account (TGA) is a Treasury asset and Federal Reserve liability. Bank reserves are commercial bank assets and Federal Reserve liabilities. Tax and debt receipts into the TGA drain reserves in these examples; spending and redemption to bank accounts add reserves. Federal Reserve assets are unchanged unless explicitly stated. Fiscal decisions and monetary policy are institutionally distinct. Treasury spending requires legal authority and available financing; securities issuance is subject to applicable borrowing authority.
+      
+      Sources:
+      Federal Reserve, Federal Reserve liabilities
+      https://www.federalreserve.gov/monetarypolicy/bst_frliabilities.htm
+      Federal Reserve, Fluctuations in the Treasury General Account and their effect on the Fed's balance sheet
+      https://www.federalreserve.gov/econres/notes/feds-notes/fluctuations-in-the-treasury-general-account-and-their-effect-on-the-feds-balance-sheet-20250806.html
+      US Treasury Fiscal Data, National Deficit
+      https://fiscaldata.treasury.gov/americas-finance-guide/national-deficit/
+      US Treasury Fiscal Data, Monthly Treasury Statement
+      https://fiscaldata.treasury.gov/datasets/monthly-treasury-statement/summary-of-receipts-outlays-and-the-deficit-surplus-of-the-u-s-government/
+      US Treasury Fiscal Data, Daily Treasury Statement
+      https://fiscaldata.treasury.gov/datasets/daily-treasury-statement/
+    </bpmn:documentation>
+    <bpmn:extensionElements>
+      <oq:question>How do money market fund purchases financed by reverse repo balances affect reserves differently?</oq:question>
+      <oq:question>How do auction demand, maturity choices and interest rates influence debt servicing costs?</oq:question>
+      <oq:question>How do fiscal flows interact with central bank reserve management and monetary policy?</oq:question>
+    </bpmn:extensionElements>
+    <bpmn:laneSet id="roles">
+      <bpmn:lane id="fiscal" name="Treasury fiscal and debt management">
+        <bpmn:flowNodeRef>assess</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>choose</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>tax</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>spend</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>issue</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>redeem</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>cycle</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>interest</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="market" name="Commercial banks and investors">
+        <bpmn:flowNodeRef>buyer</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>issueBank</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>issueInvestor</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>holder</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>redeemBank</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>redeemInvestor</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="reviewLane" name="Accounting and review">
+        <bpmn:flowNodeRef>merge</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>review</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>end</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="start" name="Government financial operation considered">
+      <bpmn:documentation>
+      Opening Federal Reserve balance sheet (USD):
+        Government securities       900,000
+        Loans to banks              100,000
+        Total assets              1,000,000
+        Bank reserves               600,000
+        Currency                    300,000
+        Treasury General Account     80,000
+        Equity                        20,000
+        Liabilities + equity      1,000,000
+    </bpmn:documentation>
+    </bpmn:startEvent>
+    <bpmn:task id="assess" name="Identify authorized fiscal or financing operation">
+      <bpmn:documentation>
+      Distinguish tax receipts, authorized expenditure, debt financing, principal redemption and interest. Assume all required legal approvals and balances exist. A deficit is outlays less receipts over a period; debt is a stock. Gross issuance also finances maturing debt and cash management.
+    </bpmn:documentation>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="choose" name="Which operation is illustrated?" gatewayDirection="Diverging" />
+    <bpmn:task id="tax" name="Collect federal tax payment">
+      <bpmn:documentation>
+      Business pays 20,000 from bank deposit.
+        Business: credit deposits 20,000; debit tax expense or payable 20,000.
+        Bank: debit deposit liabilities 20,000; credit reserves 20,000.
+        Fed: debit reserve liabilities 20,000; credit TGA 20,000.
+        Treasury cash +20,000; tax receipt +20,000.
+        Reserves 580,000; TGA 100,000; Fed assets unchanged.
+    </bpmn:documentation>
+    </bpmn:task>
+    <bpmn:task id="spend" name="Pay government contractor">
+      <bpmn:documentation>
+      Treasury pays 50,000 for authorized expenditure.
+        Fed: debit TGA 50,000; credit reserve liabilities 50,000.
+        Bank: debit reserves 50,000; credit contractor deposits 50,000.
+        Contractor deposits +50,000; Treasury cash -50,000.
+        Reserves 650,000; TGA 30,000; Fed assets unchanged.
+        Expense or asset recognition and prior payable entries are outside scope.
+    </bpmn:documentation>
+    </bpmn:task>
+    <bpmn:subProcess id="issue" name="Arrange Treasury securities issuance">
+      <bpmn:documentation>
+      Issue 30,000 of new securities at par through authorized auction arrangements. Treasury cash and outstanding debt increase by 30,000. Auction mechanics, dealers and bidding are not modeled.
+    </bpmn:documentation>
+      <bpmn:extensionElements>
+        <oq:question>How do competitive and noncompetitive bids determine allocations and yields?</oq:question>
+      </bpmn:extensionElements>
+    </bpmn:subProcess>
+    <bpmn:exclusiveGateway id="buyer" name="Who ultimately purchases new securities?" gatewayDirection="Diverging" />
+    <bpmn:task id="issueBank" name="Settle new issuance purchased by bank">
+      <bpmn:documentation>
+      Bank: debit securities 30,000; credit reserves 30,000.
+      Fed: debit reserve liabilities 30,000; credit TGA 30,000.
+      Treasury: debit TGA asset 30,000; credit debt liability 30,000.
+      Reserves 570,000; TGA 110,000; non-bank deposits unchanged.
+    </bpmn:documentation>
+    </bpmn:task>
+    <bpmn:task id="issueInvestor" name="Settle new issuance purchased by investor">
+      <bpmn:documentation>
+      Investor: debit securities 30,000; credit deposits 30,000.
+      Bank: debit deposit liabilities 30,000; credit reserves 30,000.
+      Fed: debit reserve liabilities 30,000; credit TGA 30,000.
+      Treasury: debit TGA asset 30,000; credit debt liability 30,000.
+      Reserves 570,000; TGA 110,000; non-bank deposits -30,000.
+    </bpmn:documentation>
+    </bpmn:task>
+    <bpmn:task id="redeem" name="Arrange principal redemption at maturity">
+      <bpmn:documentation>
+      Redeem 30,000 of existing securities at par from available TGA cash. Outstanding Treasury debt decreases by 30,000. Principal redemption is a financing transaction, not a budget outlay; interest is separate.
+    </bpmn:documentation>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="holder" name="Who holds the maturing security?" gatewayDirection="Diverging" />
+    <bpmn:task id="redeemBank" name="Redeem security held by bank">
+      <bpmn:documentation>
+      Treasury: debit debt 30,000; credit TGA asset 30,000.
+      Fed: debit TGA 30,000; credit reserve liabilities 30,000.
+      Bank: debit reserves 30,000; credit securities 30,000.
+      Reserves 630,000; TGA 50,000; non-bank deposits unchanged.
+    </bpmn:documentation>
+    </bpmn:task>
+    <bpmn:task id="redeemInvestor" name="Redeem security held by investor">
+      <bpmn:documentation>
+      Treasury: debit debt 30,000; credit TGA asset 30,000.
+      Fed: debit TGA 30,000; credit reserve liabilities 30,000.
+      Bank: debit reserves 30,000; credit investor deposits 30,000.
+      Investor: debit deposits 30,000; credit securities 30,000.
+      Reserves 630,000; TGA 50,000; non-bank deposits +30,000.
+      If the Fed itself holds the maturing security, payment from existing TGA instead reduces Fed assets and TGA, with no immediate reserve change (Model 006).
+    </bpmn:documentation>
+    </bpmn:task>
+    <bpmn:task id="interest" name="Pay interest to non-bank security holder">
+      <bpmn:documentation>
+      Pay 5,000 interest from TGA to investor bank account.
+      Fed: debit TGA 5,000; credit reserve liabilities 5,000.
+      Bank: debit reserves 5,000; credit investor deposits 5,000.
+      Investor receives interest income (or settles accrued receivable). Treasury cash -5,000; interest is a budget outlay, not principal redemption.
+      Reserves 605,000; TGA 75,000; non-bank deposits +5,000; debt principal unchanged.
+    </bpmn:documentation>
+    </bpmn:task>
+    <bpmn:subProcess id="cycle" name="Illustrate combined deficit financing cycle">
+      <bpmn:documentation>
+      Sequential teaching example, unlike the other independent alternatives: collect taxes 20,000, issue securities 30,000 to non-bank investors, then spend 50,000.
+        Stage                  Reserves      TGA   Deposit change   Debt change
+        Opening                 600,000   80,000                0             0
+        Tax receipts            580,000  100,000          -20,000             0
+        Securities issuance     550,000  130,000          -50,000       +30,000
+        Expenditure             600,000   80,000                0       +30,000
+        Budget deficit = 50,000 - 20,000 = 30,000.
+        Net debt issuance = 30,000; TGA unchanged; reserves unchanged; deposits unchanged.
+        Non-government sector holds 30,000 more Treasury securities. If a bank instead buys the new issue, final aggregate deposits are 30,000 higher, other assumptions unchanged.
+        Refinancing example: issue 30,000 to non-bank investors and redeem 30,000 held by non-bank investors; net debt, TGA, reserves and aggregate deposits unchanged, absent interest and fees. Actual gross issuance and deficits differ due to refinancing, cash changes and other financing adjustments.
+    </bpmn:documentation>
+      <bpmn:extensionElements>
+        <oq:question>How do other financing adjustments reconcile the budget deficit with changes in outstanding debt?</oq:question>
+      </bpmn:extensionElements>
+    </bpmn:subProcess>
+    <bpmn:exclusiveGateway id="merge" name="Illustrative operation completed" gatewayDirection="Converging" />
+    <bpmn:task id="review" name="Review fiscal and monetary effects">
+      <bpmn:documentation>
+      Independent changes in USD (except explicitly combined cycle):
+        Operation                  Reserves   Deposits       TGA      Debt
+        Tax receipts                -20,000    -20,000   +20,000         0
+        Expenditure                 +50,000    +50,000   -50,000         0
+        Issue to bank               -30,000          0   +30,000   +30,000
+        Issue to non-bank           -30,000    -30,000   +30,000   +30,000
+        Redeem bank holding         +30,000          0   -30,000   -30,000
+        Redeem non-bank holding     +30,000    +30,000   -30,000   -30,000
+        Interest to non-bank         +5,000     +5,000    -5,000         0
+        Combined deficit cycle            0          0         0   +30,000
+        Fed total assets unchanged in these eight cases. Other liabilities, investor funding sources and subsequent transactions can change monetary effects.
+    </bpmn:documentation>
+    </bpmn:task>
+    <bpmn:endEvent id="end" name="Government financial operation understood">
+      <bpmn:documentation>
+      Deficits, debt, reserves and deposits measure different things. Government borrowing is not identical to money creation. Treasury issuance differs from Federal Reserve secondary-market asset purchases in Model 006.
+    </bpmn:documentation>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="f1" sourceRef="start" targetRef="assess" />
+    <bpmn:sequenceFlow id="f2" sourceRef="assess" targetRef="choose" />
+    <bpmn:sequenceFlow id="f3" sourceRef="choose" targetRef="tax">
+      <bpmn:conditionExpression>Collect tax</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="f4" sourceRef="choose" targetRef="spend">
+      <bpmn:conditionExpression>Make expenditure</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="f5" sourceRef="choose" targetRef="issue">
+      <bpmn:conditionExpression>Issue debt</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="f6" sourceRef="choose" targetRef="redeem">
+      <bpmn:conditionExpression>Redeem principal</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="f7" sourceRef="choose" targetRef="interest">
+      <bpmn:conditionExpression>Pay interest</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="f8" sourceRef="choose" targetRef="cycle">
+      <bpmn:conditionExpression>Illustrate combined fiscal cycle</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="f9" sourceRef="issue" targetRef="buyer" />
+    <bpmn:sequenceFlow id="f10" sourceRef="buyer" targetRef="issueBank">
+      <bpmn:conditionExpression>Bank purchases</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="f11" sourceRef="buyer" targetRef="issueInvestor">
+      <bpmn:conditionExpression>Non-bank purchases</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="f12" sourceRef="redeem" targetRef="holder" />
+    <bpmn:sequenceFlow id="f13" sourceRef="holder" targetRef="redeemBank">
+      <bpmn:conditionExpression>Bank holds security</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="f14" sourceRef="holder" targetRef="redeemInvestor">
+      <bpmn:conditionExpression>Non-bank holds security</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="f15" sourceRef="tax" targetRef="merge" />
+    <bpmn:sequenceFlow id="f16" sourceRef="spend" targetRef="merge" />
+    <bpmn:sequenceFlow id="f17" sourceRef="issueBank" targetRef="merge" />
+    <bpmn:sequenceFlow id="f18" sourceRef="issueInvestor" targetRef="merge" />
+    <bpmn:sequenceFlow id="f19" sourceRef="redeemBank" targetRef="merge" />
+    <bpmn:sequenceFlow id="f20" sourceRef="redeemInvestor" targetRef="merge" />
+    <bpmn:sequenceFlow id="f21" sourceRef="interest" targetRef="merge" />
+    <bpmn:sequenceFlow id="f22" sourceRef="cycle" targetRef="merge" />
+    <bpmn:sequenceFlow id="f23" sourceRef="merge" targetRef="review" />
+    <bpmn:sequenceFlow id="f24" sourceRef="review" targetRef="end" />
+  </bpmn:process>
+</bpmn:definitions>
