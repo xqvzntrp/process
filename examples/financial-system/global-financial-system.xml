@@ -22,6 +22,7 @@ Consolidated monetary effects (independent cases; other transactions held consta
   Interbank customer payment           Unchanged        Unchanged
   Bank loan principal repayment        Decrease         Unchanged
   Bank loan interest payment           Decrease initially Unchanged
+  Credit loss provision / write-off    Unchanged        Unchanged
   Interbank reserve borrowing          Unchanged        Unchanged
   Central bank loan to bank            Unchanged        Increase
   Central bank purchase from non-bank  Increase         Increase
@@ -43,6 +44,10 @@ Glossary:
   Credit: financial claim and corresponding obligation.
   Principal: outstanding amount of a debt excluding separately accrued interest.
   Interest: cost of borrowing or income earned on a financial claim.
+  Default: failure to meet contractual obligations.
+  Credit loss allowance: contra-asset reflecting expected credit losses on loans.
+  Charge-off: removal of an uncollectible recorded amount against the allowance; not necessarily legal forgiveness.
+  Recovery: collection of amounts previously charged off.
   Capital adequacy: eligible loss-absorbing capital relative to applicable risk or leverage measures.
   Risk-weighted assets: exposures adjusted using applicable risk weights and rules.
   Liquidity: ability to meet obligations when due.
@@ -64,11 +69,11 @@ Glossary:
   International investment position: stock of external assets and liabilities at a point in time.
 
 Open question review:
-  The original collection contains 41 questions. Three are answered within the teaching scope by later models and their original wording and answers are retained in documentation at their original locations. The other 38 remain as question elements, including partially addressed questions whose detailed mechanisms are unresolved. No question lifecycle metadata or identifiers are introduced.
+  The original collection contains 41 questions. Three are answered within the teaching scope by later models and their original wording and answers are retained in documentation at their original locations. Revision 1.1 answers one additional question about defaults and write-offs in Model 004. Four original questions are now answered within teaching scope; 37 remain as question elements, including partially addressed questions whose detailed mechanisms are unresolved. No question lifecycle metadata or identifiers are introduced.
   Partially addressed: 001 capital/liquidity/monetary policy and loan approval -&gt; 005 and 006; 002 regulatory constraints -&gt; 005; 003 obtaining reserves -&gt; 005 and 006; cross-currency settlement -&gt; 009; 006 fiscal flows and refinancing -&gt; 007 (reverse repo and implementation details remain open). These cross-references do not imply full resolution.
 
 Suggested investigation priorities (editorial recommendations, not a committed roadmap):
-  1. Bank stress, credit losses, funding and liquidity: 004–005.
+  1. Bank stress, credit losses, funding and liquidity: 004–005. Revision 1.1 establishes provision and charge-off mechanics; stress, accrual and impaired-loan treatment remain open.
   2. Payment finality, clearing and settlement infrastructure: 003, 008–009.
   3. Central bank facilities, reserve management, fiscal flows and reverse repos: 006–007.
   4. Market leverage, valuation and institutional investment: 008.
@@ -295,9 +300,46 @@ Answer: Model 003: a $10,000 payment reduces the paying bank reserves and deposi
       The numerical entries below are illustrative double-entry accounting deductions, not reported bank data.
     </bpmn:documentation>
       <bpmn:documentation>Collection model 004. Original file: loan-repayment.xml. Original process ID: loanRepayment. Original target namespace: urn:financial-system:loan-repayment. IDs are prefixed m004_ in this collection.</bpmn:documentation>
+      <bpmn:documentation>Question answered within teaching scope (original wording): How do defaults and write-offs differ from repayment in their effects on deposits and equity?
+Answer: Principal repayment cancels a bank loan asset and an equal amount of non-bank deposits in the existing-funds examples. Default is a contractual failure, not itself a payment or an accounting write-off. Expected credit losses reduce net loan assets and earnings/equity when recognized; writing off an already fully provided loan reduces gross loans and the allowance equally, without a second loss. Neither the provision nor the write-off itself cancels deposits or transfers reserves. A charge-off does not necessarily release the borrower from legal liability.
+
+Revision 1.1 — credit loss illustration (independent alternative to the successful repayment workflow; not an additional chronological activity). Use Bank A's closing balance sheet from Model 003. Its original loan proceeds have been spent and are held elsewhere. Assume zero opening allowance across the illustrated portfolio, full loss of the selected USD 10,000 loan, no collateral proceeds, interest, taxes or other transactions. This is a simplified US GAAP expected-credit-loss example, not a prescription for when to provision: expected losses can be recognized at origination and revised before default.
+  Bank A (USD)                 Opening    Provision    Write-off
+  Gross loans                   80,000       80,000       70,000
+  Less: loss allowance               0       10,000            0
+  Net loans                     80,000       70,000       70,000
+  Reserves                      10,000       10,000       10,000
+  Securities                    10,000       10,000       10,000
+  Total assets                 100,000       90,000       90,000
+  Deposits                      80,000       80,000       80,000
+  Borrowing                     10,000       10,000       10,000
+  Equity                        10,000            0            0
+  Liabilities + equity         100,000       90,000       90,000
+
+Provision: debit credit loss expense 10,000; credit allowance for credit losses 10,000. The allowance is a contra-asset, not cash set aside. Charge-off: debit allowance 10,000; credit gross loans 10,000. If the allowance is insufficient, additional loss recognition is needed; do not count the same loss twice.
+
+Comparison of completed independent effects (USD):
+  Event                         Net loans   Deposits*   Equity   Reserves*
+  Principal repayment             -10,000     -10,000        0           0
+  Default alone                         0           0        0           0
+  Full loss provision             -10,000           0  -10,000           0
+  Fully provided charge-off             0           0        0           0
+  *Aggregate non-bank deposits and aggregate central bank reserves. Default alone excludes any associated remeasurement or other accounting entry. Repayment excludes interest and assumes no allowance adjustment.
+
+Recovery illustration: after the write-off, collect USD 2,000 from the borrower's existing Bank A deposit, assuming legal collection remains possible. Bank debits deposit liabilities 2,000 and credits the allowance 2,000 (net effect of recovery entries). If no allowance is then required for this amount and the rest of the portfolio is unchanged, a separate allowance adjustment debits allowance 2,000 and credits credit loss expense 2,000. Combined effects: deposits -2,000, equity +2,000, net loans and reserves unchanged. The recovery and subsequent allowance assessment are distinct; earnings need not rise immediately by the recovery amount in actual portfolios. If payment comes from another bank, reserves redistribute instead and aggregate reserves remain unchanged. Debt forgiveness, collateral realization and restructuring have separate legal and accounting effects.
+
+Connection to Model 005: the full loss exhausts illustrative book equity, but does not directly reduce settlement reserves. Regulatory capital and economic solvency are not identical to book equity. Funding withdrawals and forced sales can subsequently cause liquidity pressure and further losses. Borrowing reserves alone does not replenish equity. Bank failure and deposit insurance resolution are separate events; a loan write-off does not imply depositor losses. Detailed stress and resolution mechanisms remain outside this revision.
+
+Sources (US institutional reference):
+  Interagency Policy Statement on Allowances for Credit Losses (revised 2023):
+  https://www.federalreserve.gov/frrs/guidance/interagency-policy-statement-on-allowances-for-credit-losses.htm
+  OCC Comptroller's Handbook, Allowances for Credit Losses:
+  https://occ.gov/publications-and-resources/publications/comptrollers-handbook/files/allowances-for-credit-losses/pub-ch-allowances-credit-losses.pdf
+  FDIC, Failing Bank Resolutions:
+  https://www.fdic.gov/resolutions
+The numerical examples are original illustrative accounting deductions, not reported data.</bpmn:documentation>
       <bpmn:extensionElements>
         <oq:question>How do banks accrue interest and account for overdue or impaired loans?</oq:question>
-        <oq:question>How do defaults and write-offs differ from repayment in their effects on deposits and equity?</oq:question>
         <oq:question>How do new lending, repayments and bank spending jointly affect aggregate deposit money over time?</oq:question>
       </bpmn:extensionElements>
       <bpmn:laneSet id="m004_roles">
