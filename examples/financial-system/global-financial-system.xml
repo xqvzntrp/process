@@ -1,0 +1,1331 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:oq="urn:process-understanding:open-questions" targetNamespace="urn:financial-system:global">
+  <bpmn:process id="globalFinancialSystem" name="Global Financial System" isExecutable="false">
+    <bpmn:documentation>Purpose: Consolidate the nine initial financial learning models into a single descriptive knowledge artifact. The root is a collection of related mechanisms, not a chronological or executable workflow. No sequence flows connect the nine subjects. Each retains its own local process, lanes, conditions, sources and accounting assumptions.
+
+Scope: Illustrative financial mechanics with US institutional references and a US/euro-area international example. Examples are independent except where explicitly connected; do not combine their balance sheets into a simulation. Monetary aggregates refer to the modeled holders and instruments. No current market rates, regulatory thresholds or policy settings are asserted.
+
+Relationships between models:
+  001 -&gt; 002: loan origination creates a matching loan asset and deposit liability; accounting shows the balance sheet effects.
+  002 -&gt; 003: a customer spends the new deposit; interbank settlement redistributes reserves while aggregate deposits remain unchanged.
+  003 -&gt; 004: the borrower must obtain repayment funds; principal repayment reduces bank loans and deposits. Interest differs from principal.
+  001–004 -&gt; 005: lending and settlement are constrained by risk, capital, profitability, liquidity and demand.
+  005 -&gt; 006: interbank borrowing redistributes reserves; central bank lending creates reserves. Securities purchases can also affect deposits.
+  006 -&gt; 007: Treasury cash flows change the composition of central bank liabilities; government debt and deposit money are distinct.
+  001, 004, 007 -&gt; 008: financing with existing deposits transfers money; bank lending creates deposits. Securities valuation is distinct from cash flows.
+  003, 006, 008 -&gt; 009: payments, reserves, securities and credit extend across currencies and jurisdictions.
+  Arrows above express conceptual dependencies, not BPMN sequence flows.
+
+Consolidated monetary effects (independent cases; other transactions held constant):
+  Operation                            Deposits         Aggregate reserves
+  Bank loan origination                Increase         Unchanged
+  Interbank customer payment           Unchanged        Unchanged
+  Bank loan principal repayment        Decrease         Unchanged
+  Bank loan interest payment           Decrease initially Unchanged
+  Interbank reserve borrowing          Unchanged        Unchanged
+  Central bank loan to bank            Unchanged        Increase
+  Central bank purchase from non-bank  Increase         Increase
+  Tax payment into Treasury account    Decrease         Decrease
+  Treasury expenditure to non-bank     Increase         Increase
+  Treasury issuance to non-bank        Decrease         Decrease
+  Corporate issuance to non-bank       Unchanged        Unchanged
+  Existing security trade (non-banks)   Unchanged        Unchanged
+  Market or exchange rate repricing     Unchanged        Unchanged
+  Cross-border existing-funds payment  Unchanged per currency (modeled holders)
+  These are conditional accounting effects, not predictions or universal rules.
+
+Glossary:
+  Asset: resource or financial claim held by an entity.
+  Liability: obligation owed to another party.
+  Equity: residual interest after liabilities; not a cash reserve.
+  Deposit: bank liability to account holder and asset of that holder.
+  Settlement reserve: bank claim on its central bank, used for settlement.
+  Credit: financial claim and corresponding obligation.
+  Principal: outstanding amount of a debt excluding separately accrued interest.
+  Interest: cost of borrowing or income earned on a financial claim.
+  Capital adequacy: eligible loss-absorbing capital relative to applicable risk or leverage measures.
+  Risk-weighted assets: exposures adjusted using applicable risk weights and rules.
+  Liquidity: ability to meet obligations when due.
+  Solvency: financial viability; in a simplified economic balance sheet, assets exceed liabilities.
+  Clearing: exchange and reconciliation of instructions and, where relevant, calculation of obligations.
+  Settlement: discharge of obligations through transfer of settlement assets.
+  Gross settlement: settlement of individual obligations; net settlement offsets obligations first.
+  Monetary policy: central bank actions influencing monetary and financial conditions.
+  QE/QT: policy-oriented asset purchases or balance sheet reduction, respectively; not every purchase is QE.
+  TGA: Treasury General Account, a Treasury asset and Federal Reserve liability.
+  Fiscal deficit: budget outlays less receipts over a period; public debt is a stock.
+  Primary market: issuance of new securities; secondary market: exchange of existing securities.
+  Bond: contractual debt claim; share: residual ownership interest.
+  Market capitalization: quoted share price multiplied by outstanding shares.
+  Nostro/vostro: the same correspondent account viewed as asset/liability by the respective banks.
+  Foreign exchange: exchange of claims denominated in different currencies.
+  Official reserve assets: external assets controlled by monetary authorities and available for reserve purposes.
+  Balance of payments: resident/nonresident transactions over a period.
+  International investment position: stock of external assets and liabilities at a point in time.
+
+Open question review:
+  The original collection contains 41 questions. Three are answered within the teaching scope by later models and their original wording and answers are retained in documentation at their original locations. The other 38 remain as question elements, including partially addressed questions whose detailed mechanisms are unresolved. No question lifecycle metadata or identifiers are introduced.
+  Partially addressed: 001 capital/liquidity/monetary policy and loan approval -&gt; 005 and 006; 002 regulatory constraints -&gt; 005; 003 obtaining reserves -&gt; 005 and 006; cross-currency settlement -&gt; 009; 006 fiscal flows and refinancing -&gt; 007 (reverse repo and implementation details remain open). These cross-references do not imply full resolution.
+
+Suggested investigation priorities (editorial recommendations, not a committed roadmap):
+  1. Bank stress, credit losses, funding and liquidity: 004–005.
+  2. Payment finality, clearing and settlement infrastructure: 003, 008–009.
+  3. Central bank facilities, reserve management, fiscal flows and reverse repos: 006–007.
+  4. Market leverage, valuation and institutional investment: 008.
+  5. International funding, hedging and swap lines: 009.
+
+Modeling assessment: the collection uses the frozen semantic-only BPMN profile, descriptive conditions, scope-local lanes, standard documentation and text-only open questions. Undefined subprocesses deliberately preserve incomplete knowledge. The system printout is a reading aid, not a simulation or proof of economic correctness. No viewer, new vocabulary or software change is implied. Official BPMN XSD conformance has not been established.</bpmn:documentation>
+    <bpmn:subProcess id="m001_bankLending" name="Commercial Bank Money Creation">
+      <bpmn:documentation>Illustrative loan origination into a deposit account at the lending bank. The model ends at rejection or disbursement. Source: Bank of England, Money creation in the modern economy (2014), https://www.bankofengland.co.uk/quarterly-bulletin/2014/q1/money-creation-in-the-modern-economy</bpmn:documentation>
+      <bpmn:documentation>Collection model 001. Original file: bank-lending.xml. Original process ID: bankLending. Original target namespace: urn:financial-system:bank-lending. IDs are prefixed m001_ in this collection.</bpmn:documentation>
+      <bpmn:documentation>Question answered within teaching scope (original wording): What happens when the borrower pays someone at another bank?
+Answer: Model 003: the paying bank loses reserves and deposits, the receiving bank gains both; aggregate deposits and reserves remain unchanged under the stated assumptions.</bpmn:documentation>
+      <bpmn:documentation>Question answered within teaching scope (original wording): How does repayment of principal affect deposit money?
+Answer: Model 004: repayment of bank loan principal reduces loan assets and aggregate customer deposits by the principal amount, with no aggregate reserve change under the modeled assumptions.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <oq:question>How do capital, liquidity and monetary policy constrain lending?</oq:question>
+      </bpmn:extensionElements>
+      <bpmn:laneSet id="m001_participants">
+        <bpmn:lane id="m001_borrower" name="Borrower">
+          <bpmn:flowNodeRef>m001_apply</bpmn:flowNodeRef>
+        </bpmn:lane>
+        <bpmn:lane id="m001_bank" name="Commercial bank">
+          <bpmn:flowNodeRef>m001_assess</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>m001_decision</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>m001_originate</bpmn:flowNodeRef>
+        </bpmn:lane>
+      </bpmn:laneSet>
+      <bpmn:startEvent id="m001_start" name="Financing sought"/>
+      <bpmn:task id="m001_apply" name="Submit loan application"/>
+      <bpmn:subProcess id="m001_assess" name="Assess loan application">
+        <bpmn:documentation>Assess credit risk and whether lending is commercially and regulatorily feasible.</bpmn:documentation>
+        <bpmn:extensionElements>
+          <oq:question>What criteria and constraints govern loan approval?</oq:question>
+        </bpmn:extensionElements>
+      </bpmn:subProcess>
+      <bpmn:exclusiveGateway id="m001_decision" name="Loan approved?" gatewayDirection="Diverging"/>
+      <bpmn:task id="m001_originate" name="Record loan and credit deposit">
+        <bpmn:documentation>In one accounting transaction, the bank records a loan asset and an equal deposit liability. The borrower gains a deposit asset and an equal loan liability. For a $10,000 loan, both balances increase by $10,000, ignoring fees. New deposit money is created, but neither party gains net worth from origination alone.</bpmn:documentation>
+      </bpmn:task>
+      <bpmn:endEvent id="m001_created" name="Loan disbursed and deposit created"/>
+      <bpmn:endEvent id="m001_rejected" name="Loan rejected"/>
+      <bpmn:sequenceFlow id="m001_f1" sourceRef="m001_start" targetRef="m001_apply"/>
+      <bpmn:sequenceFlow id="m001_f2" sourceRef="m001_apply" targetRef="m001_assess"/>
+      <bpmn:sequenceFlow id="m001_f3" sourceRef="m001_assess" targetRef="m001_decision"/>
+      <bpmn:sequenceFlow id="m001_f4" name="Yes" sourceRef="m001_decision" targetRef="m001_originate">
+        <bpmn:conditionExpression>Bank approves and proceeds with the loan.</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="m001_f5" sourceRef="m001_originate" targetRef="m001_created"/>
+      <bpmn:sequenceFlow id="m001_f6" name="No" sourceRef="m001_decision" targetRef="m001_rejected">
+        <bpmn:conditionExpression>Bank rejects the application.</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+    </bpmn:subProcess>
+    <bpmn:subProcess id="m002_balanceChanges" name="Accounting for a Bank Loan">
+      <bpmn:documentation>Illustrative accounting sequence for a loan credited to a deposit at the lending bank. Amounts are hypothetical US dollars, excluding fees, loss allowances and other transactions. Assets equal liabilities plus equity.
+Source: Bank of England, Money creation in the modern economy (2014), https://www.bankofengland.co.uk/quarterly-bulletin/2014/q1/money-creation-in-the-modern-economy</bpmn:documentation>
+      <bpmn:documentation>Collection model 002. Original file: bank-balance-sheets.xml. Original process ID: balanceChanges. Original target namespace: urn:financial-system:balance-sheets. IDs are prefixed m002_ in this collection.</bpmn:documentation>
+      <bpmn:documentation>Question answered within teaching scope (original wording): How does a payment to a customer of another bank change each bank's balance sheet?
+Answer: Model 003: a $10,000 payment reduces the paying bank reserves and deposits by $10,000 and increases the receiving bank reserves and deposits by $10,000; loan assets and equity are unchanged.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <oq:question>How do regulatory capital and liquidity requirements constrain loan growth?</oq:question>
+      </bpmn:extensionElements>
+      <bpmn:laneSet id="m002_roles">
+        <bpmn:lane id="m002_bank" name="Commercial bank">
+          <bpmn:flowNodeRef>m002_postLoan</bpmn:flowNodeRef>
+        </bpmn:lane>
+      </bpmn:laneSet>
+      <bpmn:startEvent id="m002_before" name="Before loan origination">
+        <bpmn:documentation>Assets: loans $70,000; reserves $20,000; securities $10,000; total $100,000. Liabilities: deposits $80,000; borrowing $10,000. Equity $10,000. Liabilities plus equity total $100,000.</bpmn:documentation>
+      </bpmn:startEvent>
+      <bpmn:task id="m002_postLoan" name="Record loan and matching deposit">
+        <bpmn:documentation>Debit loan assets $10,000 and credit customer deposit liabilities $10,000 in one accounting transaction. No reserve transfer occurs at this step. Equity is unchanged in this simplified example.</bpmn:documentation>
+      </bpmn:task>
+      <bpmn:endEvent id="m002_after" name="Loan and deposit recorded">
+        <bpmn:documentation>Assets: loans $80,000; reserves $20,000; securities $10,000; total $110,000. Liabilities: deposits $90,000; borrowing $10,000. Equity $10,000. Liabilities plus equity total $110,000. The equity-to-assets ratio falls from 10% to approximately 9.09%; this is not a regulatory capital ratio.</bpmn:documentation>
+      </bpmn:endEvent>
+      <bpmn:sequenceFlow id="m002_f1" sourceRef="m002_before" targetRef="m002_postLoan"/>
+      <bpmn:sequenceFlow id="m002_f2" sourceRef="m002_postLoan" targetRef="m002_after"/>
+    </bpmn:subProcess>
+    <bpmn:subProcess id="m003_interbankPayment" name="Interbank Payments and Settlement">
+      <bpmn:documentation>
+      Purpose: Explain the transfer of deposit money between customers of different banks and settlement in central bank money.
+
+      Continuation of Financial Models 001 and 002: a borrower spends a $10,000 deposit created by Bank A's loan, paying a supplier at Bank B.
+
+      Scope: illustrative successful domestic payment in one currency, using direct real-time gross settlement (RTGS). Both banks have central bank accounts and sufficient settlement liquidity. No fees, overdrafts, intermediaries or other simultaneous transactions are modeled. The sequence is a teaching abstraction, not a bank operating procedure. Actual customer posting times and settlement arrangements vary.
+
+      Clearing exchanges and reconciles payment instructions and may calculate obligations. Settlement discharges obligations by transferring settlement assets. Gross settlement handles individual obligations; net settlement offsets obligations before settling the resulting positions.
+
+      Sources:
+      Bank of England, How is money created?
+      https://www.bankofengland.co.uk/explainers/how-is-money-created
+      Bank of England, Payment and settlement
+      https://www.bankofengland.co.uk/payments/payment-settlement
+      Federal Reserve Board, Fedwire Funds Services
+      https://www.federalreserve.gov/paymentsystems/fedfunds_about.htm
+      Federal Reserve Financial Services, Fedwire Funds Service Business Continuity Guide
+      https://www.frbservices.org/financial-services/fedwire-funds-service/fedwire-funds-service-business-continuity-guide/
+    </bpmn:documentation>
+      <bpmn:documentation>Collection model 003. Original file: interbank-payments.xml. Original process ID: interbankPayment. Original target namespace: urn:financial-system:interbank-payments. IDs are prefixed m003_ in this collection.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <oq:question>How do banks obtain additional reserves when settlement liquidity is insufficient?</oq:question>
+        <oq:question>How do deferred net settlement systems manage exposures before settlement?</oq:question>
+        <oq:question>How do customer payment finality and interbank settlement finality differ across payment systems?</oq:question>
+        <oq:question>How does settlement work when banks use different currencies or correspondent banks?</oq:question>
+      </bpmn:extensionElements>
+      <bpmn:laneSet id="m003_roles">
+        <bpmn:lane id="m003_borrower" name="Borrower">
+          <bpmn:flowNodeRef>m003_submit</bpmn:flowNodeRef>
+        </bpmn:lane>
+        <bpmn:lane id="m003_bankA" name="Bank A">
+          <bpmn:flowNodeRef>m003_prepare</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>m003_send</bpmn:flowNodeRef>
+        </bpmn:lane>
+        <bpmn:lane id="m003_centralBank" name="Central bank">
+          <bpmn:flowNodeRef>m003_settle</bpmn:flowNodeRef>
+        </bpmn:lane>
+        <bpmn:lane id="m003_bankB" name="Bank B">
+          <bpmn:flowNodeRef>m003_credit</bpmn:flowNodeRef>
+        </bpmn:lane>
+        <bpmn:lane id="m003_supplier" name="Supplier">
+          <bpmn:flowNodeRef>m003_complete</bpmn:flowNodeRef>
+        </bpmn:lane>
+      </bpmn:laneSet>
+      <bpmn:startEvent id="m003_start" name="Supplier payment due">
+        <bpmn:documentation>
+        Starting point: loan already originated and deposit available at Bank A. No new lending occurs in this model.
+        Bank A balance sheet (USD):
+          Loans                 80,000
+          Reserves              20,000
+          Securities            10,000
+          Total assets         110,000
+          Deposits              90,000
+          Borrowing             10,000
+          Equity                10,000
+          Liabilities + equity 110,000
+      </bpmn:documentation>
+      </bpmn:startEvent>
+      <bpmn:task id="m003_submit" name="Instruct payment to supplier">
+        <bpmn:documentation>Borrower instructs Bank A to transfer $10,000 to the supplier's account at Bank B.</bpmn:documentation>
+      </bpmn:task>
+      <bpmn:subProcess id="m003_prepare" name="Prepare payment for settlement">
+        <bpmn:documentation>Validate the instruction, check available customer funds, and assess settlement liquidity. Internal controls are not yet modeled. Assume these checks succeed.</bpmn:documentation>
+        <bpmn:extensionElements>
+          <oq:question>What validation and liquidity controls occur before a bank submits a payment instruction?</oq:question>
+          <oq:question>What happens to the instruction when settlement liquidity is insufficient?</oq:question>
+        </bpmn:extensionElements>
+      </bpmn:subProcess>
+      <bpmn:task id="m003_send" name="Submit interbank payment instruction">
+        <bpmn:documentation>Bank A sends an instruction authorizing the central bank to transfer $10,000 to Bank B. The instruction is distinct from the actual transfer of reserves.</bpmn:documentation>
+      </bpmn:task>
+      <bpmn:task id="m003_settle" name="Settle payment in central bank money">
+        <bpmn:documentation>
+        The settlement system debits Bank A's central bank account and credits Bank B's account by the same amount. In a Fedwire-style RTGS system, processed transfers are final and irrevocable under the applicable system rules. This is interbank settlement finality, not necessarily the moment of customer account availability.
+
+        Central bank liability changes (USD):
+          Bank A reserve balance  -10,000
+          Bank B reserve balance  +10,000
+          Total reserves                0  (net change)
+
+        The customer debit and Bank A reserve reduction together produce these completed accounting effects on Bank A:
+          Debit customer deposit liability  10,000
+          Credit reserve asset              10,000
+
+        Customer-account posting and temporary clearing entries may occur at different times in actual systems. This model describes completed accounting effects, not an exact posting schedule.
+      </bpmn:documentation>
+      </bpmn:task>
+      <bpmn:task id="m003_credit" name="Credit supplier deposit">
+        <bpmn:documentation>
+        Bank B makes the payment available in the supplier's deposit account.
+
+        Completed accounting effects on Bank B (USD):
+          Debit reserve asset                10,000
+          Credit customer deposit liability  10,000
+
+        The reserve receipt is the same transfer described in the settlement task, not a second receipt. No loan or additional aggregate deposit money is created by this payment.
+      </bpmn:documentation>
+      </bpmn:task>
+      <bpmn:endEvent id="m003_complete" name="Supplier payment completed">
+        <bpmn:documentation>
+        Final balance sheet changes (USD):
+                                Bank A      Bank B
+          Loan assets                 0           0
+          Reserves              -10,000     +10,000
+          Deposit liabilities   -10,000     +10,000
+          Equity                      0           0
+
+        Bank A closing balance sheet (USD):
+          Loans                 80,000
+          Reserves              10,000
+          Securities            10,000
+          Total assets         100,000
+          Deposits              80,000
+          Borrowing             10,000
+          Equity                10,000
+          Liabilities + equity 100,000
+
+        Borrower's deposit decreases by $10,000; supplier's deposit increases by $10,000. The borrower's loan obligation remains outstanding.
+
+        Across the two banks, aggregate deposit liabilities and aggregate reserves are unchanged by the payment itself. Bank A retains the loan asset but has fewer reserves. Bank B has more reserves and a matching deposit obligation.
+      </bpmn:documentation>
+      </bpmn:endEvent>
+      <bpmn:sequenceFlow id="m003_f1" sourceRef="m003_start" targetRef="m003_submit"/>
+      <bpmn:sequenceFlow id="m003_f2" sourceRef="m003_submit" targetRef="m003_prepare"/>
+      <bpmn:sequenceFlow id="m003_f3" sourceRef="m003_prepare" targetRef="m003_send"/>
+      <bpmn:sequenceFlow id="m003_f4" sourceRef="m003_send" targetRef="m003_settle"/>
+      <bpmn:sequenceFlow id="m003_f5" sourceRef="m003_settle" targetRef="m003_credit"/>
+      <bpmn:sequenceFlow id="m003_f6" sourceRef="m003_credit" targetRef="m003_complete"/>
+    </bpmn:subProcess>
+    <bpmn:subProcess id="m004_loanRepayment" name="Loan Repayment and Money Destruction">
+      <bpmn:documentation>
+      Purpose: Explain how repayment of a commercial bank loan reduces outstanding credit and customer deposit money, and distinguish principal from interest.
+
+      Continuation of Financial Models 001-003: Bank A owns a $10,000 loan whose original proceeds have already been spent. The borrower obtains sufficient existing deposits for repayment through subsequent economic activity.
+
+      Scope: two alternative successful repayment paths in one currency. Principal is $10,000 and illustrative interest is $500. Interest is recognized at payment for simplicity; actual banks generally accrue interest over time. No fees, taxes, losses, refinancing or other simultaneous transactions are modeled. Bank A retains ownership of the loan. Both banks have central bank accounts and sufficient settlement liquidity. Lanes describe responsibilities in a teaching abstraction, not separate executable participants.
+
+      Sources:
+      Bank of England, How is money created?
+      https://www.bankofengland.co.uk/explainers/how-is-money-created
+      Bank of England, Money creation in the modern economy (2014)
+      https://www.bankofengland.co.uk/quarterly-bulletin/2014/q1/money-creation-in-the-modern-economy
+      IMF working paper, Money Creation in Fiat and Digital Currency Systems (2019)
+      https://www.elibrary.imf.org/view/journals/001/2019/285/article-A001-en.xml
+
+      The numerical entries below are illustrative double-entry accounting deductions, not reported bank data.
+    </bpmn:documentation>
+      <bpmn:documentation>Collection model 004. Original file: loan-repayment.xml. Original process ID: loanRepayment. Original target namespace: urn:financial-system:loan-repayment. IDs are prefixed m004_ in this collection.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <oq:question>How do banks accrue interest and account for overdue or impaired loans?</oq:question>
+        <oq:question>How do defaults and write-offs differ from repayment in their effects on deposits and equity?</oq:question>
+        <oq:question>How do new lending, repayments and bank spending jointly affect aggregate deposit money over time?</oq:question>
+      </bpmn:extensionElements>
+      <bpmn:laneSet id="m004_roles">
+        <bpmn:lane id="m004_borrower" name="Borrower">
+          <bpmn:flowNodeRef>m004_obtainFunds</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>m004_chooseAccount</bpmn:flowNodeRef>
+        </bpmn:lane>
+        <bpmn:lane id="m004_bankA" name="Bank A">
+          <bpmn:flowNodeRef>m004_sameBank</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>m004_applyReceipt</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>m004_closeLoan</bpmn:flowNodeRef>
+        </bpmn:lane>
+        <bpmn:lane id="m004_bankB" name="Bank B">
+          <bpmn:flowNodeRef>m004_sendPayment</bpmn:flowNodeRef>
+        </bpmn:lane>
+        <bpmn:lane id="m004_centralBank" name="Central bank">
+          <bpmn:flowNodeRef>m004_settle</bpmn:flowNodeRef>
+        </bpmn:lane>
+      </bpmn:laneSet>
+      <bpmn:startEvent id="m004_start" name="Loan repayment due"/>
+      <bpmn:subProcess id="m004_obtainFunds" name="Obtain repayment funds">
+        <bpmn:documentation>
+        The borrower obtains $10,500 in existing deposits, for example through wages, business receipts or asset sales. These sources may redistribute deposits from other customers. The original loan need not have created the interest amount: existing money can circulate repeatedly. Assume no new loan funds this repayment. The internal economic activities are not modeled.
+      </bpmn:documentation>
+        <bpmn:extensionElements>
+          <oq:question>How do household and business cash flows affect the ability to service debt?</oq:question>
+        </bpmn:extensionElements>
+      </bpmn:subProcess>
+      <bpmn:exclusiveGateway id="m004_chooseAccount" name="Where are repayment funds held?" gatewayDirection="Diverging"/>
+      <bpmn:task id="m004_sameBank" name="Apply repayment from Bank A deposit">
+        <bpmn:documentation>
+        Bank A extinguishes $10,000 of principal and recognizes $500 of interest income by debiting the borrower's deposit.
+
+        Completed Bank A entries (USD):
+          Debit deposit liability       10,500
+          Credit loan asset             10,000
+          Credit interest income           500
+
+        No reserve transfer is necessary. Income increases equity through earnings, before expenses and taxes. Principal is not income.
+      </bpmn:documentation>
+      </bpmn:task>
+      <bpmn:task id="m004_sendPayment" name="Submit repayment from Bank B deposit">
+        <bpmn:documentation>Bank B submits a $10,500 payment instruction to Bank A for the borrower's loan repayment. Customer posting and interbank settlement timing can vary.</bpmn:documentation>
+      </bpmn:task>
+      <bpmn:task id="m004_settle" name="Transfer reserves from Bank B to Bank A">
+        <bpmn:documentation>
+        In the simplified gross settlement arrangement of Financial Model 003, the central bank reduces Bank B's reserve balance and increases Bank A's by $10,500.
+
+        Completed Bank B entries (USD):
+          Debit deposit liability       10,500
+          Credit reserve asset          10,500
+
+        Aggregate reserves do not change. Bank A's reserve receipt is accounted for in the next task; it is not a second transfer.
+      </bpmn:documentation>
+      </bpmn:task>
+      <bpmn:task id="m004_applyReceipt" name="Apply interbank repayment to loan">
+        <bpmn:documentation>
+        Completed Bank A entries (USD):
+          Debit reserve asset           10,500
+          Credit loan asset             10,000
+          Credit interest income           500
+
+        Bank A receives settlement assets rather than reducing a deposit liability of its own. Temporary clearing entries are omitted.
+      </bpmn:documentation>
+      </bpmn:task>
+      <bpmn:exclusiveGateway id="m004_merge" name="Repayment applied" gatewayDirection="Converging"/>
+      <bpmn:task id="m004_closeLoan" name="Confirm outstanding principal is zero">
+        <bpmn:documentation>Confirm the original $10,000 loan principal has been fully repaid and the illustrative $500 interest obligation has been satisfied.</bpmn:documentation>
+      </bpmn:task>
+      <bpmn:endEvent id="m004_end" name="Loan fully repaid">
+        <bpmn:documentation>
+        Changes attributable to repayment alone (USD):
+                                 Same-bank A   Other-bank A   Other-bank B
+          Loan assets                -10,000        -10,000              0
+          Reserves                         0        +10,500        -10,500
+          Deposit liabilities        -10,500              0        -10,500
+          Equity through earnings       +500           +500              0
+
+        Both paths reduce aggregate loan assets by $10,000 and customer deposits by $10,500. Aggregate reserves are unchanged. Gross interest income is $500; net profit may be lower. Later bank spending or distributions to non-bank customers can increase their deposits again. If interest was already accrued as a receivable, payment settles that receivable rather than recognizing the income twice.
+
+        The borrower's deposit asset falls by $10,500 and loan liability falls by $10,000. The interest cost reduces the borrower's equity by $500 in this simplified recognition-at-payment example.
+
+        Money destruction refers to cancellation of deposit liabilities, not physical destruction of cash. Repayment is distinct from a loan write-off, which need not reduce deposits.
+      </bpmn:documentation>
+      </bpmn:endEvent>
+      <bpmn:sequenceFlow id="m004_f1" sourceRef="m004_start" targetRef="m004_obtainFunds"/>
+      <bpmn:sequenceFlow id="m004_f2" sourceRef="m004_obtainFunds" targetRef="m004_chooseAccount"/>
+      <bpmn:sequenceFlow id="m004_f3" name="Bank A" sourceRef="m004_chooseAccount" targetRef="m004_sameBank">
+        <bpmn:conditionExpression>Repayment funds are held at the lending bank.</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="m004_f4" name="Bank B" sourceRef="m004_chooseAccount" targetRef="m004_sendPayment">
+        <bpmn:conditionExpression>Repayment funds are held at another bank.</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="m004_f5" sourceRef="m004_sameBank" targetRef="m004_merge"/>
+      <bpmn:sequenceFlow id="m004_f6" sourceRef="m004_sendPayment" targetRef="m004_settle"/>
+      <bpmn:sequenceFlow id="m004_f7" sourceRef="m004_settle" targetRef="m004_applyReceipt"/>
+      <bpmn:sequenceFlow id="m004_f8" sourceRef="m004_applyReceipt" targetRef="m004_merge"/>
+      <bpmn:sequenceFlow id="m004_f9" sourceRef="m004_merge" targetRef="m004_closeLoan"/>
+      <bpmn:sequenceFlow id="m004_f10" sourceRef="m004_closeLoan" targetRef="m004_end"/>
+    </bpmn:subProcess>
+    <bpmn:subProcess id="m005_bankCapitalLiquidity" name="Bank Capital and Liquidity">
+      <bpmn:documentation>
+      Purpose: Distinguish capital adequacy, solvency and settlement liquidity as constraints on bank lending.
+      
+      Scope: A fresh illustrative Bank A balance sheet, not a chronological continuation of Model 004. A $20,000 loan is proposed and its full proceeds are expected to be paid to Bank B. One currency, direct gross settlement, no fees, losses or interest during the example. The bank uses simplified internal decision rules, not a universal regulatory or operational procedure.
+      
+      Capital absorbs losses; liquidity permits obligations to be paid when due. A solvent bank can be illiquid. Borrowing reserves improves liquidity but does not itself increase equity. Capital is not a stock of cash set aside for lending.
+      
+      Actual prudential frameworks distinguish eligible capital categories, risk-weighted assets, leverage requirements and buffers. The liquidity coverage ratio assesses high-quality liquid assets against stressed net cash outflows over 30 days; the net stable funding ratio addresses structural funding over a one-year horizon. Neither is calculated in this model. A settlement reserve balance alone is not a liquidity coverage ratio.
+      
+      Sources:
+      Bank of England, How is money created?
+      https://www.bankofengland.co.uk/explainers/how-is-money-created
+      Bank of England, New forms of digital money
+      https://www.bankofengland.co.uk/paper/2021/new-forms-of-digital-money
+      Bank of England, The importance of central bank reserves (2024)
+      https://www.bankofengland.co.uk/speech/2024/may/andrew-bailey-lecture-london-school-of-economics-charles-goodhart
+      Basel Committee, Core Principles for effective banking supervision
+      https://www.bis.org/committees/bcbs/basel-framework/standard/bcp
+      Basel Committee, Net stable funding ratio
+      https://www.bis.org/committees/bcbs/basel-framework/standard/nsf?allChapters=true
+      
+      All numerical amounts and thresholds are teaching assumptions, not reported bank data or regulatory advice.
+    </bpmn:documentation>
+      <bpmn:documentation>Collection model 005. Original file: bank-capital-liquidity.xml. Original process ID: bankCapitalLiquidity. Original target namespace: urn:financial-system:bank-capital-liquidity. IDs are prefixed m005_ in this collection.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <oq:question>How do applicable capital buffers, leverage rules and risk weights affect actual lending capacity?</oq:question>
+        <oq:question>How do liquidity coverage and stable funding requirements interact with intraday settlement needs?</oq:question>
+        <oq:question>How do credit losses, deposit runs and funding costs interact during stress?</oq:question>
+      </bpmn:extensionElements>
+      <bpmn:laneSet id="m005_roles">
+        <bpmn:lane id="m005_credit" name="Credit management">
+          <bpmn:flowNodeRef>m005_assess</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>m005_capitalCheck</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>m005_decline</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>m005_originate</bpmn:flowNodeRef>
+        </bpmn:lane>
+        <bpmn:lane id="m005_treasury" name="Treasury">
+          <bpmn:flowNodeRef>m005_forecast</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>m005_liquidityCheck</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>m005_obtain</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>m005_fundingCheck</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>m005_defer</bpmn:flowNodeRef>
+        </bpmn:lane>
+        <bpmn:lane id="m005_payments" name="Payment operations">
+          <bpmn:flowNodeRef>m005_settle</bpmn:flowNodeRef>
+        </bpmn:lane>
+        <bpmn:lane id="m005_accounting" name="Accounting">
+          <bpmn:flowNodeRef>m005_complete</bpmn:flowNodeRef>
+        </bpmn:lane>
+      </bpmn:laneSet>
+      <bpmn:startEvent id="m005_start" name="New loan application received">
+        <bpmn:documentation>
+      Opening Bank A balance sheet (USD):
+        Loans                  80,000
+        Reserves               10,000
+        Securities             10,000
+        Total assets          100,000
+        Deposits               80,000
+        Borrowing              10,000
+        Equity                 10,000
+        Liabilities + equity  100,000
+    </bpmn:documentation>
+      </bpmn:startEvent>
+      <bpmn:task id="m005_assess" name="Assess credit and capital capacity">
+        <bpmn:documentation>
+      Assume creditworthiness and profitability checks succeed. All loans carry a 100% risk weight, reserves and government securities a zero risk weight, and all equity qualifies as capital. Ignore other risk exposures and deductions. Internal minimum illustrative ratio: 10%.
+        Before: 10,000 / 80,000  = 12.5%
+        After:  10,000 / 100,000 = 10.0%
+      The example meets the threshold exactly, with no headroom. Actual requirements and internal risk appetite may be more restrictive. A $10,000 unprovided loan loss would exhaust opening equity, other things equal.
+    </bpmn:documentation>
+      </bpmn:task>
+      <bpmn:exclusiveGateway id="m005_capitalCheck" name="Capital and credit assessment acceptable?" gatewayDirection="Diverging"/>
+      <bpmn:task id="m005_decline" name="Decline or reconsider loan">
+        <bpmn:documentation>
+      No loan or deposit is created. Reconsideration, capital raising or reducing other risk exposures is outside scope.
+    </bpmn:documentation>
+      </bpmn:task>
+      <bpmn:endEvent id="m005_rejected" name="Loan not approved"/>
+      <bpmn:task id="m005_forecast" name="Forecast settlement and funding needs">
+        <bpmn:documentation>
+      Expected outgoing payment: $20,000. Available reserves: $10,000. Shortfall: $10,000. Assume no offsetting incoming payments and no overdraft. Actual treasury forecasts also address liquidity buffers, stress scenarios and funding maturity.
+    </bpmn:documentation>
+      </bpmn:task>
+      <bpmn:exclusiveGateway id="m005_liquidityCheck" name="Sufficient planned settlement liquidity?" gatewayDirection="Diverging"/>
+      <bpmn:subProcess id="m005_obtain" name="Arrange additional settlement liquidity">
+        <bpmn:documentation>
+      Illustrative successful path: borrow $10,000 of reserves from another commercial bank. Bank A debits reserves and credits borrowing by $10,000. The lender transfers existing reserves and records an interbank loan; aggregate reserves do not change. Bank A equity is unchanged. Central bank borrowing, securities sales and incoming deposits are alternative mechanisms with different accounting effects. Funding costs, collateral, counterparty limits and maturity matter. Internal funding arrangements are not modeled.
+    </bpmn:documentation>
+        <bpmn:extensionElements>
+          <oq:question>What collateral, pricing and counterparty limits determine funding availability?</oq:question>
+          <oq:question>How much liquidity should be retained after settlement?</oq:question>
+        </bpmn:extensionElements>
+      </bpmn:subProcess>
+      <bpmn:exclusiveGateway id="m005_fundingCheck" name="Funding obtained and plan acceptable?" gatewayDirection="Diverging"/>
+      <bpmn:task id="m005_defer" name="Defer loan origination">
+        <bpmn:documentation>
+      No new loan or deposit is created in this illustrative policy path. Any separate funding transactions already completed remain subject to their own terms.
+    </bpmn:documentation>
+      </bpmn:task>
+      <bpmn:endEvent id="m005_deferred" name="Loan deferred"/>
+      <bpmn:exclusiveGateway id="m005_merge" name="Liquidity plan accepted" gatewayDirection="Converging"/>
+      <bpmn:task id="m005_originate" name="Originate approved loan">
+        <bpmn:documentation>
+      Bank A debits loan assets and credits borrower deposits by $20,000. Equity and reserves do not change at origination. In the funded example, reserves are now $20,000 and borrowing is $20,000.
+    </bpmn:documentation>
+      </bpmn:task>
+      <bpmn:task id="m005_settle" name="Settle borrower payment to Bank B">
+        <bpmn:documentation>
+      Bank A reduces borrower deposits and reserves by $20,000; Bank B increases reserves and recipient deposits by $20,000. Aggregate reserves remain unchanged for this interbank-funded example. Aggregate non-bank deposits remain $20,000 higher than before origination.
+    </bpmn:documentation>
+      </bpmn:task>
+      <bpmn:endEvent id="m005_complete" name="Loan funded and payment settled">
+        <bpmn:documentation>
+      Closing Bank A balance sheet for the successful interbank borrowing path (USD):
+        Loans                 100,000
+        Reserves                    0
+        Securities             10,000
+        Total assets          110,000
+        Deposits               80,000
+        Borrowing              20,000
+        Equity                 10,000
+        Liabilities + equity  110,000
+      
+      Capital ratio remains 10% under the assumed risk weights. Zero remaining reserves are an arithmetic illustration, not a recommended operating target or proof of regulatory liquidity compliance. The path assumes the simplified transaction can settle; actual bank policy could require additional funding or reject the loan. The bank retains the loan asset and must repay its funding.
+    </bpmn:documentation>
+      </bpmn:endEvent>
+      <bpmn:sequenceFlow id="m005_f1" sourceRef="m005_start" targetRef="m005_assess"/>
+      <bpmn:sequenceFlow id="m005_f2" sourceRef="m005_assess" targetRef="m005_capitalCheck"/>
+      <bpmn:sequenceFlow id="m005_f3" sourceRef="m005_capitalCheck" targetRef="m005_decline">
+        <bpmn:conditionExpression>Assessment unacceptable</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="m005_f4" sourceRef="m005_decline" targetRef="m005_rejected"/>
+      <bpmn:sequenceFlow id="m005_f5" sourceRef="m005_capitalCheck" targetRef="m005_forecast">
+        <bpmn:conditionExpression>Assessment acceptable</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="m005_f6" sourceRef="m005_forecast" targetRef="m005_liquidityCheck"/>
+      <bpmn:sequenceFlow id="m005_f7" sourceRef="m005_liquidityCheck" targetRef="m005_merge">
+        <bpmn:conditionExpression>Sufficient liquidity</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="m005_f8" sourceRef="m005_liquidityCheck" targetRef="m005_obtain">
+        <bpmn:conditionExpression>Liquidity shortfall</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="m005_f9" sourceRef="m005_obtain" targetRef="m005_fundingCheck"/>
+      <bpmn:sequenceFlow id="m005_f10" sourceRef="m005_fundingCheck" targetRef="m005_merge">
+        <bpmn:conditionExpression>Funding plan acceptable</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="m005_f11" sourceRef="m005_fundingCheck" targetRef="m005_defer">
+        <bpmn:conditionExpression>Funding plan unacceptable</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="m005_f12" sourceRef="m005_defer" targetRef="m005_deferred"/>
+      <bpmn:sequenceFlow id="m005_f13" sourceRef="m005_merge" targetRef="m005_originate"/>
+      <bpmn:sequenceFlow id="m005_f14" sourceRef="m005_originate" targetRef="m005_settle"/>
+      <bpmn:sequenceFlow id="m005_f15" sourceRef="m005_settle" targetRef="m005_complete"/>
+    </bpmn:subProcess>
+    <bpmn:subProcess id="m006_centralBankOperations" name="Central Bank Operations">
+      <bpmn:documentation>
+      Purpose: Explain reserve creation and extinction, securities transactions and monetary policy implementation.
+      
+      Scope: US Federal Reserve institutional reference; independent illustrative alternatives, each starting from the same opening central bank balance sheet. One currency, completed accounting effects, no fees, valuation changes or interest unless specified. Not an executable operating procedure. Dealer and clearing intermediaries are abstracted; counterparties must satisfy actual eligibility and policy rules.
+      
+      Central bank reserves are assets of commercial banks and liabilities of the central bank. Commercial bank deposits are liabilities of commercial banks to customers. Reserve transfers between banks do not change aggregate reserves. Central bank asset transactions can change aggregate reserves, other liabilities held constant.
+      
+      Sources:
+      Federal Reserve, Federal Reserve liabilities
+      https://www.federalreserve.gov/monetarypolicy/bst_frliabilities.htm
+      Federal Reserve, Background on Selected Assets
+      https://www.federalreserve.gov/monetarypolicy/bsd-background-202008.htm
+      Federal Reserve, Understanding Bank Deposit Growth during the COVID-19 Pandemic
+      https://www.federalreserve.gov/econres/notes/feds-notes/understanding-bank-deposit-growth-during-the-covid-19-pandemic-20220603.html
+      Federal Reserve Bank of New York, Monetary Policy Implementation
+      https://www.newyorkfed.org/markets/domestic-market-operations/monetary-policy-implementation
+      Federal Reserve, Policy Normalization
+      https://www.federalreserve.gov/monetarypolicy/policy-normalization.htm
+    </bpmn:documentation>
+      <bpmn:documentation>Collection model 006. Original file: central-bank-operations.xml. Original process ID: centralBankOperations. Original target namespace: urn:financial-system:central-bank-operations. IDs are prefixed m006_ in this collection.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <oq:question>How do central banks determine an appropriate supply of reserves?</oq:question>
+        <oq:question>How do collateral haircuts, eligibility and facility pricing affect bank access to central bank credit?</oq:question>
+        <oq:question>How do changes in reserve remuneration and asset purchases transmit to borrowing, spending and inflation?</oq:question>
+        <oq:question>How do government cash flows and reverse repos interact with balance sheet runoff?</oq:question>
+      </bpmn:extensionElements>
+      <bpmn:laneSet id="m006_roles">
+        <bpmn:lane id="m006_policy" name="Central bank policy">
+          <bpmn:flowNodeRef>m006_assess</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>m006_choose</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>m006_rates</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>m006_transmission</bpmn:flowNodeRef>
+        </bpmn:lane>
+        <bpmn:lane id="m006_ops" name="Central bank operations">
+          <bpmn:flowNodeRef>m006_lend</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>m006_repay</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>m006_buy</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>m006_seller</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>m006_buyBank</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>m006_buyNonbank</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>m006_sell</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>m006_runoff</bpmn:flowNodeRef>
+        </bpmn:lane>
+        <bpmn:lane id="m006_accounting" name="Accounting and review">
+          <bpmn:flowNodeRef>m006_merge</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>m006_review</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>m006_end</bpmn:flowNodeRef>
+        </bpmn:lane>
+      </bpmn:laneSet>
+      <bpmn:startEvent id="m006_start" name="Central bank operation considered">
+        <bpmn:documentation>
+      Independent opening central bank balance sheet (USD):
+        Government securities      900,000
+        Loans to banks             100,000
+        Total assets             1,000,000
+        Bank reserves              600,000
+        Currency                   300,000
+        Government deposits          80,000
+        Equity                       20,000
+        Liabilities + equity     1,000,000
+    </bpmn:documentation>
+      </bpmn:startEvent>
+      <bpmn:task id="m006_assess" name="Assess policy or liquidity objective">
+        <bpmn:documentation>
+      Central bank distinguishes temporary funding needs, reserve management, monetary policy stance and balance sheet objectives. These are alternative teaching cases, not a claim that one operation is always selected in practice.
+    </bpmn:documentation>
+      </bpmn:task>
+      <bpmn:exclusiveGateway id="m006_choose" name="Which operation is illustrated?" gatewayDirection="Diverging"/>
+      <bpmn:task id="m006_lend" name="Provide collateralized central bank loan">
+        <bpmn:documentation>
+      Bank A needs 10,000 in settlement liquidity. Assume eligible collateral, sufficient borrowing capacity and approval. The central bank credits Bank A reserves.
+        Central bank: debit loans 10,000; credit reserve liabilities 10,000.
+        Bank A: debit reserves 10,000; credit borrowing 10,000.
+        Aggregate reserves +10,000; non-bank deposits unchanged.
+        Central bank total assets 1,010,000; reserves 610,000.
+      Collateral is pledged, not assumed sold. Bank A equity is unchanged. Unlike interbank borrowing in Model 005, aggregate reserves increase.
+    </bpmn:documentation>
+      </bpmn:task>
+      <bpmn:task id="m006_repay" name="Receive repayment of central bank loan">
+        <bpmn:documentation>
+      Independent alternative: an existing bank repays 10,000 principal using available reserves.
+        Central bank: debit reserve liabilities 10,000; credit loan assets 10,000.
+        Bank: debit borrowing 10,000; credit reserves 10,000.
+        Aggregate reserves -10,000; non-bank deposits unchanged.
+        Central bank total assets 990,000; reserves 590,000.
+      Interest and collateral release are excluded from the accounting example.
+    </bpmn:documentation>
+      </bpmn:task>
+      <bpmn:task id="m006_buy" name="Arrange secondary-market securities purchase">
+        <bpmn:documentation>
+      Purchase 50,000 of existing government securities through eligible market counterparties. The ultimate seller may be a bank or a non-bank investor. Purchases for reserve management are not necessarily quantitative easing (QE); QE typically aims to ease broader financial conditions through asset purchases.
+    </bpmn:documentation>
+      </bpmn:task>
+      <bpmn:exclusiveGateway id="m006_seller" name="Who ultimately sells securities?" gatewayDirection="Diverging"/>
+      <bpmn:task id="m006_buyBank" name="Settle purchase from commercial bank">
+        <bpmn:documentation>
+      Central bank: debit securities 50,000; credit reserve liabilities 50,000.
+      Commercial bank: debit reserves 50,000; credit securities 50,000.
+        Aggregate reserves +50,000; non-bank deposits unchanged.
+        Central bank total assets 1,050,000; reserves 650,000.
+      Assume sale at book value; bank equity and total assets unchanged. The seller must hold sufficient securities.
+    </bpmn:documentation>
+      </bpmn:task>
+      <bpmn:task id="m006_buyNonbank" name="Settle purchase from non-bank investor">
+        <bpmn:documentation>
+      Central bank: debit securities 50,000; credit reserve liabilities 50,000.
+      Commercial bank: debit reserves 50,000; credit investor deposits 50,000.
+      Investor: debit deposits 50,000; credit securities 50,000.
+        Aggregate reserves +50,000; non-bank deposits +50,000.
+        Central bank total assets 1,050,000; reserves 650,000.
+      Assume a resident non-bank seller, sale at book value, and no offsetting transactions. Intermediary trades are omitted. No new commercial bank loan is required.
+    </bpmn:documentation>
+      </bpmn:task>
+      <bpmn:task id="m006_sell" name="Sell securities to commercial bank">
+        <bpmn:documentation>
+      Independent illustrative outright sale of 50,000 in securities at book value to a bank with sufficient reserves.
+        Central bank: debit reserve liabilities 50,000; credit securities 50,000.
+        Bank: debit securities 50,000; credit reserves 50,000.
+        Aggregate reserves -50,000; non-bank deposits unchanged.
+        Central bank total assets 950,000; reserves 550,000.
+      If the ultimate buyer were a non-bank paying from deposits, deposits would also decline initially, other things equal.
+    </bpmn:documentation>
+      </bpmn:task>
+      <bpmn:subProcess id="m006_runoff" name="Allow securities to mature without reinvestment">
+        <bpmn:documentation>
+      Quantitative tightening (QT) may use passive runoff instead of outright sales. At Treasury maturity the government can pay from its central bank account, reducing securities assets and government deposit liabilities. The reserve effect depends on how that account is funded and on other liability changes. Example: 50,000 maturity paid entirely from existing government deposits reduces central bank assets to 950,000 and government deposits to 30,000, leaving reserves at 600,000 at that instant. If the government first raises funds from bank deposits, reserves may decline in that earlier step. Do not equate every dollar of runoff with a dollar of reserve reduction. Government financing mechanics are deferred to Model 007.
+    </bpmn:documentation>
+        <bpmn:extensionElements>
+          <oq:question>How does Treasury refinancing change reserves, deposits and reverse repo balances before and after maturity?</oq:question>
+        </bpmn:extensionElements>
+      </bpmn:subProcess>
+      <bpmn:task id="m006_rates" name="Adjust administered policy interest rates">
+        <bpmn:documentation>
+      In an ample-reserves framework, interest on reserve balances and other administered rates help steer overnight market rates. A change in the rate itself need not immediately change the principal amount of reserve balances. Subsequent interest payments and market responses are separate transactions. No automatic multiplication of reserves into customer loans is assumed.
+    </bpmn:documentation>
+      </bpmn:task>
+      <bpmn:subProcess id="m006_transmission" name="Transmit monetary policy to financial conditions">
+        <bpmn:documentation>
+      Changes in policy rates and asset holdings can influence market yields, funding costs, credit demand, asset prices and spending. Timing and strength are uncertain. No deterministic causal coefficient is assumed.
+    </bpmn:documentation>
+        <bpmn:extensionElements>
+          <oq:question>How do policy changes affect borrowers and banks with different maturities, funding structures and risk exposures?</oq:question>
+        </bpmn:extensionElements>
+      </bpmn:subProcess>
+      <bpmn:exclusiveGateway id="m006_merge" name="Illustrative operation completed" gatewayDirection="Converging"/>
+      <bpmn:task id="m006_review" name="Review accounting and monetary effects">
+        <bpmn:documentation>
+      Independent alternatives, changes in USD:
+        Operation                    Reserves   Non-bank deposits
+        Central bank loan             +10,000                    0
+        Loan principal repayment      -10,000                    0
+        Buy securities from bank      +50,000                    0
+        Buy from non-bank             +50,000              +50,000
+        Sell securities to bank       -50,000                    0
+        Maturity paid from govt acct        0                    0
+        Change policy rate itself           0                    0
+      These are immediate modeled effects, not cumulative outcomes. Equity unchanged in the transaction examples; income and valuation effects excluded. Other liabilities and subsequent transactions can alter results.
+    </bpmn:documentation>
+      </bpmn:task>
+      <bpmn:endEvent id="m006_end" name="Central bank operation understood">
+        <bpmn:documentation>
+      Reserve creation is distinct from deposit creation. More reserves do not automatically generate more lending. Commercial banks remain constrained by risk, capital, funding, profitability and credit demand.
+    </bpmn:documentation>
+      </bpmn:endEvent>
+      <bpmn:sequenceFlow id="m006_f1" sourceRef="m006_start" targetRef="m006_assess"/>
+      <bpmn:sequenceFlow id="m006_f2" sourceRef="m006_assess" targetRef="m006_choose"/>
+      <bpmn:sequenceFlow id="m006_f3" sourceRef="m006_choose" targetRef="m006_lend">
+        <bpmn:conditionExpression>Provide temporary central bank credit</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="m006_f4" sourceRef="m006_choose" targetRef="m006_repay">
+        <bpmn:conditionExpression>Receive existing credit repayment</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="m006_f5" sourceRef="m006_choose" targetRef="m006_buy">
+        <bpmn:conditionExpression>Purchase securities</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="m006_f6" sourceRef="m006_choose" targetRef="m006_sell">
+        <bpmn:conditionExpression>Sell securities</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="m006_f7" sourceRef="m006_choose" targetRef="m006_runoff">
+        <bpmn:conditionExpression>Allow maturity without reinvestment</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="m006_f8" sourceRef="m006_choose" targetRef="m006_rates">
+        <bpmn:conditionExpression>Adjust policy rates</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="m006_f9" sourceRef="m006_buy" targetRef="m006_seller"/>
+      <bpmn:sequenceFlow id="m006_f10" sourceRef="m006_seller" targetRef="m006_buyBank">
+        <bpmn:conditionExpression>Ultimate seller is a bank</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="m006_f11" sourceRef="m006_seller" targetRef="m006_buyNonbank">
+        <bpmn:conditionExpression>Ultimate seller is a non-bank</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="m006_f12" sourceRef="m006_rates" targetRef="m006_transmission"/>
+      <bpmn:sequenceFlow id="m006_f13" sourceRef="m006_lend" targetRef="m006_merge"/>
+      <bpmn:sequenceFlow id="m006_f14" sourceRef="m006_repay" targetRef="m006_merge"/>
+      <bpmn:sequenceFlow id="m006_f15" sourceRef="m006_buyBank" targetRef="m006_merge"/>
+      <bpmn:sequenceFlow id="m006_f16" sourceRef="m006_buyNonbank" targetRef="m006_merge"/>
+      <bpmn:sequenceFlow id="m006_f17" sourceRef="m006_sell" targetRef="m006_merge"/>
+      <bpmn:sequenceFlow id="m006_f18" sourceRef="m006_runoff" targetRef="m006_merge"/>
+      <bpmn:sequenceFlow id="m006_f19" sourceRef="m006_transmission" targetRef="m006_merge"/>
+      <bpmn:sequenceFlow id="m006_f20" sourceRef="m006_merge" targetRef="m006_review"/>
+      <bpmn:sequenceFlow id="m006_f21" sourceRef="m006_review" targetRef="m006_end"/>
+    </bpmn:subProcess>
+    <bpmn:subProcess id="m007_governmentBorrowingSpending" name="Government Borrowing and Spending">
+      <bpmn:documentation>
+      Purpose: Explain fiscal cash flows, public debt issuance and redemption, and their effects on bank reserves and non-government deposits.
+      
+      Scope: US Treasury and Federal Reserve institutional reference. Independent alternatives start from the same illustrative central bank balance sheet unless explicitly combined in the fiscal-cycle example. Assume authorized transactions, sufficient balances, domestic bank settlement, securities issued or redeemed at par, no fees or valuation changes. Dealers, tax collection intermediaries and agency accounting are abstracted. This is not an operating procedure or a statement of current debt-limit headroom.
+      
+      The Treasury General Account (TGA) is a Treasury asset and Federal Reserve liability. Bank reserves are commercial bank assets and Federal Reserve liabilities. Tax and debt receipts into the TGA drain reserves in these examples; spending and redemption to bank accounts add reserves. Federal Reserve assets are unchanged unless explicitly stated. Fiscal decisions and monetary policy are institutionally distinct. Treasury spending requires legal authority and available financing; securities issuance is subject to applicable borrowing authority.
+      
+      Sources:
+      Federal Reserve, Federal Reserve liabilities
+      https://www.federalreserve.gov/monetarypolicy/bst_frliabilities.htm
+      Federal Reserve, Fluctuations in the Treasury General Account and their effect on the Fed's balance sheet
+      https://www.federalreserve.gov/econres/notes/feds-notes/fluctuations-in-the-treasury-general-account-and-their-effect-on-the-feds-balance-sheet-20250806.html
+      US Treasury Fiscal Data, National Deficit
+      https://fiscaldata.treasury.gov/americas-finance-guide/national-deficit/
+      US Treasury Fiscal Data, Monthly Treasury Statement
+      https://fiscaldata.treasury.gov/datasets/monthly-treasury-statement/summary-of-receipts-outlays-and-the-deficit-surplus-of-the-u-s-government/
+      US Treasury Fiscal Data, Daily Treasury Statement
+      https://fiscaldata.treasury.gov/datasets/daily-treasury-statement/
+    </bpmn:documentation>
+      <bpmn:documentation>Collection model 007. Original file: government-borrowing-spending.xml. Original process ID: governmentBorrowingSpending. Original target namespace: urn:financial-system:government-borrowing-spending. IDs are prefixed m007_ in this collection.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <oq:question>How do money market fund purchases financed by reverse repo balances affect reserves differently?</oq:question>
+        <oq:question>How do auction demand, maturity choices and interest rates influence debt servicing costs?</oq:question>
+        <oq:question>How do fiscal flows interact with central bank reserve management and monetary policy?</oq:question>
+      </bpmn:extensionElements>
+      <bpmn:laneSet id="m007_roles">
+        <bpmn:lane id="m007_fiscal" name="Treasury fiscal and debt management">
+          <bpmn:flowNodeRef>m007_assess</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>m007_choose</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>m007_tax</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>m007_spend</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>m007_issue</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>m007_redeem</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>m007_cycle</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>m007_interest</bpmn:flowNodeRef>
+        </bpmn:lane>
+        <bpmn:lane id="m007_market" name="Commercial banks and investors">
+          <bpmn:flowNodeRef>m007_buyer</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>m007_issueBank</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>m007_issueInvestor</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>m007_holder</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>m007_redeemBank</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>m007_redeemInvestor</bpmn:flowNodeRef>
+        </bpmn:lane>
+        <bpmn:lane id="m007_reviewLane" name="Accounting and review">
+          <bpmn:flowNodeRef>m007_merge</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>m007_review</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>m007_end</bpmn:flowNodeRef>
+        </bpmn:lane>
+      </bpmn:laneSet>
+      <bpmn:startEvent id="m007_start" name="Government financial operation considered">
+        <bpmn:documentation>
+      Opening Federal Reserve balance sheet (USD):
+        Government securities       900,000
+        Loans to banks              100,000
+        Total assets              1,000,000
+        Bank reserves               600,000
+        Currency                    300,000
+        Treasury General Account     80,000
+        Equity                        20,000
+        Liabilities + equity      1,000,000
+    </bpmn:documentation>
+      </bpmn:startEvent>
+      <bpmn:task id="m007_assess" name="Identify authorized fiscal or financing operation">
+        <bpmn:documentation>
+      Distinguish tax receipts, authorized expenditure, debt financing, principal redemption and interest. Assume all required legal approvals and balances exist. A deficit is outlays less receipts over a period; debt is a stock. Gross issuance also finances maturing debt and cash management.
+    </bpmn:documentation>
+      </bpmn:task>
+      <bpmn:exclusiveGateway id="m007_choose" name="Which operation is illustrated?" gatewayDirection="Diverging"/>
+      <bpmn:task id="m007_tax" name="Collect federal tax payment">
+        <bpmn:documentation>
+      Business pays 20,000 from bank deposit.
+        Business: credit deposits 20,000; debit tax expense or payable 20,000.
+        Bank: debit deposit liabilities 20,000; credit reserves 20,000.
+        Fed: debit reserve liabilities 20,000; credit TGA 20,000.
+        Treasury cash +20,000; tax receipt +20,000.
+        Reserves 580,000; TGA 100,000; Fed assets unchanged.
+    </bpmn:documentation>
+      </bpmn:task>
+      <bpmn:task id="m007_spend" name="Pay government contractor">
+        <bpmn:documentation>
+      Treasury pays 50,000 for authorized expenditure.
+        Fed: debit TGA 50,000; credit reserve liabilities 50,000.
+        Bank: debit reserves 50,000; credit contractor deposits 50,000.
+        Contractor deposits +50,000; Treasury cash -50,000.
+        Reserves 650,000; TGA 30,000; Fed assets unchanged.
+        Expense or asset recognition and prior payable entries are outside scope.
+    </bpmn:documentation>
+      </bpmn:task>
+      <bpmn:subProcess id="m007_issue" name="Arrange Treasury securities issuance">
+        <bpmn:documentation>
+      Issue 30,000 of new securities at par through authorized auction arrangements. Treasury cash and outstanding debt increase by 30,000. Auction mechanics, dealers and bidding are not modeled.
+    </bpmn:documentation>
+        <bpmn:extensionElements>
+          <oq:question>How do competitive and noncompetitive bids determine allocations and yields?</oq:question>
+        </bpmn:extensionElements>
+      </bpmn:subProcess>
+      <bpmn:exclusiveGateway id="m007_buyer" name="Who ultimately purchases new securities?" gatewayDirection="Diverging"/>
+      <bpmn:task id="m007_issueBank" name="Settle new issuance purchased by bank">
+        <bpmn:documentation>
+      Bank: debit securities 30,000; credit reserves 30,000.
+      Fed: debit reserve liabilities 30,000; credit TGA 30,000.
+      Treasury: debit TGA asset 30,000; credit debt liability 30,000.
+      Reserves 570,000; TGA 110,000; non-bank deposits unchanged.
+    </bpmn:documentation>
+      </bpmn:task>
+      <bpmn:task id="m007_issueInvestor" name="Settle new issuance purchased by investor">
+        <bpmn:documentation>
+      Investor: debit securities 30,000; credit deposits 30,000.
+      Bank: debit deposit liabilities 30,000; credit reserves 30,000.
+      Fed: debit reserve liabilities 30,000; credit TGA 30,000.
+      Treasury: debit TGA asset 30,000; credit debt liability 30,000.
+      Reserves 570,000; TGA 110,000; non-bank deposits -30,000.
+    </bpmn:documentation>
+      </bpmn:task>
+      <bpmn:task id="m007_redeem" name="Arrange principal redemption at maturity">
+        <bpmn:documentation>
+      Redeem 30,000 of existing securities at par from available TGA cash. Outstanding Treasury debt decreases by 30,000. Principal redemption is a financing transaction, not a budget outlay; interest is separate.
+    </bpmn:documentation>
+      </bpmn:task>
+      <bpmn:exclusiveGateway id="m007_holder" name="Who holds the maturing security?" gatewayDirection="Diverging"/>
+      <bpmn:task id="m007_redeemBank" name="Redeem security held by bank">
+        <bpmn:documentation>
+      Treasury: debit debt 30,000; credit TGA asset 30,000.
+      Fed: debit TGA 30,000; credit reserve liabilities 30,000.
+      Bank: debit reserves 30,000; credit securities 30,000.
+      Reserves 630,000; TGA 50,000; non-bank deposits unchanged.
+    </bpmn:documentation>
+      </bpmn:task>
+      <bpmn:task id="m007_redeemInvestor" name="Redeem security held by investor">
+        <bpmn:documentation>
+      Treasury: debit debt 30,000; credit TGA asset 30,000.
+      Fed: debit TGA 30,000; credit reserve liabilities 30,000.
+      Bank: debit reserves 30,000; credit investor deposits 30,000.
+      Investor: debit deposits 30,000; credit securities 30,000.
+      Reserves 630,000; TGA 50,000; non-bank deposits +30,000.
+      If the Fed itself holds the maturing security, payment from existing TGA instead reduces Fed assets and TGA, with no immediate reserve change (Model 006).
+    </bpmn:documentation>
+      </bpmn:task>
+      <bpmn:task id="m007_interest" name="Pay interest to non-bank security holder">
+        <bpmn:documentation>
+      Pay 5,000 interest from TGA to investor bank account.
+      Fed: debit TGA 5,000; credit reserve liabilities 5,000.
+      Bank: debit reserves 5,000; credit investor deposits 5,000.
+      Investor receives interest income (or settles accrued receivable). Treasury cash -5,000; interest is a budget outlay, not principal redemption.
+      Reserves 605,000; TGA 75,000; non-bank deposits +5,000; debt principal unchanged.
+    </bpmn:documentation>
+      </bpmn:task>
+      <bpmn:subProcess id="m007_cycle" name="Illustrate combined deficit financing cycle">
+        <bpmn:documentation>
+      Sequential teaching example, unlike the other independent alternatives: collect taxes 20,000, issue securities 30,000 to non-bank investors, then spend 50,000.
+        Stage                  Reserves      TGA   Deposit change   Debt change
+        Opening                 600,000   80,000                0             0
+        Tax receipts            580,000  100,000          -20,000             0
+        Securities issuance     550,000  130,000          -50,000       +30,000
+        Expenditure             600,000   80,000                0       +30,000
+        Budget deficit = 50,000 - 20,000 = 30,000.
+        Net debt issuance = 30,000; TGA unchanged; reserves unchanged; deposits unchanged.
+        Non-government sector holds 30,000 more Treasury securities. If a bank instead buys the new issue, final aggregate deposits are 30,000 higher, other assumptions unchanged.
+        Refinancing example: issue 30,000 to non-bank investors and redeem 30,000 held by non-bank investors; net debt, TGA, reserves and aggregate deposits unchanged, absent interest and fees. Actual gross issuance and deficits differ due to refinancing, cash changes and other financing adjustments.
+    </bpmn:documentation>
+        <bpmn:extensionElements>
+          <oq:question>How do other financing adjustments reconcile the budget deficit with changes in outstanding debt?</oq:question>
+        </bpmn:extensionElements>
+      </bpmn:subProcess>
+      <bpmn:exclusiveGateway id="m007_merge" name="Illustrative operation completed" gatewayDirection="Converging"/>
+      <bpmn:task id="m007_review" name="Review fiscal and monetary effects">
+        <bpmn:documentation>
+      Independent changes in USD (except explicitly combined cycle):
+        Operation                  Reserves   Deposits       TGA      Debt
+        Tax receipts                -20,000    -20,000   +20,000         0
+        Expenditure                 +50,000    +50,000   -50,000         0
+        Issue to bank               -30,000          0   +30,000   +30,000
+        Issue to non-bank           -30,000    -30,000   +30,000   +30,000
+        Redeem bank holding         +30,000          0   -30,000   -30,000
+        Redeem non-bank holding     +30,000    +30,000   -30,000   -30,000
+        Interest to non-bank         +5,000     +5,000    -5,000         0
+        Combined deficit cycle            0          0         0   +30,000
+        Fed total assets unchanged in these eight cases. Other liabilities, investor funding sources and subsequent transactions can change monetary effects.
+    </bpmn:documentation>
+      </bpmn:task>
+      <bpmn:endEvent id="m007_end" name="Government financial operation understood">
+        <bpmn:documentation>
+      Deficits, debt, reserves and deposits measure different things. Government borrowing is not identical to money creation. Treasury issuance differs from Federal Reserve secondary-market asset purchases in Model 006.
+    </bpmn:documentation>
+      </bpmn:endEvent>
+      <bpmn:sequenceFlow id="m007_f1" sourceRef="m007_start" targetRef="m007_assess"/>
+      <bpmn:sequenceFlow id="m007_f2" sourceRef="m007_assess" targetRef="m007_choose"/>
+      <bpmn:sequenceFlow id="m007_f3" sourceRef="m007_choose" targetRef="m007_tax">
+        <bpmn:conditionExpression>Collect tax</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="m007_f4" sourceRef="m007_choose" targetRef="m007_spend">
+        <bpmn:conditionExpression>Make expenditure</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="m007_f5" sourceRef="m007_choose" targetRef="m007_issue">
+        <bpmn:conditionExpression>Issue debt</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="m007_f6" sourceRef="m007_choose" targetRef="m007_redeem">
+        <bpmn:conditionExpression>Redeem principal</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="m007_f7" sourceRef="m007_choose" targetRef="m007_interest">
+        <bpmn:conditionExpression>Pay interest</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="m007_f8" sourceRef="m007_choose" targetRef="m007_cycle">
+        <bpmn:conditionExpression>Illustrate combined fiscal cycle</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="m007_f9" sourceRef="m007_issue" targetRef="m007_buyer"/>
+      <bpmn:sequenceFlow id="m007_f10" sourceRef="m007_buyer" targetRef="m007_issueBank">
+        <bpmn:conditionExpression>Bank purchases</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="m007_f11" sourceRef="m007_buyer" targetRef="m007_issueInvestor">
+        <bpmn:conditionExpression>Non-bank purchases</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="m007_f12" sourceRef="m007_redeem" targetRef="m007_holder"/>
+      <bpmn:sequenceFlow id="m007_f13" sourceRef="m007_holder" targetRef="m007_redeemBank">
+        <bpmn:conditionExpression>Bank holds security</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="m007_f14" sourceRef="m007_holder" targetRef="m007_redeemInvestor">
+        <bpmn:conditionExpression>Non-bank holds security</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="m007_f15" sourceRef="m007_tax" targetRef="m007_merge"/>
+      <bpmn:sequenceFlow id="m007_f16" sourceRef="m007_spend" targetRef="m007_merge"/>
+      <bpmn:sequenceFlow id="m007_f17" sourceRef="m007_issueBank" targetRef="m007_merge"/>
+      <bpmn:sequenceFlow id="m007_f18" sourceRef="m007_issueInvestor" targetRef="m007_merge"/>
+      <bpmn:sequenceFlow id="m007_f19" sourceRef="m007_redeemBank" targetRef="m007_merge"/>
+      <bpmn:sequenceFlow id="m007_f20" sourceRef="m007_redeemInvestor" targetRef="m007_merge"/>
+      <bpmn:sequenceFlow id="m007_f21" sourceRef="m007_interest" targetRef="m007_merge"/>
+      <bpmn:sequenceFlow id="m007_f22" sourceRef="m007_cycle" targetRef="m007_merge"/>
+      <bpmn:sequenceFlow id="m007_f23" sourceRef="m007_merge" targetRef="m007_review"/>
+      <bpmn:sequenceFlow id="m007_f24" sourceRef="m007_review" targetRef="m007_end"/>
+    </bpmn:subProcess>
+    <bpmn:subProcess id="m008_capitalMarkets" name="Capital Markets">
+      <bpmn:documentation>
+      Purpose: Explain primary financing, secondary trading, investment income and valuation, distinguishing financial claims from money.
+      
+      Scope: independent domestic USD teaching cases involving non-bank companies and investors using existing deposits. Assume sufficient funds, authorized transactions, no fees, taxes, new bank credit or central bank intervention. Bonds issued and redeemed at par. Settlement intermediaries and accrual timing are abstracted. Cases are not cumulative unless stated.
+      
+      Primary issuance supplies funds to an issuer; secondary trading transfers existing claims. Equity is a residual ownership interest; bonds are contractual debt claims. Market prices need not equal issuer accounting values. Brokers facilitate trades; exchanges organize trading; clearing entities reconcile or net obligations; custodians and securities depositories maintain holdings and support settlement. Actual roles vary.
+      
+      Sources:
+      SEC Investor.gov, Primary and secondary market glossary
+      https://www.investor.gov/introduction-investing/investing-basics/glossary/all
+      SEC Investor.gov, Stocks
+      https://www.investor.gov/introduction-investing/investing-basics/investment-products/stocks
+      SEC Investor.gov, Bonds
+      https://www.investor.gov/introduction-investing/investing-basics/investment-products/bonds-or-fixed-income-products/bonds
+      SEC, Shortening the Securities Transaction Settlement Cycle
+      https://www.sec.gov/investment/settlement-cycle-small-entity-compliance-guide-15c6-1-15c6-2-204-2
+      SEC Investor.gov, Market Capitalization
+      https://www.investor.gov/introduction-investing/investing-basics/glossary/market-capitalization
+    </bpmn:documentation>
+      <bpmn:documentation>Collection model 008. Original file: capital-markets.xml. Original process ID: capitalMarkets. Original target namespace: urn:financial-system:capital-markets. IDs are prefixed m008_ in this collection.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <oq:question>How do leveraged securities purchases and dealer financing affect deposits and credit?</oq:question>
+        <oq:question>How do interest rates, expected earnings and risk premiums affect security prices?</oq:question>
+        <oq:question>How do institutional investors and funds pool savings and manage liquidity?</oq:question>
+      </bpmn:extensionElements>
+      <bpmn:laneSet id="m008_roles">
+        <bpmn:lane id="m008_issuer" name="Corporate finance">
+          <bpmn:flowNodeRef>m008_assess</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>m008_choose</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>m008_equity</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>m008_bond</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>m008_dividend</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>m008_interest</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>m008_redeem</bpmn:flowNodeRef>
+        </bpmn:lane>
+        <bpmn:lane id="m008_market" name="Investors and market intermediaries">
+          <bpmn:flowNodeRef>m008_trade</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>m008_settle</bpmn:flowNodeRef>
+        </bpmn:lane>
+        <bpmn:lane id="m008_reviewLane" name="Accounting and review">
+          <bpmn:flowNodeRef>m008_value</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>m008_merge</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>m008_review</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>m008_end</bpmn:flowNodeRef>
+        </bpmn:lane>
+      </bpmn:laneSet>
+      <bpmn:startEvent id="m008_start" name="Capital market activity considered"/>
+      <bpmn:task id="m008_assess" name="Identify financing or investment objective">
+        <bpmn:documentation>
+      Distinguish raising new funds, trading existing claims, servicing claims and measuring valuation. All examples are independent.
+    </bpmn:documentation>
+      </bpmn:task>
+      <bpmn:exclusiveGateway id="m008_choose" name="Which activity is illustrated?" gatewayDirection="Diverging"/>
+      <bpmn:task id="m008_equity" name="Issue new corporate shares">
+        <bpmn:documentation>
+      Company issues 10,000 new shares at $10 each to a non-bank investor using existing deposits.
+        Company: debit deposits 100,000; credit contributed equity 100,000.
+        Investor: debit equity investment 100,000; credit deposits 100,000.
+        Aggregate deposits and reserves unchanged; issuer cash +100,000; issuer debt unchanged.
+      Equity holders bear residual risk; dividends are not generally contractual like bond interest. Existing shareholders may be diluted. No immediate bank loan or deposit creation occurs.
+    </bpmn:documentation>
+      </bpmn:task>
+      <bpmn:task id="m008_bond" name="Issue new corporate bonds">
+        <bpmn:documentation>
+      Company issues 100,000 of bonds at par to a non-bank investor.
+        Company: debit deposits 100,000; credit bonds payable 100,000.
+        Investor: debit bonds 100,000; credit deposits 100,000.
+        Aggregate deposits and reserves unchanged; issuer cash and debt +100,000.
+      Illustrative annual coupon 5% = 5,000. Actual bonds may differ in maturity, seniority, collateral and coupon structure. Bank loan origination in Model 001 instead creates deposits and a bank loan asset.
+    </bpmn:documentation>
+      </bpmn:task>
+      <bpmn:subProcess id="m008_trade" name="Arrange secondary market trade">
+        <bpmn:documentation>
+      Investor A buys existing shares from Investor B for 25,000. Assume both are non-banks and seller carrying value equals sale price. Broker, venue, clearing and custody mechanics are not yet modeled. Trade execution establishes obligations; settlement delivers securities and funds. Standard settlement for most covered US broker-dealer transactions became T+1 on May 28, 2024; exceptions apply.
+    </bpmn:documentation>
+        <bpmn:extensionElements>
+          <oq:question>How do clearing, netting, delivery versus payment and settlement failures work?</oq:question>
+        </bpmn:extensionElements>
+      </bpmn:subProcess>
+      <bpmn:task id="m008_settle" name="Settle secondary trade">
+        <bpmn:documentation>
+      Buyer deposits -25,000; securities +25,000. Seller deposits +25,000; securities -25,000. Issuer receives no funds and issues no new shares.
+      If accounts are at different banks, the payment leg can redistribute reserves as in Model 003. Aggregate reserves and deposits remain unchanged. Delivery versus payment links securities delivery to payment to reduce principal risk; exact settlement infrastructure is abstracted.
+    </bpmn:documentation>
+      </bpmn:task>
+      <bpmn:task id="m008_dividend" name="Pay shareholder dividend">
+        <bpmn:documentation>
+      Company pays 4,000 cash dividend to non-bank shareholders from existing deposits. Assume declaration and payment combined for teaching.
+        Company: debit retained earnings 4,000; credit deposits 4,000.
+        Investors: debit deposits 4,000; credit dividend income 4,000 (simplified).
+        Aggregate deposits and reserves unchanged; issuer equity -4,000.
+      Dividend distribution is not a new share issue or new bank lending.
+    </bpmn:documentation>
+      </bpmn:task>
+      <bpmn:task id="m008_interest" name="Pay corporate bond interest">
+        <bpmn:documentation>
+      Company pays annual coupon of 5,000 on 100,000 principal at 5%. Assume interest recognized at payment.
+        Company: debit interest expense 5,000; credit deposits 5,000.
+        Investor: debit deposits 5,000; credit interest income 5,000.
+        Aggregate deposits and reserves unchanged; issuer debt principal unchanged; issuer earnings -5,000 before taxes.
+    </bpmn:documentation>
+      </bpmn:task>
+      <bpmn:task id="m008_redeem" name="Redeem corporate bond principal">
+        <bpmn:documentation>
+      Company repays 100,000 principal at par from existing deposits to non-bank holder.
+        Company: debit bonds payable 100,000; credit deposits 100,000.
+        Investor: debit deposits 100,000; credit bonds 100,000.
+        Aggregate deposits and reserves unchanged; corporate debt -100,000.
+      Contrast Model 004: repayment of bank-created loan principal reduces bank loan assets and deposit liabilities. Corporate bond repayment here transfers existing deposits rather than extinguishing them.
+    </bpmn:documentation>
+      </bpmn:task>
+      <bpmn:task id="m008_value" name="Observe market valuation change">
+        <bpmn:documentation>
+      Independent listed company with 100,000 outstanding shares. Quoted price rises from $10 to $12, with no new shares issued.
+        Opening market capitalization  1,000,000
+        Closing market capitalization  1,200,000
+        Change                           200,000
+      A marginal trade or quote can reprice all outstanding shares; the valuation change itself requires no corresponding 200,000 cash transfer. Any underlying trade is separate. No direct change to aggregate deposits, reserves, issuer cash, debt or book equity from the price change alone. Unrealized gains may affect investor accounting according to applicable rules. Market capitalization is not cash available for all shareholders to withdraw at once.
+    </bpmn:documentation>
+      </bpmn:task>
+      <bpmn:exclusiveGateway id="m008_merge" name="Illustrative activity completed" gatewayDirection="Converging"/>
+      <bpmn:task id="m008_review" name="Review financing and monetary effects">
+        <bpmn:documentation>
+      Independent changes in USD:
+        Activity             Issuer cash   Issuer debt   Deposits   Reserves
+        Equity issuance         +100,000             0          0          0
+        Bond issuance           +100,000      +100,000          0          0
+        Secondary trade               0             0          0          0
+        Dividend                  -4,000             0          0          0
+        Bond interest             -5,000             0          0          0
+        Bond redemption         -100,000      -100,000          0          0
+        Price change                   0             0          0          0
+      All deposit and reserve columns are aggregate changes. Individual balances may change. Bank financing, central bank purchases, fees and other transactions can change these results.
+    </bpmn:documentation>
+      </bpmn:task>
+      <bpmn:endEvent id="m008_end" name="Capital market activity understood">
+        <bpmn:documentation>
+      Financing, trading and valuation are distinct. Securities can represent wealth without being money. Market prices and liquidity can influence borrowing, investment and financial stability.
+    </bpmn:documentation>
+      </bpmn:endEvent>
+      <bpmn:sequenceFlow id="m008_f1" sourceRef="m008_start" targetRef="m008_assess"/>
+      <bpmn:sequenceFlow id="m008_f2" sourceRef="m008_assess" targetRef="m008_choose"/>
+      <bpmn:sequenceFlow id="m008_f3" sourceRef="m008_choose" targetRef="m008_equity">
+        <bpmn:conditionExpression>Issue equity</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="m008_f4" sourceRef="m008_choose" targetRef="m008_bond">
+        <bpmn:conditionExpression>Issue bonds</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="m008_f5" sourceRef="m008_choose" targetRef="m008_trade">
+        <bpmn:conditionExpression>Trade existing securities</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="m008_f6" sourceRef="m008_choose" targetRef="m008_dividend">
+        <bpmn:conditionExpression>Pay dividend</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="m008_f7" sourceRef="m008_choose" targetRef="m008_interest">
+        <bpmn:conditionExpression>Pay bond interest</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="m008_f8" sourceRef="m008_choose" targetRef="m008_redeem">
+        <bpmn:conditionExpression>Redeem bond principal</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="m008_f9" sourceRef="m008_choose" targetRef="m008_value">
+        <bpmn:conditionExpression>Observe valuation change</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="m008_f10" sourceRef="m008_trade" targetRef="m008_settle"/>
+      <bpmn:sequenceFlow id="m008_f11" sourceRef="m008_equity" targetRef="m008_merge"/>
+      <bpmn:sequenceFlow id="m008_f12" sourceRef="m008_bond" targetRef="m008_merge"/>
+      <bpmn:sequenceFlow id="m008_f13" sourceRef="m008_settle" targetRef="m008_merge"/>
+      <bpmn:sequenceFlow id="m008_f14" sourceRef="m008_dividend" targetRef="m008_merge"/>
+      <bpmn:sequenceFlow id="m008_f15" sourceRef="m008_interest" targetRef="m008_merge"/>
+      <bpmn:sequenceFlow id="m008_f16" sourceRef="m008_redeem" targetRef="m008_merge"/>
+      <bpmn:sequenceFlow id="m008_f17" sourceRef="m008_value" targetRef="m008_merge"/>
+      <bpmn:sequenceFlow id="m008_f18" sourceRef="m008_merge" targetRef="m008_review"/>
+      <bpmn:sequenceFlow id="m008_f19" sourceRef="m008_review" targetRef="m008_end"/>
+    </bpmn:subProcess>
+    <bpmn:subProcess id="m009_internationalFinance" name="International Finance">
+      <bpmn:documentation>
+      Purpose: Explain cross-border payments, foreign exchange, foreign currency debt, investment, official reserves and balance of payments.
+      
+      Scope: Independent illustrative US and euro-area cases; exchange rate USD 1.10 per EUR unless specified. Existing deposits, sufficient funds, no fees, taxes or new credit except where stated. Settlement and accounting are teaching abstractions. Residence and currency denomination are distinct. Do not sum different currencies without conversion. Deposit aggregates refer to non-bank holders of each currency in the modeled institutions, not official national monetary aggregates.
+      
+      Sources:
+      BIS, Payments without borders
+      https://www.bis.org/publications/payments-without-borders
+      BIS, Foreign exchange risks
+      https://www.bis.org/committees/bcbs/basel-consolidated-guidelines/module/rma/20
+      Bank of England, Cross-border payments
+      https://www.bankofengland.co.uk/payment-and-settlement/cross-border-payments
+      IMF, Balance of Payments data and BPM7
+      https://data.imf.org/en/datasets/IMF.STA%3ABOP
+      Federal Reserve, International Role of the U.S. Dollar
+      https://www.federalreserve.gov/econres/notes/feds-notes/the-international-role-of-the-u-s-dollar-20211006.html
+    </bpmn:documentation>
+      <bpmn:documentation>Collection model 009. Original file: international-finance.xml. Original process ID: internationalFinance. Original target namespace: urn:financial-system:international-finance. IDs are prefixed m009_ in this collection.</bpmn:documentation>
+      <bpmn:extensionElements>
+        <oq:question>How do offshore dollar deposits and foreign currency funding markets interact with domestic monetary aggregates?</oq:question>
+        <oq:question>How do exchange rate regimes, capital controls and hedging change cross-border flows?</oq:question>
+        <oq:question>How do central bank swap lines and international liquidity facilities operate?</oq:question>
+      </bpmn:extensionElements>
+      <bpmn:laneSet id="m009_roles">
+        <bpmn:lane id="m009_participants" name="Businesses and investors">
+          <bpmn:flowNodeRef>m009_assess</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>m009_choose</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>m009_trade</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>m009_invest</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>m009_debt</bpmn:flowNodeRef>
+        </bpmn:lane>
+        <bpmn:lane id="m009_banks" name="Banks and FX intermediaries">
+          <bpmn:flowNodeRef>m009_correspondent</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>m009_settle</bpmn:flowNodeRef>
+        </bpmn:lane>
+        <bpmn:lane id="m009_official" name="Central banks and external accounts">
+          <bpmn:flowNodeRef>m009_reserves</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>m009_bop</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>m009_dollar</bpmn:flowNodeRef>
+        </bpmn:lane>
+        <bpmn:lane id="m009_reviewLane" name="Accounting and review">
+          <bpmn:flowNodeRef>m009_merge</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>m009_review</bpmn:flowNodeRef>
+          <bpmn:flowNodeRef>m009_end</bpmn:flowNodeRef>
+        </bpmn:lane>
+      </bpmn:laneSet>
+      <bpmn:startEvent id="m009_start" name="International financial activity considered"/>
+      <bpmn:task id="m009_assess" name="Identify cross-border financial objective">
+        <bpmn:documentation>
+      Distinguish payment for goods, investment, foreign currency borrowing, official intervention and statistical recording. Alternatives are independent, except explicitly linked trade and settlement tasks.
+    </bpmn:documentation>
+      </bpmn:task>
+      <bpmn:exclusiveGateway id="m009_choose" name="Which activity is illustrated?" gatewayDirection="Diverging"/>
+      <bpmn:task id="m009_trade" name="Arrange import payment">
+        <bpmn:documentation>
+      US importer buys equipment for EUR 100,000. At USD 1.10 per EUR, payment costs USD 110,000. An independent non-bank FX counterparty exchanges existing euro deposits for existing dollar deposits. No new credit is assumed.
+    </bpmn:documentation>
+      </bpmn:task>
+      <bpmn:subProcess id="m009_correspondent" name="Arrange correspondent banking and FX settlement">
+        <bpmn:documentation>
+      A nostro account is our account at another bank, an asset; the same account is a vostro liability on the correspondent books. Example: a prefunded EUR 100,000 nostro asset is a EUR 100,000 correspondent liability. Payment messages are not themselves transfers of settlement assets. Domestic payment systems and correspondent balances may support each currency leg. Payment-versus-payment links final delivery of both currencies, reducing principal risk. Actual routing, compliance, prefunding and timing are abstracted.
+    </bpmn:documentation>
+        <bpmn:extensionElements>
+          <oq:question>How are correspondent balances funded, reconciled and settled in each currency?</oq:question>
+          <oq:question>How do payment-versus-payment systems handle liquidity and settlement failures?</oq:question>
+        </bpmn:extensionElements>
+      </bpmn:subProcess>
+      <bpmn:task id="m009_settle" name="Complete cross-border trade payment">
+        <bpmn:documentation>
+      Completed non-bank deposit changes (native currencies):
+                             USD          EUR
+        US importer      -110,000           0
+        FX counterparty  +110,000    -100,000
+        Exporter                0    +100,000
+        Total                   0           0
+      Importer receives equipment; exporter receives payment. Domestic reserves may redistribute in each currency, but aggregate reserves are unchanged under the assumed existing-funds settlement with no central bank transaction. Other bank FX or credit arrangements may change deposits.
+    </bpmn:documentation>
+      </bpmn:task>
+      <bpmn:task id="m009_invest" name="Purchase foreign securities">
+        <bpmn:documentation>
+      US investor buys EUR 50,000 of existing shares from a euro-area resident, using USD 55,000 exchanged for existing euros through a non-bank FX counterparty. Investor USD deposits -55,000; FX counterparty USD deposits +55,000 and EUR deposits -50,000; seller EUR deposits +50,000. Investor acquires securities, seller relinquishes them. Issuer receives no funds. Aggregate deposits and reserves unchanged in each currency under these assumptions. Residence of holder changes; currency denomination need not change.
+    </bpmn:documentation>
+      </bpmn:task>
+      <bpmn:task id="m009_debt" name="Assess foreign currency debt exposure">
+        <bpmn:documentation>
+      A euro-area firm owes USD 110,000 principal, without a hedge or matching dollar assets. No new borrowing or repayment occurs in this valuation example.
+        USD per EUR    EUR equivalent of USD debt
+        1.10                         100,000
+        1.00                         110,000
+        Change                       +10,000
+      Dollar principal unchanged. Euro depreciation increases the euro equivalent liability; no deposit or reserve creation follows from repricing alone. A hedge or dollar revenues may offset exposure. Actual accounting depends on functional currency and applicable rules.
+    </bpmn:documentation>
+      </bpmn:task>
+      <bpmn:task id="m009_reserves" name="Illustrate official foreign exchange purchase">
+        <bpmn:documentation>
+      Illustrative Eurosystem purchase of USD 110,000 existing foreign bank deposit assets from a resident non-bank investor, via its euro-area bank, at USD 1.10 per EUR. Assume foreign asset qualifies as an official reserve asset, no sterilization, fees or valuation changes.
+        Eurosystem: foreign assets +EUR 100,000 equivalent; EUR reserve liabilities +100,000.
+        Euro-area bank: EUR reserve assets +100,000; investor EUR deposit liabilities +100,000.
+        Investor: USD deposits -110,000; EUR deposits +100,000.
+        Foreign bank: USD liability to investor -110,000; USD liability to Eurosystem +110,000.
+      USD total bank deposit liabilities unchanged, but USD non-bank deposits decrease 110,000 because holder is now a central bank. Aggregate USD central bank reserves unchanged. EUR reserves and non-bank deposits increase 100,000. Official FX reserves are external assets controlled by monetary authorities; distinguish these from domestic commercial bank reserve balances. Sterilization may offset domestic liquidity effects.
+    </bpmn:documentation>
+      </bpmn:task>
+      <bpmn:task id="m009_bop" name="Record balance of payments example">
+        <bpmn:documentation>
+      Independent US import of EUR 100,000 equipment (USD 110,000 equivalent), financed by drawing down a US resident existing foreign bank deposit. No other transactions, capital account flows or statistical discrepancy.
+        US current account: goods import debit 110,000; balance -110,000.
+        US financial account: net acquisition of foreign assets -110,000; net incurrence of liabilities 0; balance -110,000.
+        Current + capital account = financial account (net acquisition minus net incurrence convention).
+      Balance of payments records resident/nonresident transactions over a period. International investment position records external asset and liability stocks at a point in time; valuation changes may alter stocks without transactions. The capital account in IMF terminology is distinct from the financial account. This simplified case is not a statistical decomposition of the earlier FX-counterparty example.
+    </bpmn:documentation>
+      </bpmn:task>
+      <bpmn:task id="m009_dollar" name="Review international currency roles">
+        <bpmn:documentation>
+      The US dollar is widely used for international invoicing, payments, borrowing and official reserves. Dollar claims can be issued outside the United States; not all dollar deposits are direct Federal Reserve liabilities. Currency denomination, issuer residence, holder residence and settlement location are different dimensions. Network effects, financial market depth and institutional confidence help explain international currency use. No current market shares are asserted.
+    </bpmn:documentation>
+      </bpmn:task>
+      <bpmn:exclusiveGateway id="m009_merge" name="Illustrative activity completed" gatewayDirection="Converging"/>
+      <bpmn:task id="m009_review" name="Review international financial effects">
+        <bpmn:documentation>
+      Independent changes under stated assumptions:
+        Activity             USD reserves   EUR reserves   USD nonbank dep   EUR nonbank dep
+        Trade payment                  0              0                 0                 0
+        Foreign share purchase         0              0                 0                 0
+        Debt revaluation                0              0                 0                 0
+        Official FX purchase            0        +100,000          -110,000          +100,000
+        External accounts example: a separate statistical illustration, not an additional payment path with specified reserve effects.
+        Currency role review: no transaction.
+      Do not combine USD and EUR amounts without a valuation convention. Official reserve assets, commercial bank settlement reserves and non-bank deposits are different instruments.
+    </bpmn:documentation>
+      </bpmn:task>
+      <bpmn:endEvent id="m009_end" name="International financial activity understood"/>
+      <bpmn:sequenceFlow id="m009_f1" sourceRef="m009_start" targetRef="m009_assess"/>
+      <bpmn:sequenceFlow id="m009_f2" sourceRef="m009_assess" targetRef="m009_choose"/>
+      <bpmn:sequenceFlow id="m009_f3" sourceRef="m009_choose" targetRef="m009_trade">
+        <bpmn:conditionExpression>Pay for imports</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="m009_f4" sourceRef="m009_choose" targetRef="m009_invest">
+        <bpmn:conditionExpression>Invest across borders</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="m009_f5" sourceRef="m009_choose" targetRef="m009_debt">
+        <bpmn:conditionExpression>Assess foreign currency debt</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="m009_f6" sourceRef="m009_choose" targetRef="m009_reserves">
+        <bpmn:conditionExpression>Illustrate official FX purchase</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="m009_f7" sourceRef="m009_choose" targetRef="m009_bop">
+        <bpmn:conditionExpression>Record external accounts</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="m009_f8" sourceRef="m009_choose" targetRef="m009_dollar">
+        <bpmn:conditionExpression>Review international currency use</bpmn:conditionExpression>
+      </bpmn:sequenceFlow>
+      <bpmn:sequenceFlow id="m009_f9" sourceRef="m009_trade" targetRef="m009_correspondent"/>
+      <bpmn:sequenceFlow id="m009_f10" sourceRef="m009_correspondent" targetRef="m009_settle"/>
+      <bpmn:sequenceFlow id="m009_f11" sourceRef="m009_settle" targetRef="m009_merge"/>
+      <bpmn:sequenceFlow id="m009_f12" sourceRef="m009_invest" targetRef="m009_merge"/>
+      <bpmn:sequenceFlow id="m009_f13" sourceRef="m009_debt" targetRef="m009_merge"/>
+      <bpmn:sequenceFlow id="m009_f14" sourceRef="m009_reserves" targetRef="m009_merge"/>
+      <bpmn:sequenceFlow id="m009_f15" sourceRef="m009_bop" targetRef="m009_merge"/>
+      <bpmn:sequenceFlow id="m009_f16" sourceRef="m009_dollar" targetRef="m009_merge"/>
+      <bpmn:sequenceFlow id="m009_f17" sourceRef="m009_merge" targetRef="m009_review"/>
+      <bpmn:sequenceFlow id="m009_f18" sourceRef="m009_review" targetRef="m009_end"/>
+    </bpmn:subProcess>
+  </bpmn:process>
+</bpmn:definitions>
