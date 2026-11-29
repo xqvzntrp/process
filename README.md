@@ -23,3 +23,4 @@ jar --create --file bpmn-process-understanding.jar --main-class Main -C out .
 ```
 
 Read DESIGN-BASELINE.md, BPMN-SUBSET.md and AI-AUTHORING-GUIDE.md before authoring. Source XML is never modified. Errors go to stderr and return a nonzero exit code. Output is UTF-8. See RELEASE-TESTS.txt for verification and limitations. Full official BPMN XSD conformance remains unverified; this product checks its restricted profile and structural references, not full BPMN semantics. Documentation formatting is now preserved rather than wrapped. Only expected files 004 and 005 changed from Increment 007 (documentation line breaks); 007 now matches its original expected output.
+# process
