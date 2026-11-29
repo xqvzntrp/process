@@ -1,0 +1,205 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:oq="urn:process-understanding:open-questions" targetNamespace="urn:financial-system:central-bank-operations">
+  <bpmn:process id="centralBankOperations" name="Central Bank Operations" isExecutable="false">
+    <bpmn:documentation>
+      Purpose: Explain reserve creation and extinction, securities transactions and monetary policy implementation.
+      
+      Scope: US Federal Reserve institutional reference; independent illustrative alternatives, each starting from the same opening central bank balance sheet. One currency, completed accounting effects, no fees, valuation changes or interest unless specified. Not an executable operating procedure. Dealer and clearing intermediaries are abstracted; counterparties must satisfy actual eligibility and policy rules.
+      
+      Central bank reserves are assets of commercial banks and liabilities of the central bank. Commercial bank deposits are liabilities of commercial banks to customers. Reserve transfers between banks do not change aggregate reserves. Central bank asset transactions can change aggregate reserves, other liabilities held constant.
+      
+      Sources:
+      Federal Reserve, Federal Reserve liabilities
+      https://www.federalreserve.gov/monetarypolicy/bst_frliabilities.htm
+      Federal Reserve, Background on Selected Assets
+      https://www.federalreserve.gov/monetarypolicy/bsd-background-202008.htm
+      Federal Reserve, Understanding Bank Deposit Growth during the COVID-19 Pandemic
+      https://www.federalreserve.gov/econres/notes/feds-notes/understanding-bank-deposit-growth-during-the-covid-19-pandemic-20220603.html
+      Federal Reserve Bank of New York, Monetary Policy Implementation
+      https://www.newyorkfed.org/markets/domestic-market-operations/monetary-policy-implementation
+      Federal Reserve, Policy Normalization
+      https://www.federalreserve.gov/monetarypolicy/policy-normalization.htm
+    </bpmn:documentation>
+    <bpmn:extensionElements>
+      <oq:question>How do central banks determine an appropriate supply of reserves?</oq:question>
+      <oq:question>How do collateral haircuts, eligibility and facility pricing affect bank access to central bank credit?</oq:question>
+      <oq:question>How do changes in reserve remuneration and asset purchases transmit to borrowing, spending and inflation?</oq:question>
+      <oq:question>How do government cash flows and reverse repos interact with balance sheet runoff?</oq:question>
+    </bpmn:extensionElements>
+    <bpmn:laneSet id="roles">
+      <bpmn:lane id="policy" name="Central bank policy">
+        <bpmn:flowNodeRef>assess</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>choose</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>rates</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>transmission</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="ops" name="Central bank operations">
+        <bpmn:flowNodeRef>lend</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>repay</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>buy</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>seller</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>buyBank</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>buyNonbank</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>sell</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>runoff</bpmn:flowNodeRef>
+      </bpmn:lane>
+      <bpmn:lane id="accounting" name="Accounting and review">
+        <bpmn:flowNodeRef>merge</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>review</bpmn:flowNodeRef>
+        <bpmn:flowNodeRef>end</bpmn:flowNodeRef>
+      </bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="start" name="Central bank operation considered">
+      <bpmn:documentation>
+      Independent opening central bank balance sheet (USD):
+        Government securities      900,000
+        Loans to banks             100,000
+        Total assets             1,000,000
+        Bank reserves              600,000
+        Currency                   300,000
+        Government deposits          80,000
+        Equity                       20,000
+        Liabilities + equity     1,000,000
+    </bpmn:documentation>
+    </bpmn:startEvent>
+    <bpmn:task id="assess" name="Assess policy or liquidity objective">
+      <bpmn:documentation>
+      Central bank distinguishes temporary funding needs, reserve management, monetary policy stance and balance sheet objectives. These are alternative teaching cases, not a claim that one operation is always selected in practice.
+    </bpmn:documentation>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="choose" name="Which operation is illustrated?" gatewayDirection="Diverging" />
+    <bpmn:task id="lend" name="Provide collateralized central bank loan">
+      <bpmn:documentation>
+      Bank A needs 10,000 in settlement liquidity. Assume eligible collateral, sufficient borrowing capacity and approval. The central bank credits Bank A reserves.
+        Central bank: debit loans 10,000; credit reserve liabilities 10,000.
+        Bank A: debit reserves 10,000; credit borrowing 10,000.
+        Aggregate reserves +10,000; non-bank deposits unchanged.
+        Central bank total assets 1,010,000; reserves 610,000.
+      Collateral is pledged, not assumed sold. Bank A equity is unchanged. Unlike interbank borrowing in Model 005, aggregate reserves increase.
+    </bpmn:documentation>
+    </bpmn:task>
+    <bpmn:task id="repay" name="Receive repayment of central bank loan">
+      <bpmn:documentation>
+      Independent alternative: an existing bank repays 10,000 principal using available reserves.
+        Central bank: debit reserve liabilities 10,000; credit loan assets 10,000.
+        Bank: debit borrowing 10,000; credit reserves 10,000.
+        Aggregate reserves -10,000; non-bank deposits unchanged.
+        Central bank total assets 990,000; reserves 590,000.
+      Interest and collateral release are excluded from the accounting example.
+    </bpmn:documentation>
+    </bpmn:task>
+    <bpmn:task id="buy" name="Arrange secondary-market securities purchase">
+      <bpmn:documentation>
+      Purchase 50,000 of existing government securities through eligible market counterparties. The ultimate seller may be a bank or a non-bank investor. Purchases for reserve management are not necessarily quantitative easing (QE); QE typically aims to ease broader financial conditions through asset purchases.
+    </bpmn:documentation>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="seller" name="Who ultimately sells securities?" gatewayDirection="Diverging" />
+    <bpmn:task id="buyBank" name="Settle purchase from commercial bank">
+      <bpmn:documentation>
+      Central bank: debit securities 50,000; credit reserve liabilities 50,000.
+      Commercial bank: debit reserves 50,000; credit securities 50,000.
+        Aggregate reserves +50,000; non-bank deposits unchanged.
+        Central bank total assets 1,050,000; reserves 650,000.
+      Assume sale at book value; bank equity and total assets unchanged. The seller must hold sufficient securities.
+    </bpmn:documentation>
+    </bpmn:task>
+    <bpmn:task id="buyNonbank" name="Settle purchase from non-bank investor">
+      <bpmn:documentation>
+      Central bank: debit securities 50,000; credit reserve liabilities 50,000.
+      Commercial bank: debit reserves 50,000; credit investor deposits 50,000.
+      Investor: debit deposits 50,000; credit securities 50,000.
+        Aggregate reserves +50,000; non-bank deposits +50,000.
+        Central bank total assets 1,050,000; reserves 650,000.
+      Assume a resident non-bank seller, sale at book value, and no offsetting transactions. Intermediary trades are omitted. No new commercial bank loan is required.
+    </bpmn:documentation>
+    </bpmn:task>
+    <bpmn:task id="sell" name="Sell securities to commercial bank">
+      <bpmn:documentation>
+      Independent illustrative outright sale of 50,000 in securities at book value to a bank with sufficient reserves.
+        Central bank: debit reserve liabilities 50,000; credit securities 50,000.
+        Bank: debit securities 50,000; credit reserves 50,000.
+        Aggregate reserves -50,000; non-bank deposits unchanged.
+        Central bank total assets 950,000; reserves 550,000.
+      If the ultimate buyer were a non-bank paying from deposits, deposits would also decline initially, other things equal.
+    </bpmn:documentation>
+    </bpmn:task>
+    <bpmn:subProcess id="runoff" name="Allow securities to mature without reinvestment">
+      <bpmn:documentation>
+      Quantitative tightening (QT) may use passive runoff instead of outright sales. At Treasury maturity the government can pay from its central bank account, reducing securities assets and government deposit liabilities. The reserve effect depends on how that account is funded and on other liability changes. Example: 50,000 maturity paid entirely from existing government deposits reduces central bank assets to 950,000 and government deposits to 30,000, leaving reserves at 600,000 at that instant. If the government first raises funds from bank deposits, reserves may decline in that earlier step. Do not equate every dollar of runoff with a dollar of reserve reduction. Government financing mechanics are deferred to Model 007.
+    </bpmn:documentation>
+      <bpmn:extensionElements>
+        <oq:question>How does Treasury refinancing change reserves, deposits and reverse repo balances before and after maturity?</oq:question>
+      </bpmn:extensionElements>
+    </bpmn:subProcess>
+    <bpmn:task id="rates" name="Adjust administered policy interest rates">
+      <bpmn:documentation>
+      In an ample-reserves framework, interest on reserve balances and other administered rates help steer overnight market rates. A change in the rate itself need not immediately change the principal amount of reserve balances. Subsequent interest payments and market responses are separate transactions. No automatic multiplication of reserves into customer loans is assumed.
+    </bpmn:documentation>
+    </bpmn:task>
+    <bpmn:subProcess id="transmission" name="Transmit monetary policy to financial conditions">
+      <bpmn:documentation>
+      Changes in policy rates and asset holdings can influence market yields, funding costs, credit demand, asset prices and spending. Timing and strength are uncertain. No deterministic causal coefficient is assumed.
+    </bpmn:documentation>
+      <bpmn:extensionElements>
+        <oq:question>How do policy changes affect borrowers and banks with different maturities, funding structures and risk exposures?</oq:question>
+      </bpmn:extensionElements>
+    </bpmn:subProcess>
+    <bpmn:exclusiveGateway id="merge" name="Illustrative operation completed" gatewayDirection="Converging" />
+    <bpmn:task id="review" name="Review accounting and monetary effects">
+      <bpmn:documentation>
+      Independent alternatives, changes in USD:
+        Operation                    Reserves   Non-bank deposits
+        Central bank loan             +10,000                    0
+        Loan principal repayment      -10,000                    0
+        Buy securities from bank      +50,000                    0
+        Buy from non-bank             +50,000              +50,000
+        Sell securities to bank       -50,000                    0
+        Maturity paid from govt acct        0                    0
+        Change policy rate itself           0                    0
+      These are immediate modeled effects, not cumulative outcomes. Equity unchanged in the transaction examples; income and valuation effects excluded. Other liabilities and subsequent transactions can alter results.
+    </bpmn:documentation>
+    </bpmn:task>
+    <bpmn:endEvent id="end" name="Central bank operation understood">
+      <bpmn:documentation>
+      Reserve creation is distinct from deposit creation. More reserves do not automatically generate more lending. Commercial banks remain constrained by risk, capital, funding, profitability and credit demand.
+    </bpmn:documentation>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="f1" sourceRef="start" targetRef="assess" />
+    <bpmn:sequenceFlow id="f2" sourceRef="assess" targetRef="choose" />
+    <bpmn:sequenceFlow id="f3" sourceRef="choose" targetRef="lend">
+      <bpmn:conditionExpression>Provide temporary central bank credit</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="f4" sourceRef="choose" targetRef="repay">
+      <bpmn:conditionExpression>Receive existing credit repayment</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="f5" sourceRef="choose" targetRef="buy">
+      <bpmn:conditionExpression>Purchase securities</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="f6" sourceRef="choose" targetRef="sell">
+      <bpmn:conditionExpression>Sell securities</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="f7" sourceRef="choose" targetRef="runoff">
+      <bpmn:conditionExpression>Allow maturity without reinvestment</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="f8" sourceRef="choose" targetRef="rates">
+      <bpmn:conditionExpression>Adjust policy rates</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="f9" sourceRef="buy" targetRef="seller" />
+    <bpmn:sequenceFlow id="f10" sourceRef="seller" targetRef="buyBank">
+      <bpmn:conditionExpression>Ultimate seller is a bank</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="f11" sourceRef="seller" targetRef="buyNonbank">
+      <bpmn:conditionExpression>Ultimate seller is a non-bank</bpmn:conditionExpression>
+    </bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="f12" sourceRef="rates" targetRef="transmission" />
+    <bpmn:sequenceFlow id="f13" sourceRef="lend" targetRef="merge" />
+    <bpmn:sequenceFlow id="f14" sourceRef="repay" targetRef="merge" />
+    <bpmn:sequenceFlow id="f15" sourceRef="buyBank" targetRef="merge" />
+    <bpmn:sequenceFlow id="f16" sourceRef="buyNonbank" targetRef="merge" />
+    <bpmn:sequenceFlow id="f17" sourceRef="sell" targetRef="merge" />
+    <bpmn:sequenceFlow id="f18" sourceRef="runoff" targetRef="merge" />
+    <bpmn:sequenceFlow id="f19" sourceRef="transmission" targetRef="merge" />
+    <bpmn:sequenceFlow id="f20" sourceRef="merge" targetRef="review" />
+    <bpmn:sequenceFlow id="f21" sourceRef="review" targetRef="end" />
+  </bpmn:process>
+</bpmn:definitions>
