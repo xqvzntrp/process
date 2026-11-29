@@ -1,0 +1,109 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL"
+    xmlns:oq="urn:process-understanding:open-questions"
+    targetNamespace="urn:financial-system:loan-repayment">
+  <bpmn:process id="loanRepayment" name="Loan Repayment and Money Destruction" isExecutable="false">
+    <bpmn:documentation>
+      Purpose: Explain how repayment of a commercial bank loan reduces outstanding credit and customer deposit money, and distinguish principal from interest.
+
+      Continuation of Financial Models 001-003: Bank A owns a $10,000 loan whose original proceeds have already been spent. The borrower obtains sufficient existing deposits for repayment through subsequent economic activity.
+
+      Scope: two alternative successful repayment paths in one currency. Principal is $10,000 and illustrative interest is $500. Interest is recognized at payment for simplicity; actual banks generally accrue interest over time. No fees, taxes, losses, refinancing or other simultaneous transactions are modeled. Bank A retains ownership of the loan. Both banks have central bank accounts and sufficient settlement liquidity. Lanes describe responsibilities in a teaching abstraction, not separate executable participants.
+
+      Sources:
+      Bank of England, How is money created?
+      https://www.bankofengland.co.uk/explainers/how-is-money-created
+      Bank of England, Money creation in the modern economy (2014)
+      https://www.bankofengland.co.uk/quarterly-bulletin/2014/q1/money-creation-in-the-modern-economy
+      IMF working paper, Money Creation in Fiat and Digital Currency Systems (2019)
+      https://www.elibrary.imf.org/view/journals/001/2019/285/article-A001-en.xml
+
+      The numerical entries below are illustrative double-entry accounting deductions, not reported bank data.
+    </bpmn:documentation>
+    <bpmn:extensionElements>
+      <oq:question>How do banks accrue interest and account for overdue or impaired loans?</oq:question>
+      <oq:question>How do defaults and write-offs differ from repayment in their effects on deposits and equity?</oq:question>
+      <oq:question>How do new lending, repayments and bank spending jointly affect aggregate deposit money over time?</oq:question>
+    </bpmn:extensionElements>
+    <bpmn:laneSet id="roles">
+      <bpmn:lane id="borrower" name="Borrower"><bpmn:flowNodeRef>obtainFunds</bpmn:flowNodeRef><bpmn:flowNodeRef>chooseAccount</bpmn:flowNodeRef></bpmn:lane>
+      <bpmn:lane id="bankA" name="Bank A"><bpmn:flowNodeRef>sameBank</bpmn:flowNodeRef><bpmn:flowNodeRef>applyReceipt</bpmn:flowNodeRef><bpmn:flowNodeRef>closeLoan</bpmn:flowNodeRef></bpmn:lane>
+      <bpmn:lane id="bankB" name="Bank B"><bpmn:flowNodeRef>sendPayment</bpmn:flowNodeRef></bpmn:lane>
+      <bpmn:lane id="centralBank" name="Central bank"><bpmn:flowNodeRef>settle</bpmn:flowNodeRef></bpmn:lane>
+    </bpmn:laneSet>
+    <bpmn:startEvent id="start" name="Loan repayment due"/>
+    <bpmn:subProcess id="obtainFunds" name="Obtain repayment funds">
+      <bpmn:documentation>
+        The borrower obtains $10,500 in existing deposits, for example through wages, business receipts or asset sales. These sources may redistribute deposits from other customers. The original loan need not have created the interest amount: existing money can circulate repeatedly. Assume no new loan funds this repayment. The internal economic activities are not modeled.
+      </bpmn:documentation>
+      <bpmn:extensionElements><oq:question>How do household and business cash flows affect the ability to service debt?</oq:question></bpmn:extensionElements>
+    </bpmn:subProcess>
+    <bpmn:exclusiveGateway id="chooseAccount" name="Where are repayment funds held?" gatewayDirection="Diverging"/>
+    <bpmn:task id="sameBank" name="Apply repayment from Bank A deposit">
+      <bpmn:documentation>
+        Bank A extinguishes $10,000 of principal and recognizes $500 of interest income by debiting the borrower's deposit.
+
+        Completed Bank A entries (USD):
+          Debit deposit liability       10,500
+          Credit loan asset             10,000
+          Credit interest income           500
+
+        No reserve transfer is necessary. Income increases equity through earnings, before expenses and taxes. Principal is not income.
+      </bpmn:documentation>
+    </bpmn:task>
+    <bpmn:task id="sendPayment" name="Submit repayment from Bank B deposit">
+      <bpmn:documentation>Bank B submits a $10,500 payment instruction to Bank A for the borrower's loan repayment. Customer posting and interbank settlement timing can vary.</bpmn:documentation>
+    </bpmn:task>
+    <bpmn:task id="settle" name="Transfer reserves from Bank B to Bank A">
+      <bpmn:documentation>
+        In the simplified gross settlement arrangement of Financial Model 003, the central bank reduces Bank B's reserve balance and increases Bank A's by $10,500.
+
+        Completed Bank B entries (USD):
+          Debit deposit liability       10,500
+          Credit reserve asset          10,500
+
+        Aggregate reserves do not change. Bank A's reserve receipt is accounted for in the next task; it is not a second transfer.
+      </bpmn:documentation>
+    </bpmn:task>
+    <bpmn:task id="applyReceipt" name="Apply interbank repayment to loan">
+      <bpmn:documentation>
+        Completed Bank A entries (USD):
+          Debit reserve asset           10,500
+          Credit loan asset             10,000
+          Credit interest income           500
+
+        Bank A receives settlement assets rather than reducing a deposit liability of its own. Temporary clearing entries are omitted.
+      </bpmn:documentation>
+    </bpmn:task>
+    <bpmn:exclusiveGateway id="merge" name="Repayment applied" gatewayDirection="Converging"/>
+    <bpmn:task id="closeLoan" name="Confirm outstanding principal is zero">
+      <bpmn:documentation>Confirm the original $10,000 loan principal has been fully repaid and the illustrative $500 interest obligation has been satisfied.</bpmn:documentation>
+    </bpmn:task>
+    <bpmn:endEvent id="end" name="Loan fully repaid">
+      <bpmn:documentation>
+        Changes attributable to repayment alone (USD):
+                                 Same-bank A   Other-bank A   Other-bank B
+          Loan assets                -10,000        -10,000              0
+          Reserves                         0        +10,500        -10,500
+          Deposit liabilities        -10,500              0        -10,500
+          Equity through earnings       +500           +500              0
+
+        Both paths reduce aggregate loan assets by $10,000 and customer deposits by $10,500. Aggregate reserves are unchanged. Gross interest income is $500; net profit may be lower. Later bank spending or distributions to non-bank customers can increase their deposits again. If interest was already accrued as a receivable, payment settles that receivable rather than recognizing the income twice.
+
+        The borrower's deposit asset falls by $10,500 and loan liability falls by $10,000. The interest cost reduces the borrower's equity by $500 in this simplified recognition-at-payment example.
+
+        Money destruction refers to cancellation of deposit liabilities, not physical destruction of cash. Repayment is distinct from a loan write-off, which need not reduce deposits.
+      </bpmn:documentation>
+    </bpmn:endEvent>
+    <bpmn:sequenceFlow id="f1" sourceRef="start" targetRef="obtainFunds"/>
+    <bpmn:sequenceFlow id="f2" sourceRef="obtainFunds" targetRef="chooseAccount"/>
+    <bpmn:sequenceFlow id="f3" name="Bank A" sourceRef="chooseAccount" targetRef="sameBank"><bpmn:conditionExpression>Repayment funds are held at the lending bank.</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="f4" name="Bank B" sourceRef="chooseAccount" targetRef="sendPayment"><bpmn:conditionExpression>Repayment funds are held at another bank.</bpmn:conditionExpression></bpmn:sequenceFlow>
+    <bpmn:sequenceFlow id="f5" sourceRef="sameBank" targetRef="merge"/>
+    <bpmn:sequenceFlow id="f6" sourceRef="sendPayment" targetRef="settle"/>
+    <bpmn:sequenceFlow id="f7" sourceRef="settle" targetRef="applyReceipt"/>
+    <bpmn:sequenceFlow id="f8" sourceRef="applyReceipt" targetRef="merge"/>
+    <bpmn:sequenceFlow id="f9" sourceRef="merge" targetRef="closeLoan"/>
+    <bpmn:sequenceFlow id="f10" sourceRef="closeLoan" targetRef="end"/>
+  </bpmn:process>
+</bpmn:definitions>
