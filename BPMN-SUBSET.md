@@ -21,3 +21,13 @@ Flow nodes are task, subProcess, startEvent, endEvent, exclusiveGateway and para
 No DI, pools, specialized events, call activities, default-flow attributes, incoming/outgoing elements, external references or other extensions are supported. Unsupported constructs are rejected. The profile checks are not exhaustive standard schema or execution-semantic checks; authors must also comply with BPMN 2.0. Official XSD validation was not completed because the schema download was unavailable in the release environment.
 
 Documentation preserves lines, paragraphs, relative indentation and interior spacing; leading/trailing blank lines and common indentation are removed. Multiple documentation blocks are separated by a blank line. Use a consistently indented multiline block for tables. Conditions and questions normalize whitespace; element-level questions retain 48-character wrapping. Output is UTF-8 and uses LF. Diagnostics go to stderr with nonzero exit status; no partial business output on validation failures.
+
+## Architectural implementation
+
+The profile above is unchanged by the BPMN-aligned refactoring. `BpmnParser`
+validates XML and constructs the immutable `ProcessModel`; container constructors
+check immediate flow/lane references, and complete model construction checks
+global identifiers and unique containment. `TextualGenerator` consumes only the
+model. See [ARCHITECTURE.md](ARCHITECTURE.md) for the type hierarchy, invariants,
+intentional BPMN deviations and public Java API. Acceptance remains a profile
+check, not official XSD or complete BPMN semantic validation.

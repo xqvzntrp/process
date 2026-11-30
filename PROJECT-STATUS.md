@@ -1,13 +1,14 @@
 # Project status
 
-Status recorded: 2026-11-29. Update this document when knowledge advances;
+Knowledge status recorded: 2026-11-29; software architecture update: 2026-11-30.
+Update this document when knowledge advances;
 retain historical software acceptance records unchanged.
 
 ## Current state
 
 | Property | State |
 |---|---|
-| Core software | Version 1.0 — accepted and frozen |
+| Core software | Historical Version 1.0 preserved; authorized architecture refactoring awaiting review |
 | Maven artifact version | `1.0-SNAPSHOT` (unchanged) |
 | Financial knowledge revision | 1.3 |
 | Knowledge baseline tag | `financial-knowledge-v1.0` |
@@ -69,6 +70,19 @@ Only consolidated XML, its printout, README and this status changed. Core softwa
 individual models and historical baselines remain unchanged. Official BPMN XSD
 validation was not performed.
 
+## Software architecture update — 2026-11-30
+
+On branch `refactor/bpmn-process-model`, DOM interpretation was separated from
+an immutable conceptual model and a model-only textual generator. Public parser
+and model APIs prepare future Java viewer integration. All 17 existing XML
+examples and their stored printouts are unchanged; their generated output matches
+the captured pre-refactoring baseline. Dependency-free Maven regression checks
+cover structural errors, model invariants, knowledge formatting, CLI and all
+launchers. See [architecture](ARCHITECTURE.md) and
+[verification report](REFACTORING-REPORT.md). This phase changes no financial
+knowledge, historical acceptance files or viewer code. Review is required before
+merging; no new software release or financial revision is declared.
+
 ## Authoritative artifacts
 
 - [Global Financial System XML](examples/financial-system/global-financial-system.xml):
@@ -107,8 +121,9 @@ workflow. Preserve each subject's assumptions and accounting scope.
 
 ## Standing development boundaries
 
-- Core software Version 1.0 is finished; the BPMN subset and question extension
-  are frozen. Prefer documentation over vocabulary expansion.
+- Historical Software Version 1.0 remains preserved. The authorized architectural
+  refactoring does not expand the frozen BPMN subset or question extension.
+  Prefer documentation over vocabulary expansion.
 - Preserve the dependency-free Java architecture, documentation support and
   permanent system printout capability.
 - Do not begin viewer development. Further software changes, including

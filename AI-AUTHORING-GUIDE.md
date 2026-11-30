@@ -51,3 +51,12 @@ For a minimal starting point copy example 001; for hierarchy see 004; for a comb
    vocabulary or extensions without explicit user authorization. Record
    limitations as observations. Do not begin viewer development or convert
    modeling discoveries automatically into software tasks.
+
+## Software architecture boundary
+
+The authorized architecture refactoring is documented in
+[ARCHITECTURE.md](ARCHITECTURE.md). Continue authoring the same XML profile;
+no financial knowledge or vocabulary changes are required. Java consumers use
+`BpmnParser` and `ProcessModel` from the existing artifact. Do not add XML
+interpretation to generators or copy the parser/model into a viewer. Historical
+Version 1.0 acceptance files remain unchanged.

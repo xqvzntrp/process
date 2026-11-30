@@ -1,4 +1,4 @@
-# BPMN Process Understanding — Software 1.0
+# BPMN Process Understanding
 
 A dependency-free Java command-line tool for human and AI understanding of business
 processes. It reads a restricted, descriptive BPMN vocabulary and produces a
@@ -62,10 +62,21 @@ To use `Main` directly, select `local.dev.mavenproject7process.Main` as the main
 class and set the Run arguments to the desired XML path. An empty argument list
 uses the Order Intake fallback.
 
+## Architecture
+
+BPMN XML → `BpmnParser` → immutable `ProcessModel` → `TextualGenerator`.
+The parser validates the supported profile; the model represents descriptive
+structure and knowledge; the generator produces the permanent printout without
+reading XML. The CLI and existing launchers use the same pipeline. Public Java
+APIs are available in the existing Maven artifact for later viewer integration.
+See [architecture and API](ARCHITECTURE.md) and the
+[refactoring report](REFACTORING-REPORT.md).
+
 ## Software and knowledge versions
 
-Software Version 1.0 is the accepted, frozen core application. The Maven artifact
-still uses the existing `1.0-SNAPSHOT` version. Example launchers were subsequently
+Software Version 1.0 is the accepted historical core baseline. The BPMN-aligned
+architecture is an authorized refactoring on a dedicated branch awaiting review.
+The Maven artifact still uses the existing `1.0-SNAPSHOT` version. Example launchers were subsequently
 added with explicit approval; the preserved Version 1.0 baseline remains a
 historical snapshot.
 
@@ -86,8 +97,9 @@ record uncertainty as open questions.
 
 The BPMN subset and open question extension are frozen. Preserve the dependency-free
 Java architecture and permanent system printout capability. Viewer development is
-deferred. Further software changes require demonstrated need and explicit user
-approval; modeling limitations are observations, not automatic development tasks.
+deferred; this phase prepares a shared Java model/parser API only. Further scope
+expansion requires demonstrated need and explicit user approval; modeling
+limitations are observations, not automatic development tasks.
 
 ## Verification and limits
 
@@ -98,7 +110,11 @@ banking procedures.
 
 [VERSION-1.0-BASELINE.txt](VERSION-1.0-BASELINE.txt) and
 [RELEASE-TESTS.txt](RELEASE-TESTS.txt) preserve historical acceptance and verification
-evidence. They do not certify subsequent knowledge revisions. Maven currently has
-no automated test sources; a successful build alone does not verify model output.
-For a model revision, run the application, review its printout, and check that
-repeated runs produce identical output.
+evidence. They do not certify subsequent knowledge revisions. Maven's test phase
+now runs dependency-free regression checks against all seven reference and ten financial examples, captured pre-refactor output hashes,
+repeated runs, invalid inputs, public model invariants, CLI behavior and launchers.
+Run `mvn test` or `mvn clean install`; the test runner prints `PASS process
+regression`. There is no JUnit dependency. See the refactoring report for results
+and coverage limits. For an intentional model revision, review the regenerated
+printout and update the affected `src/test/resources/baseline.properties` entry
+only after checking the changed knowledge and output.
