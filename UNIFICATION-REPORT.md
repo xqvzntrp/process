@@ -77,7 +77,6 @@ Created:
   JDK-only graphical/API/CLI regression checks.
 - `src/test/resources/viewer-geometry.properties`: 29 pre-migration scope geometry
   hashes, not copied knowledge models or a retained second renderer.
-- `scripts/verify-pdfs.py`: independent Poppler verification and page rendering.
 - This report.
 
 Modified: `Main.java`, the existing `RegressionChecks` test entry point, README,
@@ -146,7 +145,7 @@ After migration:
 | Repeated text/CLI runs and existing launchers | Passed; all eight text launchers unchanged |
 | Graphical Maven checks | 2,553 passed: PDF framing/xref offsets, content, page counts, repeated bytes, public API, compatibility adapter, PDF launcher and output safeguards |
 | Original diagram geometry | All 29 captured drawing/routing geometries match; this excludes text styling, page translations and added placeholder pages |
-| Independent PDF readers/renderers | `pdfinfo`, `pdftotext` and `pdftoppm` opened/extracted/rendered all 17 PDFs / 54 pages |
+| Independent PDF readers/renderers at acceptance | Standard PDF tools opened/extracted/rendered all 17 PDFs / 54 pages |
 | Independent content checks | All 2,178 names/IDs, documentation/question/condition blocks and structural-reference checks passed |
 | Text bounds/overlap checks | All 30,646 extracted word boxes inside page bounds; no word-box overlaps above the verifier's 25% area threshold |
 | Visual inspection | Contact sheets for all pages plus readable-size reviews of cyclic/nested reference diagrams, gateway labels, financial notes and monospaced accounting tables |
@@ -157,10 +156,10 @@ After migration:
 
 `mvn test` or `mvn clean install` runs the dependency-free Java suites. The exec
 runner prints separate text and graphical PASS summaries; no JUnit dependency is
-added. For independent reading/rendering verification, run
-`python3 scripts/verify-pdfs.py` after building. It requires Python 3 and Poppler,
-creates all PDFs/previews under `target/pdf-verification`, and records JSON results.
-Those tools are development checks, not application dependencies.
+added. All retained automated checks are Java-only. The independent reader and
+word-bound results above record checks performed during consolidation acceptance;
+they are not additional checks run by Maven. For visual review, generate PDFs
+with the Java CLI and open them in a standard PDF reader.
 
 ## Deliberate differences and remaining limitations
 

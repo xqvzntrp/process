@@ -57,9 +57,10 @@ Run against the release version:
   passed (2,763 total), including CLI and launchers.
 - All seven reference and ten financial textual outputs match their stored
   printouts and pre-refactoring hashes; repeated executions are identical.
-- `python3 scripts/verify-pdfs.py`: all 17 PDFs / 54 pages opened, extracted and
-  rendered with Poppler. All 2,178 content checks passed. All 30,646 word boxes
-  were inside page bounds, with no overlaps above the verifier's threshold.
+- Independent PDF reading/rendering checks at release acceptance covered all 17
+  PDFs / 54 pages. All 2,178 content checks passed. All 30,646 word boxes were
+  inside page bounds, with no overlaps above the verifier's threshold. These are
+  recorded acceptance results, separate from the Java Maven suites.
 - Release PDF hashes match the accepted consolidation's verification manifest;
   the version change makes no graphical change. The representative visual reviews
   recorded for that consolidation remain applicable to these identical PDFs.
@@ -70,8 +71,9 @@ Run against the release version:
   step. Historical 1.0 acceptance files and the knowledge baseline tag are retained.
 
 The test runner is dependency-free Java, invoked by Maven's test-phase exec goal;
-no JUnit dependency is added. The independent PDF script needs Python 3 and
-Poppler only for development verification, not application operation.
+no JUnit dependency is added. All retained automated verification is Java-only.
+For visual review, generate PDFs with the Java CLI or launcher and open them in
+a standard PDF reader.
 
 ## Knowledge and limitations
 

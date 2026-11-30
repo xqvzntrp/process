@@ -172,8 +172,8 @@ recorded results and limits. Historical 1.0 acceptance files are unchanged.
 
 `GraphicalChecks` extends the same test phase with PDF structure/content checks,
 29 frozen pre-migration diagram geometry hashes, repeated bytes and CLI safeguards.
-`scripts/verify-pdfs.py` independently uses Poppler to open/render every PDF and
-check extracted knowledge and word bounds/overlaps. See
+All automated checks use Java and Maven. Inspect generated PDFs in a standard
+PDF reader for routing, labels and readability. See
 [UNIFICATION-REPORT.md](UNIFICATION-REPORT.md) for current evidence, deliberate
 behavioral changes and remaining limitations.
 

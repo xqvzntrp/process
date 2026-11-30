@@ -159,14 +159,8 @@ only after checking the changed knowledge and output.
 For graphical verification, Maven runs `GraphicalChecks` after the textual suite.
 It checks deterministic bytes, PDF structure and cross-reference offsets, scoped
 knowledge content, migrated geometry, CLI generation and overwrite protection.
-For independent reader/rendering checks with Python 3 and Poppler installed:
-
-```sh
-python3 scripts/verify-pdfs.py
-```
-
-This creates all 17 PDFs and page previews under `target/pdf-verification`, checks
-all authored names/notes/questions/conditions and references, detects out-of-page
-and overlapping word boxes, and writes `verification.json`. Visual inspection is
-still needed to assess routing and readability; automated checks do not certify
-all possible diagrams or BPMN conformance.
+All automated regression checks are written in Java and run through Maven with
+JDK 21. No additional verification runtime is required. Generate PDFs using the
+CLI or PDF launcher above, then open them in a standard PDF reader to inspect
+routing, labels, lanes and documentation. Visual inspection remains necessary;
+automated checks do not certify all possible diagrams or BPMN conformance.
