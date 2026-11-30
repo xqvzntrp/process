@@ -2,8 +2,8 @@
 
 A dependency-free Java command-line tool for human and AI understanding of business
 processes. It reads a restricted, descriptive BPMN vocabulary and produces a
-deterministic textual representation, including documentation and open questions.
-It does not execute processes or provide a graphical viewer.
+deterministic textual and graphical PDF representations, including documentation
+and open questions. It describes processes without executing them.
 
 **BPMN for structure. Documentation for knowledge. Open questions for uncertainty.**
 
@@ -50,12 +50,41 @@ Business output is UTF-8 on stdout; application messages and diagnostics go to
 stderr. Errors return a nonzero exit code. The application never modifies source
 XML. Documentation preserves paragraphs, line breaks and relative indentation.
 
+### PDF and combined output
+
+```sh
+java -cp target/classes local.dev.mavenproject7process.Main examples/references/reference-007/007-purchase-request-management.xml --pdf target/purchase.pdf
+java -cp target/classes local.dev.mavenproject7process.Main examples/financial-system/global-financial-system.xml --text target/global.txt --pdf target/global.pdf
+```
+
+With only an XML argument, output remains textual on stdout. `--text` writes a
+UTF-8 printout to a file; `--pdf` writes a PDF. Both options parse XML once and
+share the same immutable model. File-output modes leave stdout empty; errors go
+to stderr. Output directories must already exist. Existing generated outputs may
+be replaced. The CLI rejects XML/BPMN output names, input aliases (including
+symlinks/hard links), and colliding text/PDF destinations.
+
+For the former viewer's two-argument style, use:
+
+```sh
+java -cp target/classes local.dev.mavenproject7process.Diagram model.xml target/model.pdf
+```
+
+PDFs retain the viewer's layered orthogonal layout, one variable-size page per
+scope, two-column documentation/question/lane/flow registers and continuation
+layers. Undefined subprocesses have explicit placeholder pages. Lanes are listed
+in registers, not graphical swimlanes. Use fit-to-width/zoom for long pages.
+PDF text supports Windows-1252; unsupported characters produce an error without
+changing requested output files. Textual output remains UTF-8.
+
 ### NetBeans
 
 Open this directory as a Maven project and select JDK 21 or newer. For the
 consolidated model, open package `local.dev.mavenproject7process.launchers`,
 right-click `GlobalFinancialSystemLauncher.java`, and choose **Run File**.
-The other launchers run their named examples without arguments. Launchers expect
+For a PDF, **Run File** on `GlobalFinancialSystemPdfLauncher.java`; it reads the
+same authoritative XML and writes `target/global-financial-system.pdf`. The eight
+existing launchers retain their textual behavior. Launchers expect
 the project root as their working directory.
 
 To use `Main` directly, select `local.dev.mavenproject7process.Main` as the main
@@ -64,18 +93,20 @@ uses the Order Intake fallback.
 
 ## Architecture
 
-BPMN XML → `BpmnParser` → immutable `ProcessModel` → `TextualGenerator`.
+BPMN XML → `BpmnParser` → immutable `ProcessModel` → `TextualGenerator` / `PdfGenerator`.
 The parser validates the supported profile; the model represents descriptive
-structure and knowledge; the generator produces the permanent printout without
-reading XML. The CLI and existing launchers use the same pipeline. Public Java
-APIs are available in the existing Maven artifact for later viewer integration.
-See [architecture and API](ARCHITECTURE.md) and the
-[refactoring report](REFACTORING-REPORT.md).
+structure and knowledge; independent generators produce text and PDF without
+reading XML. One Maven project supplies both representations with no application
+dependencies. Public Java APIs accept the same model; layout and PDF properties
+stay outside it. See [architecture and API](ARCHITECTURE.md), the current
+[consolidation report](UNIFICATION-REPORT.md), and the historical
+[model-refactoring report](REFACTORING-REPORT.md).
 
 ## Software and knowledge versions
 
 Software Version 1.0 is the accepted historical core baseline. The BPMN-aligned
-architecture is an authorized refactoring on a dedicated branch awaiting review.
+architecture and PDF consolidation are on `refactor/unified-process-architecture`,
+awaiting review. No branch has been merged into main.
 The Maven artifact still uses the existing `1.0-SNAPSHOT` version. Example launchers were subsequently
 added with explicit approval; the preserved Version 1.0 baseline remains a
 historical snapshot.
@@ -96,10 +127,11 @@ Prefer documentation over vocabulary expansion. Maintain stable identifiers and
 record uncertainty as open questions.
 
 The BPMN subset and open question extension are frozen. Preserve the dependency-free
-Java architecture and permanent system printout capability. Viewer development is
-deferred; this phase prepares a shared Java model/parser API only. Further scope
-expansion requires demonstrated need and explicit user approval; modeling
-limitations are observations, not automatic development tasks.
+Java architecture and permanent system printout capability. PDF rendering is now
+part of this application. The old `processviewer` repository remains unchanged;
+after acceptance it can be archived in favor of this repository. Further scope
+expansion requires explicit authorization. Modeling limitations do not
+implicitly authorize software development.
 
 ## Verification and limits
 
@@ -118,3 +150,18 @@ regression`. There is no JUnit dependency. See the refactoring report for result
 and coverage limits. For an intentional model revision, review the regenerated
 printout and update the affected `src/test/resources/baseline.properties` entry
 only after checking the changed knowledge and output.
+
+For graphical verification, Maven runs `GraphicalChecks` after the textual suite.
+It checks deterministic bytes, PDF structure and cross-reference offsets, scoped
+knowledge content, migrated geometry, CLI generation and overwrite protection.
+For independent reader/rendering checks with Python 3 and Poppler installed:
+
+```sh
+python3 scripts/verify-pdfs.py
+```
+
+This creates all 17 PDFs and page previews under `target/pdf-verification`, checks
+all authored names/notes/questions/conditions and references, detects out-of-page
+and overlapping word boxes, and writes `verification.json`. Visual inspection is
+still needed to assess routing and readability; automated checks do not certify
+all possible diagrams or BPMN conformance.

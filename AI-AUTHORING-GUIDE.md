@@ -60,3 +60,11 @@ no financial knowledge or vocabulary changes are required. Java consumers use
 `BpmnParser` and `ProcessModel` from the existing artifact. Do not add XML
 interpretation to generators or copy the parser/model into a viewer. Historical
 Version 1.0 acceptance files remain unchanged.
+
+The unified application now generates both text and PDF from this single model.
+Use `Main model.xml --text target/model.txt --pdf target/model.pdf` for both;
+inspect the permanent printout as well as the diagram. PDF limitations never
+justify deleting or rewriting authoritative knowledge to suit rendering.
+See [UNIFICATION-REPORT.md](UNIFICATION-REPORT.md) for the authorized scope and
+verification. The historical prohibitions on unapproved viewer work remain a
+scope-control rule, not a prohibition on this explicitly authorized migration.

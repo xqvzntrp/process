@@ -4,9 +4,10 @@ The following records the Version 1 design. The authorized architectural
 refactoring keeps this vocabulary and output contract; current responsibilities
 and public API are specified in [ARCHITECTURE.md](ARCHITECTURE.md). DOM is now
 parser-local and a shared Java conceptual model precedes textual output. The
-historical browser-only viewer idea below is deferred and does not authorize
-another XML interpretation implementation; future integration should consume the
-shared Java API where feasible.
+historical browser-only viewer idea below is superseded by the authorized unified
+PDF application. Text and PDF now consume the same Java model, with one parser.
+See [UNIFICATION-REPORT.md](UNIFICATION-REPORT.md); the historical Version 1
+boundaries below do not describe the newly authorized consolidation.
 
 ## Purpose
 Support human and AI collaboration in understanding business processes, not execution. AI is the primary model author. Demonstrate usefulness through a deterministic textual representation before graphical work. The source BPMN is authoritative; never invent or silently discard knowledge.

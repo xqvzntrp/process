@@ -27,7 +27,7 @@ Documentation preserves lines, paragraphs, relative indentation and interior spa
 The profile above is unchanged by the BPMN-aligned refactoring. `BpmnParser`
 validates XML and constructs the immutable `ProcessModel`; container constructors
 check immediate flow/lane references, and complete model construction checks
-global identifiers and unique containment. `TextualGenerator` consumes only the
-model. See [ARCHITECTURE.md](ARCHITECTURE.md) for the type hierarchy, invariants,
+global identifiers and unique containment. `TextualGenerator` and `PdfGenerator` consume only the
+model. PDF encoding/layout restrictions do not change the accepted XML profile. See [ARCHITECTURE.md](ARCHITECTURE.md) for the type hierarchy, invariants,
 intentional BPMN deviations and public Java API. Acceptance remains a profile
 check, not official XSD or complete BPMN semantic validation.

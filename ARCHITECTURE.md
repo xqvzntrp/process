@@ -1,11 +1,12 @@
 # Process architecture
 
-BPMN XML → `BpmnParser` → `ProcessModel` → `TextualGenerator`
+BPMN XML → `BpmnParser` → `ProcessModel` → `TextualGenerator` / `PdfGenerator`
 
 XML remains the authoritative persistent knowledge. The dependency-free Java 21
 model holds descriptive structure and knowledge; it has no DOM, file I/O,
-presentation, AI or execution API. `Main` only handles arguments, UTF-8 stdout and
-diagnostics. Existing launchers still delegate to `Main`.
+presentation, AI or execution API. `Main` handles arguments, output paths, UTF-8
+stdout and diagnostics. Existing launchers still delegate to `Main`. One Maven
+project and artifact provide both representations.
 
 ## Conceptual model
 
@@ -80,6 +81,7 @@ for (var node : root.flowNodes()) {
     // Inspect node.id(), name(), documentation(), openQuestions(), and concrete type.
 }
 String printout = new TextualGenerator().generate(model);
+byte[] pdf = new PdfGenerator().generate(model);
 ```
 
 Public constructors also allow building a model without XML. No builder, visitor,
@@ -116,7 +118,49 @@ remain accepted, including empty subprocesses and optional events/assignments.
 Validation does not exhaust BPMN connection rules, gateway/condition rules or
 schema child ordering. Full XSD or BPMN conformance is not claimed.
 
-## Verification and future consumer
+## Graphical generation
+
+`PdfGenerator.generate(ProcessModel)` returns deterministic PDF 1.4 bytes, without
+file I/O or XML interpretation. Private per-call rendering state holds layout,
+page sizes, drawing commands and serialization. The migrated layered layout,
+cycle fallback and obstacle-aware orthogonal routing use only scoped model nodes
+and edges. Layout is a derived view, never stored on the conceptual model.
+Renderer reuse cannot retain another model's pages. Embedded standard font
+metrics avoid installed-font, AWT or display-server dependencies.
+
+The PDF includes diagrams plus question, documentation, lane and flow registers.
+The flow register carries IDs, endpoints, authored labels and conditions. Gateway
+markers/types/directions and subprocess markers are explicit; empty subprocesses
+receive placeholder pages. Documentation uses model-normalized blocks, retaining
+relative indentation and a monospaced heuristic for tables. Structured register
+rows keep literal `@` characters separate from headings. Long register rows wrap
+and fit within columns. Event IDs are placed below wrapped names; gateway labels
+use two compact rows for the existing examples. No business interpretation occurs.
+
+Inherited limits include Windows-1252 text, variable-size pages with continuation
+layers rather than paper-size pagination, textual lane membership, heuristic label
+layout and potential routing failures for untested graphs. Full typography and
+BPMN DI fidelity are outside this renderer. The CLI preserves UTF-8 textual output
+when PDF characters are unsupported.
+
+## CLI and output ownership
+
+`Main model.xml` preserves textual stdout. `--text output.txt` and/or
+`--pdf output.pdf` choose files and parse XML once. Unknown/duplicate/missing
+options fail before generation. All requested representations finish before file
+writes. XML/BPMN extensions, aliases of the source and colliding destinations are
+rejected, including resolved directory aliases and existing hard links. Parent
+directories must exist. Each file is written through a sibling temporary file and
+replaced atomically where supported. The pair is not a filesystem transaction: a
+later I/O failure can leave one output updated. Generation/validation errors do
+not change either output. Callers using the byte-array API own file safety.
+
+`Diagram` is a two-argument compatibility adapter to `Main`, not another renderer
+or parser. `GlobalFinancialSystemPdfLauncher` replaces the old viewer launcher's
+function without hard-coded machine paths; all eight text launchers are unchanged.
+
+## Verification and release
+
 
 `mvn test` runs `RegressionChecks` through a test-phase Maven exec goal; there are
 no JUnit or application dependencies. `mvn clean install` runs it as well. Standard
@@ -126,12 +170,16 @@ changes require reviewing new XML/printouts and updating the affected manifest
 entry; never update it just to hide a regression. See `REFACTORING-REPORT.md` for
 recorded results and limits. Historical 1.0 acceptance files are unchanged.
 
-After review, `processviewer` can depend on
-`local.dev:mavenproject7process:1.0-SNAPSHOT` from Maven's local repository and call
-the parser once, then traverse these public model types. Keep layout, selection,
-rendering and breadcrumbs in the viewer, deriving them from this single model.
-Avoid `Main.main` in library code because the CLI can exit. Do not copy sources or
-reparse XML in the viewer. Confirm its Java 21 toolchain and add consumer tests
-when integration is authorized. An entirely browser-only viewer would require a
-separate deployment/interchange decision; this change does not create a second
-parser. No viewer or third repository is changed here.
+`GraphicalChecks` extends the same test phase with PDF structure/content checks,
+29 frozen pre-migration diagram geometry hashes, repeated bytes and CLI safeguards.
+`scripts/verify-pdfs.py` independently uses Poppler to open/render every PDF and
+check extracted knowledge and word bounds/overlaps. See
+[UNIFICATION-REPORT.md](UNIFICATION-REPORT.md) for current evidence, deliberate
+behavioral changes and remaining limitations.
+
+The old viewer artifact is not a dependency. Both source and repository histories
+are preserved; viewer files remain untouched. After review, release one coordinated
+application from `process`. Recommended first unified software release: 1.1.0;
+keep the existing `1.0-SNAPSHOT` coordinates during review. Archive the old viewer
+only after acceptance and a notice directing future development here. The earlier
+model-refactoring report records the superseded separate-consumer proposal.

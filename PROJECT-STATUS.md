@@ -8,7 +8,7 @@ retain historical software acceptance records unchanged.
 
 | Property | State |
 |---|---|
-| Core software | Historical Version 1.0 preserved; authorized architecture refactoring awaiting review |
+| Core software | Historical Version 1.0 preserved; unified text/PDF architecture awaiting review |
 | Maven artifact version | `1.0-SNAPSHOT` (unchanged) |
 | Financial knowledge revision | 1.3 |
 | Knowledge baseline tag | `financial-knowledge-v1.0` |
@@ -83,6 +83,22 @@ launchers. See [architecture](ARCHITECTURE.md) and
 knowledge, historical acceptance files or viewer code. Review is required before
 merging; no new software release or financial revision is declared.
 
+## Unified application update — 2026-11-30
+
+Branch `refactor/unified-process-architecture` adds model-only PDF generation to
+`process`, following the model refactoring above. The existing parser, model and
+textual generator remain unchanged. All 17 XML models and their stored printouts
+remain unchanged; financial knowledge is still revision 1.3. The CLI supports
+text, PDF and combined output from one parse. Existing text launchers retain their
+behavior; a PDF launcher uses the same authoritative financial XML.
+
+Verification: 210 textual and 2,553 graphical Maven checks; independent Poppler
+checks for all 17 PDFs / 54 pages, including knowledge extraction and page/overlap
+bounds, plus representative visual inspection. The old viewer repository and its
+history remain unchanged. Review before merging; no archival or release has been
+performed. See [UNIFICATION-REPORT.md](UNIFICATION-REPORT.md) for changes, limits
+and the recommended coordinated software release 1.1.0.
+
 ## Authoritative artifacts
 
 - [Global Financial System XML](examples/financial-system/global-financial-system.xml):
@@ -126,8 +142,9 @@ workflow. Preserve each subject's assumptions and accounting scope.
   Prefer documentation over vocabulary expansion.
 - Preserve the dependency-free Java architecture, documentation support and
   permanent system printout capability.
-- Do not begin viewer development. Further software changes, including
-  launcher changes, require demonstrated need and explicit user approval.
+- The explicitly authorized PDF consolidation is confined to `process`. Further
+  software expansion requires demonstrated need and explicit user approval.
+  Do not alter or archive the old viewer repository before acceptance.
 - Record software limitations as observations, not automatic development tasks.
 - Preserve [VERSION-1.0-BASELINE.txt](VERSION-1.0-BASELINE.txt),
   [RELEASE-TESTS.txt](RELEASE-TESTS.txt), and the original baseline archive as
