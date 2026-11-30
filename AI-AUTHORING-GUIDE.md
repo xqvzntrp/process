@@ -68,3 +68,8 @@ justify deleting or rewriting authoritative knowledge to suit rendering.
 See [UNIFICATION-REPORT.md](UNIFICATION-REPORT.md) for the authorized scope and
 verification. The historical prohibitions on unapproved viewer work remain a
 scope-control rule, not a prohibition on this explicitly authorized migration.
+
+Software 2.0.0 is the accepted unified architecture baseline. Continue knowledge
+modeling with the existing XML profile; software and financial knowledge versions
+remain independent. See [RELEASE-2.0.0.md](RELEASE-2.0.0.md). Historical reports and
+Version 1.0 records are preserved rather than rewritten as new acceptance claims.

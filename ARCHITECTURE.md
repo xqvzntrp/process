@@ -177,9 +177,11 @@ check extracted knowledge and word bounds/overlaps. See
 [UNIFICATION-REPORT.md](UNIFICATION-REPORT.md) for current evidence, deliberate
 behavioral changes and remaining limitations.
 
+The accepted coordinated release is **Software 2.0.0**, with Maven coordinates
+`local.dev:mavenproject7process:2.0.0`. See [RELEASE-2.0.0.md](RELEASE-2.0.0.md).
 The old viewer artifact is not a dependency. Both source and repository histories
-are preserved; viewer files remain untouched. After review, release one coordinated
-application from `process`. Recommended first unified software release: 1.1.0;
-keep the existing `1.0-SNAPSHOT` coordinates during review. Archive the old viewer
-only after acceptance and a notice directing future development here. The earlier
-model-refactoring report records the superseded separate-consumer proposal.
+are preserved; viewer files remain untouched. Archiving it, publishing a release
+and pushing repository changes remain separate actions. Earlier refactoring
+reports retain their review-time version recommendations as historical records;
+2.0.0 is the accepted architectural milestone. Further software changes require
+explicit scope; knowledge modeling continues against this accepted foundation.

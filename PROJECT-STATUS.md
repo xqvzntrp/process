@@ -8,8 +8,8 @@ retain historical software acceptance records unchanged.
 
 | Property | State |
 |---|---|
-| Core software | Historical Version 1.0 preserved; unified text/PDF architecture awaiting review |
-| Maven artifact version | `1.0-SNAPSHOT` (unchanged) |
+| Core software | Software 2.0.0 — accepted unified text/PDF architecture; historical Version 1.0 preserved |
+| Maven artifact version | `2.0.0` |
 | Financial knowledge revision | 1.3 |
 | Knowledge baseline tag | `financial-knowledge-v1.0` |
 | Latest knowledge commit | Revision 1.3; resolve with `git log -1 --format=%H -- examples/financial-system/global-financial-system.xml` |
@@ -99,6 +99,22 @@ history remain unchanged. Review before merging; no archival or release has been
 performed. See [UNIFICATION-REPORT.md](UNIFICATION-REPORT.md) for changes, limits
 and the recommended coordinated software release 1.1.0.
 
+## Software 2.0.0 acceptance — 2026-11-30
+
+The user accepted the reviewed consolidation at `8fc4812` and authorized Software
+2.0.0, release documentation, repeated verification and merging the full
+consolidation branch into local `main`. The release uses
+`local.dev:mavenproject7process:2.0.0`. The earlier model-refactoring and
+consolidation sections above are historical review records; their proposed 1.1.0
+numbering and pending-review status are superseded by this acceptance.
+
+The architecture is the accepted foundation for further knowledge modeling.
+Financial knowledge remains revision 1.3; no XML or stored printout changes are
+part of this release. The 1.0 acceptance records and existing knowledge tag remain
+preserved. See [RELEASE-2.0.0.md](RELEASE-2.0.0.md) for current verification and
+known limits. Publishing, pushing, modifying or archiving `processviewer` are not
+part of the local release/merge authorization.
+
 ## Authoritative artifacts
 
 - [Global Financial System XML](examples/financial-system/global-financial-system.xml):
@@ -144,7 +160,8 @@ workflow. Preserve each subject's assumptions and accounting scope.
   permanent system printout capability.
 - The explicitly authorized PDF consolidation is confined to `process`. Further
   software expansion requires demonstrated need and explicit user approval.
-  Do not alter or archive the old viewer repository before acceptance.
+  The old viewer repository remains unchanged; modifying or archiving it requires
+  separate authorization.
 - Record software limitations as observations, not automatic development tasks.
 - Preserve [VERSION-1.0-BASELINE.txt](VERSION-1.0-BASELINE.txt),
   [RELEASE-TESTS.txt](RELEASE-TESTS.txt), and the original baseline archive as

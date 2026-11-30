@@ -1,5 +1,11 @@
 # Unified Process application — consolidation report
 
+Historical implementation/review report for commit `8fc4812`. On 2026-11-30 the
+user accepted the consolidation and selected Software **2.0.0**, superseding the
+1.1.0 recommendation below. See [RELEASE-2.0.0.md](RELEASE-2.0.0.md) for the accepted
+local release and merge. Statements below about pending review and no merge
+record the state at the time this report was originally written.
+
 Recorded 2026-11-30. Branch: `refactor/unified-process-architecture`, based on
 `6e4fbcd` (the model-refactoring branch). No merge or push was performed.
 `main` remains at `84a91b999eef4f6bf9a3d99c51242d474dfad04e`.

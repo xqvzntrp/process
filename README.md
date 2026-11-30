@@ -1,7 +1,7 @@
-# BPMN Process Understanding
+# Process — Software 2.0.0
 
 A dependency-free Java command-line tool for human and AI understanding of business
-processes. It reads a restricted, descriptive BPMN vocabulary and produces a
+processes. It reads a restricted, descriptive BPMN vocabulary and produces
 deterministic textual and graphical PDF representations, including documentation
 and open questions. It describes processes without executing them.
 
@@ -104,12 +104,17 @@ stay outside it. See [architecture and API](ARCHITECTURE.md), the current
 
 ## Software and knowledge versions
 
-Software Version 1.0 is the accepted historical core baseline. The BPMN-aligned
-architecture and PDF consolidation are on `refactor/unified-process-architecture`,
-awaiting review. No branch has been merged into main.
-The Maven artifact still uses the existing `1.0-SNAPSHOT` version. Example launchers were subsequently
-added with explicit approval; the preserved Version 1.0 baseline remains a
-historical snapshot.
+Software **2.0.0** is the accepted unified application: one immutable conceptual
+model, one BPMN parser, and textual/PDF representations. Maven coordinates are
+`local.dev:mavenproject7process:2.0.0`. See the
+[2.0.0 release notes](RELEASE-2.0.0.md) for verification, compatibility and limits.
+The reviewed consolidation is accepted for local `main`; publishing and archiving
+the old viewer are separate actions that have not been performed.
+
+Software Version 1.0 remains the preserved historical textual baseline. Earlier
+refactoring reports describe their review-time versions and recommendations;
+the accepted 2.0.0 release supersedes the proposed 1.1.0 numbering. Financial
+knowledge is versioned separately, and historical acceptance files stay unchanged.
 
 Financial knowledge is revised independently of software. The consolidated
 knowledge baseline is tagged `financial-knowledge-v1.0`; the current knowledge
@@ -129,7 +134,7 @@ record uncertainty as open questions.
 The BPMN subset and open question extension are frozen. Preserve the dependency-free
 Java architecture and permanent system printout capability. PDF rendering is now
 part of this application. The old `processviewer` repository remains unchanged;
-after acceptance it can be archived in favor of this repository. Further scope
+it can be archived separately in favor of this repository when authorized. Further scope
 expansion requires explicit authorization. Modeling limitations do not
 implicitly authorize software development.
 
