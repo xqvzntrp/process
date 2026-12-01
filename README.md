@@ -1,4 +1,4 @@
-# Process — Software 2.0.0
+# Process — Software 2.1.0-alpha.1
 
 A dependency-free Java command-line tool for human and AI understanding of business
 processes. It reads a restricted, descriptive BPMN vocabulary and produces
@@ -164,3 +164,23 @@ JDK 21. No additional verification runtime is required. Generate PDFs using the
 CLI or PDF launcher above, then open them in a standard PDF reader to inspect
 routing, labels, lanes and documentation. Visual inspection remains necessary;
 automated checks do not certify all possible diagrams or BPMN conformance.
+
+## Guided PDF — 2.1.0-alpha.1 candidate
+
+An additive, arrow-free PDF renderer is available through `GuidedPdfMain`.
+After building, generate a guided document with:
+
+```sh
+java -cp target/classes local.dev.mavenproject7process.GuidedPdfMain examples/engineering/electrical-power-grid.xml target/electrical-power-grid-guided.pdf
+```
+
+The guided CLI protects XML/BPMN sources and uses atomic output replacement.
+Unsupported Unicode uses explicit `[U+XXXX]` notation, measured before wrapping.
+`mvn test` also runs guided-renderer checks for all 18 examples, deterministic
+bytes, PDF destinations, overwrite protection and Unicode fallback layout.
+
+See [design contract](GUIDED-PDF-DESIGN.md) and [candidate release notes](RELEASE-2.1.0-alpha.1.md) for invocation, validation and remaining limitations. The accepted 2.0.0 baseline remains unchanged.
+
+### Engineering example
+
+[Electrical Power Grid](examples/engineering/electrical-power-grid.xml) models generation and dispatch, real-time balancing, disturbance response and restoration as an educational abstraction, not an operational procedure. It demonstrates the recommended semantic ID convention in the authoring guide. The regression inventory now includes 18 examples (seven reference, ten financial and one engineering).

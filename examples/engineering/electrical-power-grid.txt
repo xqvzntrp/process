@@ -1,0 +1,549 @@
+PROCESS: Electrical Power Grid Reliability
+ID: electricalPowerGrid
+PATH: Electrical Power Grid Reliability [electricalPowerGrid]
+
+DOCUMENTATION
+
+  Conceptual model of an interconnected AC power system. The four mechanisms are related but are not a single chronological sequence. Sequence flows describe operational dependencies, not electrical paths or communication links. Roles and market arrangements vary by jurisdiction. This is educational, not an operating procedure.
+
+OPEN QUESTIONS
+
+  - How are responsibilities divided between transmission operators, balancing authorities and distribution utilities in a specific region?
+
+FLOW NODES
+
+  [generationAndDispatch]
+    Type: Subprocess
+    Name: Generation and dispatch
+    Internal Process: Defined
+    Documentation:
+      Dispatch schedules generation and other flexible resources against forecast demand, network constraints and reserve requirements. Actual power flows follow electrical laws, not commercial schedules.
+
+  [realTimeBalancing]
+    Type: Subprocess
+    Name: Real-time supply and demand balancing
+    Internal Process: Defined
+    Documentation:
+      Active power imbalance influences system frequency. Frequency response and balancing actions operate on different time scales. A balancing area also considers scheduled interchange where applicable.
+
+  [gridDisturbanceResponse]
+    Type: Subprocess
+    Name: Grid disturbance response
+    Internal Process: Defined
+    Documentation:
+      Protection and operator actions are represented at a high level. Automatic protection may act before an operator assessment. The model does not prescribe settings, thresholds or switching actions.
+    Open Questions:
+      - How are automatic actions and operator
+        assessments reconciled when measurements are
+        incomplete?
+
+  [powerRestoration]
+    Type: Subprocess
+    Name: Power restoration following an outage
+    Internal Process: Defined
+    Documentation:
+      Restoration depends on the extent of the outage, available energized sources, equipment condition and approved local plans. This conceptual sequence is not a switching or black-start instruction.
+
+
+==================================================
+
+SUBPROCESS: Generation and dispatch
+ID: generationAndDispatch
+PATH: Electrical Power Grid Reliability [electricalPowerGrid]
+      > Generation and dispatch [generationAndDispatch]
+
+DOCUMENTATION
+
+  Dispatch schedules generation and other flexible resources against forecast demand, network constraints and reserve requirements. Actual power flows follow electrical laws, not commercial schedules.
+
+LANES
+
+  System operator [generationAndDispatchSystemOperator]
+  Forecasting team [generationAndDispatchForecastingTeam]
+  Resource operators [generationAndDispatchResourceOperators]
+
+FLOW NODES
+
+  [planningIntervalBegins]
+    Type: Start Event
+    Name: Planning interval begins
+    Lane: System operator [generationAndDispatchSystemOperator]
+
+  [prepareInputs]
+    Type: Parallel Gateway
+    Name: Prepare inputs
+    Lane: System operator [generationAndDispatchSystemOperator]
+    Direction: Diverging
+    Semantics:
+      Activates all outgoing paths.
+
+  [forecastDemandAndRenewableOutput]
+    Type: Task
+    Name: Forecast demand and renewable output
+    Lane: Forecasting team [generationAndDispatchForecastingTeam]
+    Documentation:
+      Forecasts include uncertainty and may be revised.
+    Open Questions:
+      - How are forecast errors represented in reserve
+        planning?
+
+  [reportAvailableCapacity]
+    Type: Task
+    Name: Report available capacity
+    Lane: Resource operators [generationAndDispatchResourceOperators]
+    Documentation:
+      Availability includes operating limits and planned outages.
+
+  [inputsAvailable]
+    Type: Parallel Gateway
+    Name: Inputs available
+    Lane: System operator [generationAndDispatchSystemOperator]
+    Direction: Converging
+    Semantics:
+      Synchronizes all incoming paths.
+
+  [assessFeasibleDispatch]
+    Type: Task
+    Name: Assess feasible dispatch
+    Lane: System operator [generationAndDispatchSystemOperator]
+    Documentation:
+      Dispatch considers balance, transmission limits and resource constraints.
+
+  [feasibleSchedule]
+    Type: Exclusive Gateway
+    Name: Feasible schedule?
+    Lane: System operator [generationAndDispatchSystemOperator]
+    Direction: Diverging
+    Semantics:
+      Selects one outgoing path.
+
+  [reviseAssumptionsOrResourcePlan]
+    Type: Task
+    Name: Revise assumptions or resource plan
+    Lane: System operator [generationAndDispatchSystemOperator]
+
+  [communicateDispatchSchedule]
+    Type: Task
+    Name: Communicate dispatch schedule
+    Lane: System operator [generationAndDispatchSystemOperator]
+
+  [implementResourceSchedule]
+    Type: Task
+    Name: Implement resource schedule
+    Lane: Resource operators [generationAndDispatchResourceOperators]
+
+  [scheduleInEffect]
+    Type: End Event
+    Name: Schedule in effect
+    Lane: Resource operators [generationAndDispatchResourceOperators]
+
+SEQUENCE FLOWS
+
+  [flowPlanningIntervalBeginsToPrepareInputs]
+    Planning interval begins [planningIntervalBegins]
+      -> Prepare inputs [prepareInputs]
+
+  [flowPrepareInputsToForecastDemandAndRenewableOutput]
+    Prepare inputs [prepareInputs]
+      -> Forecast demand and renewable output [forecastDemandAndRenewableOutput]
+
+  [flowPrepareInputsToReportAvailableCapacity]
+    Prepare inputs [prepareInputs]
+      -> Report available capacity [reportAvailableCapacity]
+
+  [flowForecastDemandAndRenewableOutputToInputsAvailable]
+    Forecast demand and renewable output [forecastDemandAndRenewableOutput]
+      -> Inputs available [inputsAvailable]
+
+  [flowReportAvailableCapacityToInputsAvailable]
+    Report available capacity [reportAvailableCapacity]
+      -> Inputs available [inputsAvailable]
+
+  [flowInputsAvailableToAssessFeasibleDispatch]
+    Inputs available [inputsAvailable]
+      -> Assess feasible dispatch [assessFeasibleDispatch]
+
+  [flowAssessFeasibleDispatchToFeasibleSchedule]
+    Assess feasible dispatch [assessFeasibleDispatch]
+      -> Feasible schedule? [feasibleSchedule]
+
+  [flowFeasibleScheduleToReviseAssumptionsOrResourcePlan]
+    Feasible schedule? [feasibleSchedule]
+      -> Revise assumptions or resource plan [reviseAssumptionsOrResourcePlan]
+    Condition:
+      No feasible schedule identified.
+
+  [flowReviseAssumptionsOrResourcePlanToAssessFeasibleDispatch]
+    Revise assumptions or resource plan [reviseAssumptionsOrResourcePlan]
+      -> Assess feasible dispatch [assessFeasibleDispatch]
+
+  [flowFeasibleScheduleToCommunicateDispatchSchedule]
+    Feasible schedule? [feasibleSchedule]
+      -> Communicate dispatch schedule [communicateDispatchSchedule]
+    Condition:
+      Feasible schedule identified.
+
+  [flowCommunicateDispatchScheduleToImplementResourceSchedule]
+    Communicate dispatch schedule [communicateDispatchSchedule]
+      -> Implement resource schedule [implementResourceSchedule]
+
+  [flowImplementResourceScheduleToScheduleInEffect]
+    Implement resource schedule [implementResourceSchedule]
+      -> Schedule in effect [scheduleInEffect]
+
+
+==================================================
+
+SUBPROCESS: Real-time supply and demand balancing
+ID: realTimeBalancing
+PATH: Electrical Power Grid Reliability [electricalPowerGrid]
+      > Real-time supply and demand balancing [realTimeBalancing]
+
+DOCUMENTATION
+
+  Active power imbalance influences system frequency. Frequency response and balancing actions operate on different time scales. A balancing area also considers scheduled interchange where applicable.
+
+LANES
+
+  System operator [realTimeBalancingSystemOperator]
+  Flexible resources [realTimeBalancingFlexibleResources]
+
+FLOW NODES
+
+  [monitoringIntervalBegins]
+    Type: Start Event
+    Name: Monitoring interval begins
+    Lane: System operator [realTimeBalancingSystemOperator]
+
+  [observeFrequencyAndInterchange]
+    Type: Task
+    Name: Observe frequency and interchange
+    Lane: System operator [realTimeBalancingSystemOperator]
+    Documentation:
+      Measurements provide evidence of imbalance; frequency alone does not identify its cause.
+
+  [adjustmentNeeded]
+    Type: Exclusive Gateway
+    Name: Adjustment needed?
+    Lane: System operator [realTimeBalancingSystemOperator]
+    Direction: Diverging
+    Semantics:
+      Selects one outgoing path.
+
+  [determineBalancingResponse]
+    Type: Task
+    Name: Determine balancing response
+    Lane: System operator [realTimeBalancingSystemOperator]
+    Documentation:
+      Response may involve generation, storage or flexible demand.
+    Open Questions:
+      - How are reserve products and response times
+        defined locally?
+
+  [adjustResourceOutputOrDemand]
+    Type: Task
+    Name: Adjust resource output or demand
+    Lane: Flexible resources [realTimeBalancingFlexibleResources]
+
+  [observeResponse]
+    Type: Task
+    Name: Observe response
+    Lane: System operator [realTimeBalancingSystemOperator]
+
+  [monitoringIntervalEnds]
+    Type: End Event
+    Name: Monitoring interval ends
+    Lane: System operator [realTimeBalancingSystemOperator]
+
+SEQUENCE FLOWS
+
+  [flowMonitoringIntervalBeginsToObserveFrequencyAndInterchange]
+    Monitoring interval begins [monitoringIntervalBegins]
+      -> Observe frequency and interchange [observeFrequencyAndInterchange]
+
+  [flowObserveFrequencyAndInterchangeToAdjustmentNeeded]
+    Observe frequency and interchange [observeFrequencyAndInterchange]
+      -> Adjustment needed? [adjustmentNeeded]
+
+  [flowAdjustmentNeededToDetermineBalancingResponse]
+    Adjustment needed? [adjustmentNeeded]
+      -> Determine balancing response [determineBalancingResponse]
+    Condition:
+      Balancing adjustment is needed.
+
+  [flowDetermineBalancingResponseToAdjustResourceOutputOrDemand]
+    Determine balancing response [determineBalancingResponse]
+      -> Adjust resource output or demand [adjustResourceOutputOrDemand]
+
+  [flowAdjustResourceOutputOrDemandToObserveResponse]
+    Adjust resource output or demand [adjustResourceOutputOrDemand]
+      -> Observe response [observeResponse]
+
+  [flowObserveResponseToObserveFrequencyAndInterchange]
+    Observe response [observeResponse]
+      -> Observe frequency and interchange [observeFrequencyAndInterchange]
+
+  [flowAdjustmentNeededToMonitoringIntervalEnds]
+    Adjustment needed? [adjustmentNeeded]
+      -> Monitoring interval ends [monitoringIntervalEnds]
+    Condition:
+      No further adjustment needed for this interval.
+
+
+==================================================
+
+SUBPROCESS: Grid disturbance response
+ID: gridDisturbanceResponse
+PATH: Electrical Power Grid Reliability [electricalPowerGrid]
+      > Grid disturbance response [gridDisturbanceResponse]
+
+DOCUMENTATION
+
+  Protection and operator actions are represented at a high level. Automatic protection may act before an operator assessment. The model does not prescribe settings, thresholds or switching actions.
+
+OPEN QUESTIONS
+
+  - How are automatic actions and operator assessments reconciled when measurements are incomplete?
+
+LANES
+
+  Protection systems [gridDisturbanceResponseProtectionSystems]
+  System operator [gridDisturbanceResponseSystemOperator]
+
+FLOW NODES
+
+  [disturbanceDetected]
+    Type: Start Event
+    Name: Disturbance detected
+    Lane: Protection systems [gridDisturbanceResponseProtectionSystems]
+
+  [concurrentResponse]
+    Type: Parallel Gateway
+    Name: Concurrent response
+    Lane: System operator [gridDisturbanceResponseSystemOperator]
+    Direction: Diverging
+    Semantics:
+      Activates all outgoing paths.
+
+  [applyAutomaticProtectionAsDesigned]
+    Type: Task
+    Name: Apply automatic protection as designed
+    Lane: Protection systems [gridDisturbanceResponseProtectionSystems]
+    Documentation:
+      Protection isolates faults or equipment under its configured logic.
+
+  [assessSystemCondition]
+    Type: Task
+    Name: Assess system condition
+    Lane: System operator [gridDisturbanceResponseSystemOperator]
+
+  [responseInformationAvailable]
+    Type: Parallel Gateway
+    Name: Response information available
+    Lane: System operator [gridDisturbanceResponseSystemOperator]
+    Direction: Converging
+    Semantics:
+      Synchronizes all incoming paths.
+
+  [systemStable]
+    Type: Exclusive Gateway
+    Name: System stable?
+    Lane: System operator [gridDisturbanceResponseSystemOperator]
+    Direction: Diverging
+    Semantics:
+      Selects one outgoing path.
+
+  [coordinateCorrectiveResponse]
+    Type: Task
+    Name: Coordinate corrective response
+    Lane: System operator [gridDisturbanceResponseSystemOperator]
+
+  [recordDisturbanceAndImpacts]
+    Type: Task
+    Name: Record disturbance and impacts
+    Lane: System operator [gridDisturbanceResponseSystemOperator]
+
+  [disturbanceAssessmentComplete]
+    Type: End Event
+    Name: Disturbance assessment complete
+    Lane: System operator [gridDisturbanceResponseSystemOperator]
+
+SEQUENCE FLOWS
+
+  [flowDisturbanceDetectedToConcurrentResponse]
+    Disturbance detected [disturbanceDetected]
+      -> Concurrent response [concurrentResponse]
+
+  [flowConcurrentResponseToApplyAutomaticProtectionAsDesigned]
+    Concurrent response [concurrentResponse]
+      -> Apply automatic protection as designed [applyAutomaticProtectionAsDesigned]
+
+  [flowConcurrentResponseToAssessSystemCondition]
+    Concurrent response [concurrentResponse]
+      -> Assess system condition [assessSystemCondition]
+
+  [flowApplyAutomaticProtectionAsDesignedToResponseInformationAvailable]
+    Apply automatic protection as designed [applyAutomaticProtectionAsDesigned]
+      -> Response information available [responseInformationAvailable]
+
+  [flowAssessSystemConditionToResponseInformationAvailable]
+    Assess system condition [assessSystemCondition]
+      -> Response information available [responseInformationAvailable]
+
+  [flowResponseInformationAvailableToSystemStable]
+    Response information available [responseInformationAvailable]
+      -> System stable? [systemStable]
+
+  [flowSystemStableToCoordinateCorrectiveResponse]
+    System stable? [systemStable]
+      -> Coordinate corrective response [coordinateCorrectiveResponse]
+    Condition:
+      Further corrective response is needed.
+
+  [flowCoordinateCorrectiveResponseToAssessSystemCondition]
+    Coordinate corrective response [coordinateCorrectiveResponse]
+      -> Assess system condition [assessSystemCondition]
+
+  [flowSystemStableToRecordDisturbanceAndImpacts]
+    System stable? [systemStable]
+      -> Record disturbance and impacts [recordDisturbanceAndImpacts]
+    Condition:
+      Condition assessed as stable.
+
+  [flowRecordDisturbanceAndImpactsToDisturbanceAssessmentComplete]
+    Record disturbance and impacts [recordDisturbanceAndImpacts]
+      -> Disturbance assessment complete [disturbanceAssessmentComplete]
+
+
+==================================================
+
+SUBPROCESS: Power restoration following an outage
+ID: powerRestoration
+PATH: Electrical Power Grid Reliability [electricalPowerGrid]
+      > Power restoration following an outage [powerRestoration]
+
+DOCUMENTATION
+
+  Restoration depends on the extent of the outage, available energized sources, equipment condition and approved local plans. This conceptual sequence is not a switching or black-start instruction.
+
+LANES
+
+  System operator [powerRestorationSystemOperator]
+  Field teams [powerRestorationFieldTeams]
+
+FLOW NODES
+
+  [outageIdentified]
+    Type: Start Event
+    Name: Outage identified
+    Lane: System operator [powerRestorationSystemOperator]
+
+  [assessOutageExtent]
+    Type: Task
+    Name: Assess outage extent
+    Lane: System operator [powerRestorationSystemOperator]
+
+  [assessEquipmentReadiness]
+    Type: Task
+    Name: Assess equipment readiness
+    Lane: Field teams [powerRestorationFieldTeams]
+
+  [developCoordinatedRestorationPlan]
+    Type: Task
+    Name: Develop coordinated restoration plan
+    Lane: System operator [powerRestorationSystemOperator]
+    Documentation:
+      Plans depend on local topology, resource availability and safety requirements.
+    Open Questions:
+      - How are critical loads prioritized under the
+        applicable restoration plan?
+
+  [restorationAuthorized]
+    Type: Exclusive Gateway
+    Name: Restoration authorized?
+    Lane: System operator [powerRestorationSystemOperator]
+    Direction: Diverging
+    Semantics:
+      Selects one outgoing path.
+
+  [resolveOutstandingConstraints]
+    Type: Task
+    Name: Resolve outstanding constraints
+    Lane: Field teams [powerRestorationFieldTeams]
+
+  [restoreServiceUnderApprovedPlan]
+    Type: Task
+    Name: Restore service under approved plan
+    Lane: Field teams [powerRestorationFieldTeams]
+
+  [verifyServiceAndSystemCondition]
+    Type: Task
+    Name: Verify service and system condition
+    Lane: System operator [powerRestorationSystemOperator]
+
+  [restorationComplete]
+    Type: Exclusive Gateway
+    Name: Restoration complete?
+    Lane: System operator [powerRestorationSystemOperator]
+    Direction: Diverging
+    Semantics:
+      Selects one outgoing path.
+
+  [restorationAssessmentClosed]
+    Type: End Event
+    Name: Restoration assessment closed
+    Lane: System operator [powerRestorationSystemOperator]
+
+SEQUENCE FLOWS
+
+  [flowOutageIdentifiedToAssessOutageExtent]
+    Outage identified [outageIdentified]
+      -> Assess outage extent [assessOutageExtent]
+
+  [flowAssessOutageExtentToAssessEquipmentReadiness]
+    Assess outage extent [assessOutageExtent]
+      -> Assess equipment readiness [assessEquipmentReadiness]
+
+  [flowAssessEquipmentReadinessToDevelopCoordinatedRestorationPlan]
+    Assess equipment readiness [assessEquipmentReadiness]
+      -> Develop coordinated restoration plan [developCoordinatedRestorationPlan]
+
+  [flowDevelopCoordinatedRestorationPlanToRestorationAuthorized]
+    Develop coordinated restoration plan [developCoordinatedRestorationPlan]
+      -> Restoration authorized? [restorationAuthorized]
+
+  [flowRestorationAuthorizedToResolveOutstandingConstraints]
+    Restoration authorized? [restorationAuthorized]
+      -> Resolve outstanding constraints [resolveOutstandingConstraints]
+    Condition:
+      Outstanding constraints prevent authorization.
+
+  [flowResolveOutstandingConstraintsToDevelopCoordinatedRestorationPlan]
+    Resolve outstanding constraints [resolveOutstandingConstraints]
+      -> Develop coordinated restoration plan [developCoordinatedRestorationPlan]
+
+  [flowRestorationAuthorizedToRestoreServiceUnderApprovedPlan]
+    Restoration authorized? [restorationAuthorized]
+      -> Restore service under approved plan [restoreServiceUnderApprovedPlan]
+    Condition:
+      Approved plan and readiness confirmed.
+
+  [flowRestoreServiceUnderApprovedPlanToVerifyServiceAndSystemCondition]
+    Restore service under approved plan [restoreServiceUnderApprovedPlan]
+      -> Verify service and system condition [verifyServiceAndSystemCondition]
+
+  [flowVerifyServiceAndSystemConditionToRestorationComplete]
+    Verify service and system condition [verifyServiceAndSystemCondition]
+      -> Restoration complete? [restorationComplete]
+
+  [flowRestorationCompleteToDevelopCoordinatedRestorationPlan]
+    Restoration complete? [restorationComplete]
+      -> Develop coordinated restoration plan [developCoordinatedRestorationPlan]
+    Condition:
+      Further restoration is required.
+
+  [flowRestorationCompleteToRestorationAssessmentClosed]
+    Restoration complete? [restorationComplete]
+      -> Restoration assessment closed [restorationAssessmentClosed]
+    Condition:
+      Restoration objectives met.

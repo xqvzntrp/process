@@ -12,6 +12,10 @@ Your role is to help the human understand a business process, not automate it. R
 
 For a minimal starting point copy example 001; for hierarchy see 004; for a combined process see 007. Financial examples demonstrate documentation-heavy modeling. Do not treat their illustrative workflows as universal facts.
 
+## Semantic identifiers
+
+Prefer concise, descriptive lowerCamelCase ASCII IDs for newly authored elements. IDs are globally unique within a model and independent of display order. Use subject or mechanism names for processes and subprocesses, verb-object phrases for tasks, decision concepts for gateways, occurrences or states for events, scope-qualified role names for lanes and lane sets, and source-to-target or meaningful outcome names for sequence flows (for example `flowAssessCapacityToScheduleDispatch`). Distinguish multiple flows between the same endpoints by their outcome. Preserve established IDs when names change; do not rename existing models solely to conform to this convention. If a deliberate migration is authorized, update every reference and verify that the model is otherwise unchanged. This is an authoring recommendation, not a parser requirement. Generated numerical PDF references remain independent of semantic IDs.
+
 ## Incremental Knowledge Development
 
 1. Read [PROJECT-STATUS.md](PROJECT-STATUS.md) and the latest authoritative

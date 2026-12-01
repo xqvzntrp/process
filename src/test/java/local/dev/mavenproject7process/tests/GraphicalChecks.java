@@ -55,7 +55,7 @@ public final class GraphicalChecks {
         check(tested.size() == baseline.size(), "Not all old viewer scopes were compared");
         directApi(pdf);
         cli();
-        System.out.println("PASS graphical regression: " + checks + " checks; 17 PDFs, " + tested.size()
+        System.out.println("PASS graphical regression: " + checks + " checks; 18 PDFs, " + tested.size()
                 + " original diagram geometries, content, deterministic bytes, CLI and XML overwrite protection");
     }
     private static int scopeCount(FlowElementsContainer scope) {

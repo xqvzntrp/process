@@ -24,9 +24,10 @@ public final class RegressionChecks {
         invalidInputs();
         modelApi();
         cli();
-        System.out.println("PASS process regression: " + checks + " checks; 17 baseline examples, "
+        System.out.println("PASS process regression: " + checks + " checks; 18 baseline examples, "
                 + invalidCases + " invalid XML cases, public API, CLI and all 8 launchers");
         GraphicalChecks.run(root);
+        GuidedPdfChecks.run(root);
     }
     private static void check(boolean condition, String message) {
         checks++;

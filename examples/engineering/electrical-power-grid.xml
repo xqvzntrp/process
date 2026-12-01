@@ -1,0 +1,207 @@
+<?xml version='1.0' encoding='UTF-8'?>
+<bpmn:definitions xmlns:bpmn="http://www.omg.org/spec/BPMN/20100524/MODEL" xmlns:oq="urn:process-understanding:open-questions" targetNamespace="urn:example:power-grid">
+    <bpmn:process id="electricalPowerGrid" name="Electrical Power Grid Reliability" isExecutable="false">
+        <bpmn:documentation>Conceptual model of an interconnected AC power system. The four mechanisms are related but are not a single chronological sequence. Sequence flows describe operational dependencies, not electrical paths or communication links. Roles and market arrangements vary by jurisdiction. This is educational, not an operating procedure.</bpmn:documentation>
+        <bpmn:extensionElements>
+            <oq:question>How are responsibilities divided between transmission operators, balancing authorities and distribution utilities in a specific region?</oq:question>
+        </bpmn:extensionElements>
+        <bpmn:subProcess id="generationAndDispatch" name="Generation and dispatch">
+            <bpmn:documentation>Dispatch schedules generation and other flexible resources against forecast demand, network constraints and reserve requirements. Actual power flows follow electrical laws, not commercial schedules.</bpmn:documentation>
+            <bpmn:laneSet id="generationAndDispatchLanes">
+                <bpmn:lane id="generationAndDispatchSystemOperator" name="System operator">
+                    <bpmn:flowNodeRef>planningIntervalBegins</bpmn:flowNodeRef>
+                    <bpmn:flowNodeRef>prepareInputs</bpmn:flowNodeRef>
+                    <bpmn:flowNodeRef>inputsAvailable</bpmn:flowNodeRef>
+                    <bpmn:flowNodeRef>assessFeasibleDispatch</bpmn:flowNodeRef>
+                    <bpmn:flowNodeRef>feasibleSchedule</bpmn:flowNodeRef>
+                    <bpmn:flowNodeRef>reviseAssumptionsOrResourcePlan</bpmn:flowNodeRef>
+                    <bpmn:flowNodeRef>communicateDispatchSchedule</bpmn:flowNodeRef>
+                </bpmn:lane>
+                <bpmn:lane id="generationAndDispatchForecastingTeam" name="Forecasting team">
+                    <bpmn:flowNodeRef>forecastDemandAndRenewableOutput</bpmn:flowNodeRef>
+                </bpmn:lane>
+                <bpmn:lane id="generationAndDispatchResourceOperators" name="Resource operators">
+                    <bpmn:flowNodeRef>reportAvailableCapacity</bpmn:flowNodeRef>
+                    <bpmn:flowNodeRef>implementResourceSchedule</bpmn:flowNodeRef>
+                    <bpmn:flowNodeRef>scheduleInEffect</bpmn:flowNodeRef>
+                </bpmn:lane>
+            </bpmn:laneSet>
+            <bpmn:startEvent id="planningIntervalBegins" name="Planning interval begins"/>
+            <bpmn:parallelGateway id="prepareInputs" name="Prepare inputs" gatewayDirection="Diverging"/>
+            <bpmn:task id="forecastDemandAndRenewableOutput" name="Forecast demand and renewable output">
+                <bpmn:documentation>Forecasts include uncertainty and may be revised.</bpmn:documentation>
+                <bpmn:extensionElements>
+                    <oq:question>How are forecast errors represented in reserve planning?</oq:question>
+                </bpmn:extensionElements>
+            </bpmn:task>
+            <bpmn:task id="reportAvailableCapacity" name="Report available capacity">
+                <bpmn:documentation>Availability includes operating limits and planned outages.</bpmn:documentation>
+            </bpmn:task>
+            <bpmn:parallelGateway id="inputsAvailable" name="Inputs available" gatewayDirection="Converging"/>
+            <bpmn:task id="assessFeasibleDispatch" name="Assess feasible dispatch">
+                <bpmn:documentation>Dispatch considers balance, transmission limits and resource constraints.</bpmn:documentation>
+            </bpmn:task>
+            <bpmn:exclusiveGateway id="feasibleSchedule" name="Feasible schedule?" gatewayDirection="Diverging"/>
+            <bpmn:task id="reviseAssumptionsOrResourcePlan" name="Revise assumptions or resource plan"/>
+            <bpmn:task id="communicateDispatchSchedule" name="Communicate dispatch schedule"/>
+            <bpmn:task id="implementResourceSchedule" name="Implement resource schedule"/>
+            <bpmn:endEvent id="scheduleInEffect" name="Schedule in effect"/>
+            <bpmn:sequenceFlow id="flowPlanningIntervalBeginsToPrepareInputs" sourceRef="planningIntervalBegins" targetRef="prepareInputs"/>
+            <bpmn:sequenceFlow id="flowPrepareInputsToForecastDemandAndRenewableOutput" sourceRef="prepareInputs" targetRef="forecastDemandAndRenewableOutput"/>
+            <bpmn:sequenceFlow id="flowPrepareInputsToReportAvailableCapacity" sourceRef="prepareInputs" targetRef="reportAvailableCapacity"/>
+            <bpmn:sequenceFlow id="flowForecastDemandAndRenewableOutputToInputsAvailable" sourceRef="forecastDemandAndRenewableOutput" targetRef="inputsAvailable"/>
+            <bpmn:sequenceFlow id="flowReportAvailableCapacityToInputsAvailable" sourceRef="reportAvailableCapacity" targetRef="inputsAvailable"/>
+            <bpmn:sequenceFlow id="flowInputsAvailableToAssessFeasibleDispatch" sourceRef="inputsAvailable" targetRef="assessFeasibleDispatch"/>
+            <bpmn:sequenceFlow id="flowAssessFeasibleDispatchToFeasibleSchedule" sourceRef="assessFeasibleDispatch" targetRef="feasibleSchedule"/>
+            <bpmn:sequenceFlow id="flowFeasibleScheduleToReviseAssumptionsOrResourcePlan" sourceRef="feasibleSchedule" targetRef="reviseAssumptionsOrResourcePlan">
+                <bpmn:conditionExpression>No feasible schedule identified.</bpmn:conditionExpression>
+            </bpmn:sequenceFlow>
+            <bpmn:sequenceFlow id="flowReviseAssumptionsOrResourcePlanToAssessFeasibleDispatch" sourceRef="reviseAssumptionsOrResourcePlan" targetRef="assessFeasibleDispatch"/>
+            <bpmn:sequenceFlow id="flowFeasibleScheduleToCommunicateDispatchSchedule" sourceRef="feasibleSchedule" targetRef="communicateDispatchSchedule">
+                <bpmn:conditionExpression>Feasible schedule identified.</bpmn:conditionExpression>
+            </bpmn:sequenceFlow>
+            <bpmn:sequenceFlow id="flowCommunicateDispatchScheduleToImplementResourceSchedule" sourceRef="communicateDispatchSchedule" targetRef="implementResourceSchedule"/>
+            <bpmn:sequenceFlow id="flowImplementResourceScheduleToScheduleInEffect" sourceRef="implementResourceSchedule" targetRef="scheduleInEffect"/>
+        </bpmn:subProcess>
+        <bpmn:subProcess id="realTimeBalancing" name="Real-time supply and demand balancing">
+            <bpmn:documentation>Active power imbalance influences system frequency. Frequency response and balancing actions operate on different time scales. A balancing area also considers scheduled interchange where applicable.</bpmn:documentation>
+            <bpmn:laneSet id="realTimeBalancingLanes">
+                <bpmn:lane id="realTimeBalancingSystemOperator" name="System operator">
+                    <bpmn:flowNodeRef>monitoringIntervalBegins</bpmn:flowNodeRef>
+                    <bpmn:flowNodeRef>observeFrequencyAndInterchange</bpmn:flowNodeRef>
+                    <bpmn:flowNodeRef>adjustmentNeeded</bpmn:flowNodeRef>
+                    <bpmn:flowNodeRef>determineBalancingResponse</bpmn:flowNodeRef>
+                    <bpmn:flowNodeRef>observeResponse</bpmn:flowNodeRef>
+                    <bpmn:flowNodeRef>monitoringIntervalEnds</bpmn:flowNodeRef>
+                </bpmn:lane>
+                <bpmn:lane id="realTimeBalancingFlexibleResources" name="Flexible resources">
+                    <bpmn:flowNodeRef>adjustResourceOutputOrDemand</bpmn:flowNodeRef>
+                </bpmn:lane>
+            </bpmn:laneSet>
+            <bpmn:startEvent id="monitoringIntervalBegins" name="Monitoring interval begins"/>
+            <bpmn:task id="observeFrequencyAndInterchange" name="Observe frequency and interchange">
+                <bpmn:documentation>Measurements provide evidence of imbalance; frequency alone does not identify its cause.</bpmn:documentation>
+            </bpmn:task>
+            <bpmn:exclusiveGateway id="adjustmentNeeded" name="Adjustment needed?" gatewayDirection="Diverging"/>
+            <bpmn:task id="determineBalancingResponse" name="Determine balancing response">
+                <bpmn:documentation>Response may involve generation, storage or flexible demand.</bpmn:documentation>
+                <bpmn:extensionElements>
+                    <oq:question>How are reserve products and response times defined locally?</oq:question>
+                </bpmn:extensionElements>
+            </bpmn:task>
+            <bpmn:task id="adjustResourceOutputOrDemand" name="Adjust resource output or demand"/>
+            <bpmn:task id="observeResponse" name="Observe response"/>
+            <bpmn:endEvent id="monitoringIntervalEnds" name="Monitoring interval ends"/>
+            <bpmn:sequenceFlow id="flowMonitoringIntervalBeginsToObserveFrequencyAndInterchange" sourceRef="monitoringIntervalBegins" targetRef="observeFrequencyAndInterchange"/>
+            <bpmn:sequenceFlow id="flowObserveFrequencyAndInterchangeToAdjustmentNeeded" sourceRef="observeFrequencyAndInterchange" targetRef="adjustmentNeeded"/>
+            <bpmn:sequenceFlow id="flowAdjustmentNeededToDetermineBalancingResponse" sourceRef="adjustmentNeeded" targetRef="determineBalancingResponse">
+                <bpmn:conditionExpression>Balancing adjustment is needed.</bpmn:conditionExpression>
+            </bpmn:sequenceFlow>
+            <bpmn:sequenceFlow id="flowDetermineBalancingResponseToAdjustResourceOutputOrDemand" sourceRef="determineBalancingResponse" targetRef="adjustResourceOutputOrDemand"/>
+            <bpmn:sequenceFlow id="flowAdjustResourceOutputOrDemandToObserveResponse" sourceRef="adjustResourceOutputOrDemand" targetRef="observeResponse"/>
+            <bpmn:sequenceFlow id="flowObserveResponseToObserveFrequencyAndInterchange" sourceRef="observeResponse" targetRef="observeFrequencyAndInterchange"/>
+            <bpmn:sequenceFlow id="flowAdjustmentNeededToMonitoringIntervalEnds" sourceRef="adjustmentNeeded" targetRef="monitoringIntervalEnds">
+                <bpmn:conditionExpression>No further adjustment needed for this interval.</bpmn:conditionExpression>
+            </bpmn:sequenceFlow>
+        </bpmn:subProcess>
+        <bpmn:subProcess id="gridDisturbanceResponse" name="Grid disturbance response">
+            <bpmn:documentation>Protection and operator actions are represented at a high level. Automatic protection may act before an operator assessment. The model does not prescribe settings, thresholds or switching actions.</bpmn:documentation>
+            <bpmn:extensionElements>
+                <oq:question>How are automatic actions and operator assessments reconciled when measurements are incomplete?</oq:question>
+            </bpmn:extensionElements>
+            <bpmn:laneSet id="gridDisturbanceResponseLanes">
+                <bpmn:lane id="gridDisturbanceResponseProtectionSystems" name="Protection systems">
+                    <bpmn:flowNodeRef>disturbanceDetected</bpmn:flowNodeRef>
+                    <bpmn:flowNodeRef>applyAutomaticProtectionAsDesigned</bpmn:flowNodeRef>
+                </bpmn:lane>
+                <bpmn:lane id="gridDisturbanceResponseSystemOperator" name="System operator">
+                    <bpmn:flowNodeRef>concurrentResponse</bpmn:flowNodeRef>
+                    <bpmn:flowNodeRef>assessSystemCondition</bpmn:flowNodeRef>
+                    <bpmn:flowNodeRef>responseInformationAvailable</bpmn:flowNodeRef>
+                    <bpmn:flowNodeRef>systemStable</bpmn:flowNodeRef>
+                    <bpmn:flowNodeRef>coordinateCorrectiveResponse</bpmn:flowNodeRef>
+                    <bpmn:flowNodeRef>recordDisturbanceAndImpacts</bpmn:flowNodeRef>
+                    <bpmn:flowNodeRef>disturbanceAssessmentComplete</bpmn:flowNodeRef>
+                </bpmn:lane>
+            </bpmn:laneSet>
+            <bpmn:startEvent id="disturbanceDetected" name="Disturbance detected"/>
+            <bpmn:parallelGateway id="concurrentResponse" name="Concurrent response" gatewayDirection="Diverging"/>
+            <bpmn:task id="applyAutomaticProtectionAsDesigned" name="Apply automatic protection as designed">
+                <bpmn:documentation>Protection isolates faults or equipment under its configured logic.</bpmn:documentation>
+            </bpmn:task>
+            <bpmn:task id="assessSystemCondition" name="Assess system condition"/>
+            <bpmn:parallelGateway id="responseInformationAvailable" name="Response information available" gatewayDirection="Converging"/>
+            <bpmn:exclusiveGateway id="systemStable" name="System stable?" gatewayDirection="Diverging"/>
+            <bpmn:task id="coordinateCorrectiveResponse" name="Coordinate corrective response"/>
+            <bpmn:task id="recordDisturbanceAndImpacts" name="Record disturbance and impacts"/>
+            <bpmn:endEvent id="disturbanceAssessmentComplete" name="Disturbance assessment complete"/>
+            <bpmn:sequenceFlow id="flowDisturbanceDetectedToConcurrentResponse" sourceRef="disturbanceDetected" targetRef="concurrentResponse"/>
+            <bpmn:sequenceFlow id="flowConcurrentResponseToApplyAutomaticProtectionAsDesigned" sourceRef="concurrentResponse" targetRef="applyAutomaticProtectionAsDesigned"/>
+            <bpmn:sequenceFlow id="flowConcurrentResponseToAssessSystemCondition" sourceRef="concurrentResponse" targetRef="assessSystemCondition"/>
+            <bpmn:sequenceFlow id="flowApplyAutomaticProtectionAsDesignedToResponseInformationAvailable" sourceRef="applyAutomaticProtectionAsDesigned" targetRef="responseInformationAvailable"/>
+            <bpmn:sequenceFlow id="flowAssessSystemConditionToResponseInformationAvailable" sourceRef="assessSystemCondition" targetRef="responseInformationAvailable"/>
+            <bpmn:sequenceFlow id="flowResponseInformationAvailableToSystemStable" sourceRef="responseInformationAvailable" targetRef="systemStable"/>
+            <bpmn:sequenceFlow id="flowSystemStableToCoordinateCorrectiveResponse" sourceRef="systemStable" targetRef="coordinateCorrectiveResponse">
+                <bpmn:conditionExpression>Further corrective response is needed.</bpmn:conditionExpression>
+            </bpmn:sequenceFlow>
+            <bpmn:sequenceFlow id="flowCoordinateCorrectiveResponseToAssessSystemCondition" sourceRef="coordinateCorrectiveResponse" targetRef="assessSystemCondition"/>
+            <bpmn:sequenceFlow id="flowSystemStableToRecordDisturbanceAndImpacts" sourceRef="systemStable" targetRef="recordDisturbanceAndImpacts">
+                <bpmn:conditionExpression>Condition assessed as stable.</bpmn:conditionExpression>
+            </bpmn:sequenceFlow>
+            <bpmn:sequenceFlow id="flowRecordDisturbanceAndImpactsToDisturbanceAssessmentComplete" sourceRef="recordDisturbanceAndImpacts" targetRef="disturbanceAssessmentComplete"/>
+        </bpmn:subProcess>
+        <bpmn:subProcess id="powerRestoration" name="Power restoration following an outage">
+            <bpmn:documentation>Restoration depends on the extent of the outage, available energized sources, equipment condition and approved local plans. This conceptual sequence is not a switching or black-start instruction.</bpmn:documentation>
+            <bpmn:laneSet id="powerRestorationLanes">
+                <bpmn:lane id="powerRestorationSystemOperator" name="System operator">
+                    <bpmn:flowNodeRef>outageIdentified</bpmn:flowNodeRef>
+                    <bpmn:flowNodeRef>assessOutageExtent</bpmn:flowNodeRef>
+                    <bpmn:flowNodeRef>developCoordinatedRestorationPlan</bpmn:flowNodeRef>
+                    <bpmn:flowNodeRef>restorationAuthorized</bpmn:flowNodeRef>
+                    <bpmn:flowNodeRef>verifyServiceAndSystemCondition</bpmn:flowNodeRef>
+                    <bpmn:flowNodeRef>restorationComplete</bpmn:flowNodeRef>
+                    <bpmn:flowNodeRef>restorationAssessmentClosed</bpmn:flowNodeRef>
+                </bpmn:lane>
+                <bpmn:lane id="powerRestorationFieldTeams" name="Field teams">
+                    <bpmn:flowNodeRef>assessEquipmentReadiness</bpmn:flowNodeRef>
+                    <bpmn:flowNodeRef>resolveOutstandingConstraints</bpmn:flowNodeRef>
+                    <bpmn:flowNodeRef>restoreServiceUnderApprovedPlan</bpmn:flowNodeRef>
+                </bpmn:lane>
+            </bpmn:laneSet>
+            <bpmn:startEvent id="outageIdentified" name="Outage identified"/>
+            <bpmn:task id="assessOutageExtent" name="Assess outage extent"/>
+            <bpmn:task id="assessEquipmentReadiness" name="Assess equipment readiness"/>
+            <bpmn:task id="developCoordinatedRestorationPlan" name="Develop coordinated restoration plan">
+                <bpmn:documentation>Plans depend on local topology, resource availability and safety requirements.</bpmn:documentation>
+                <bpmn:extensionElements>
+                    <oq:question>How are critical loads prioritized under the applicable restoration plan?</oq:question>
+                </bpmn:extensionElements>
+            </bpmn:task>
+            <bpmn:exclusiveGateway id="restorationAuthorized" name="Restoration authorized?" gatewayDirection="Diverging"/>
+            <bpmn:task id="resolveOutstandingConstraints" name="Resolve outstanding constraints"/>
+            <bpmn:task id="restoreServiceUnderApprovedPlan" name="Restore service under approved plan"/>
+            <bpmn:task id="verifyServiceAndSystemCondition" name="Verify service and system condition"/>
+            <bpmn:exclusiveGateway id="restorationComplete" name="Restoration complete?" gatewayDirection="Diverging"/>
+            <bpmn:endEvent id="restorationAssessmentClosed" name="Restoration assessment closed"/>
+            <bpmn:sequenceFlow id="flowOutageIdentifiedToAssessOutageExtent" sourceRef="outageIdentified" targetRef="assessOutageExtent"/>
+            <bpmn:sequenceFlow id="flowAssessOutageExtentToAssessEquipmentReadiness" sourceRef="assessOutageExtent" targetRef="assessEquipmentReadiness"/>
+            <bpmn:sequenceFlow id="flowAssessEquipmentReadinessToDevelopCoordinatedRestorationPlan" sourceRef="assessEquipmentReadiness" targetRef="developCoordinatedRestorationPlan"/>
+            <bpmn:sequenceFlow id="flowDevelopCoordinatedRestorationPlanToRestorationAuthorized" sourceRef="developCoordinatedRestorationPlan" targetRef="restorationAuthorized"/>
+            <bpmn:sequenceFlow id="flowRestorationAuthorizedToResolveOutstandingConstraints" sourceRef="restorationAuthorized" targetRef="resolveOutstandingConstraints">
+                <bpmn:conditionExpression>Outstanding constraints prevent authorization.</bpmn:conditionExpression>
+            </bpmn:sequenceFlow>
+            <bpmn:sequenceFlow id="flowResolveOutstandingConstraintsToDevelopCoordinatedRestorationPlan" sourceRef="resolveOutstandingConstraints" targetRef="developCoordinatedRestorationPlan"/>
+            <bpmn:sequenceFlow id="flowRestorationAuthorizedToRestoreServiceUnderApprovedPlan" sourceRef="restorationAuthorized" targetRef="restoreServiceUnderApprovedPlan">
+                <bpmn:conditionExpression>Approved plan and readiness confirmed.</bpmn:conditionExpression>
+            </bpmn:sequenceFlow>
+            <bpmn:sequenceFlow id="flowRestoreServiceUnderApprovedPlanToVerifyServiceAndSystemCondition" sourceRef="restoreServiceUnderApprovedPlan" targetRef="verifyServiceAndSystemCondition"/>
+            <bpmn:sequenceFlow id="flowVerifyServiceAndSystemConditionToRestorationComplete" sourceRef="verifyServiceAndSystemCondition" targetRef="restorationComplete"/>
+            <bpmn:sequenceFlow id="flowRestorationCompleteToDevelopCoordinatedRestorationPlan" sourceRef="restorationComplete" targetRef="developCoordinatedRestorationPlan">
+                <bpmn:conditionExpression>Further restoration is required.</bpmn:conditionExpression>
+            </bpmn:sequenceFlow>
+            <bpmn:sequenceFlow id="flowRestorationCompleteToRestorationAssessmentClosed" sourceRef="restorationComplete" targetRef="restorationAssessmentClosed">
+                <bpmn:conditionExpression>Restoration objectives met.</bpmn:conditionExpression>
+            </bpmn:sequenceFlow>
+        </bpmn:subProcess>
+    </bpmn:process>
+</bpmn:definitions>
