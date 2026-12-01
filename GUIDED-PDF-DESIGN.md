@@ -1,3 +1,8 @@
+> Historical alpha.1 record. The guided renderer became the sole `PdfGenerator`
+> in 2.1.0-alpha.2. Use the [current design](PDF-DESIGN.md), standard `Main --pdf`
+> CLI and [alpha.2 release notes](RELEASE-2.1.0-alpha.2.md). Commands and validation
+> counts below describe earlier builds; they are not current verification claims.
+
 # Guided PDF design contract
 
 The guided PDF is a navigable knowledge document, not a conventional BPMN drawing.

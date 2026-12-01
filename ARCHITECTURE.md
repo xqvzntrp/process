@@ -118,30 +118,39 @@ remain accepted, including empty subprocesses and optional events/assignments.
 Validation does not exhaust BPMN connection rules, gateway/condition rules or
 schema child ordering. Full XSD or BPMN conformance is not claimed.
 
-## Graphical generation
+## PDF generation
 
-`PdfGenerator.generate(ProcessModel)` returns deterministic PDF 1.4 bytes, without
-file I/O or XML interpretation. Private per-call rendering state holds layout,
-page sizes, drawing commands and serialization. The migrated layered layout,
-cycle fallback and obstacle-aware orthogonal routing use only scoped model nodes
-and edges. Layout is a derived view, never stored on the conceptual model.
-Renderer reuse cannot retain another model's pages. Embedded standard font
-metrics avoid installed-font, AWT or display-server dependencies.
+`PdfGenerator.generate(ProcessModel)` returns deterministic PDF 1.4 bytes without
+file I/O or XML interpretation. Each invocation creates a private `Rendering`
+object with its own pages, coordinates, navigation destinations and links. The
+public generator is stateless: callers can reuse one instance concurrently, and
+a failed invocation cannot leave pages in another call. No global mutable
+rendering state or synchronized generation lock remains.
 
-The PDF includes diagrams plus question, documentation, lane and flow registers.
-The flow register carries IDs, endpoints, authored labels and conditions. Gateway
-markers/types/directions and subprocess markers are explicit; empty subprocesses
-receive placeholder pages. Documentation uses model-normalized blocks, retaining
-relative indentation and a monospaced heuristic for tables. Structured register
-rows keep literal `@` characters separate from headings. Long register rows wrap
-and fit within columns. Event IDs are placed below wrapped names; gateway labels
-use two compact rows for the existing examples. No business interpretation occurs.
+There is one arrow-free PDF implementation. Fixed stage columns express
+progression, and horizontal lanes express responsibility. Iterative depth-first
+traversal excludes back edges only while assigning deterministic longest-path
+stages. Every original flow remains represented by FROM/NEXT links and the
+transition register, including loops and flows across pages. This is descriptive
+ordering, never process execution. No arrow routing, obstacle avoidance or
+geometric optimization remains in active source.
 
-Inherited limits include Windows-1252 text, variable-size pages with continuation
-layers rather than paper-size pagination, textual lane membership, heuristic label
-layout and potential routing failures for untested graphs. Full typography and
-BPMN DI fidelity are outside this renderer. The CLI preserves UTF-8 textual output
-when PDF characters are unsupported.
+Each scope is independent. Containers with members and no flows use collection
+directories; subprocess cards link to their own scopes and back to the parent.
+Undefined subprocesses have placeholder scope pages. Questions have explicit
+navigation and complete registers. Knowledge references retain full names, IDs,
+flow endpoints/conditions, gateway directions, lane sets/membership and model
+normalized documentation in Courier. Cards can shorten labels; registers preserve
+full knowledge. The fixed landscape page is 1190 by 842 points, with eight compact
+row slots per lane band. See [PDF-DESIGN.md](PDF-DESIGN.md).
+
+Standard font metrics avoid installed fonts, AWT and display-server dependencies.
+Unsupported Windows-1252 code points become explicit `[U+XXXX]` notation before
+wrapping; supplementary code points and fallback tokens stay intact. Native
+Unicode fonts, exhaustive typography/card clipping verification, and BPMN DI are
+outside this alpha. The 18 example PDFs retain the exact bytes of the accepted
+alpha.1 guided output. Its engineering-alpha page banner is retained as part of
+that rendering baseline.
 
 ## CLI and output ownership
 
@@ -161,27 +170,25 @@ function without hard-coded machine paths; all eight text launchers are unchange
 
 ## Verification and release
 
+`mvn test` runs `RegressionChecks` through the test-phase Maven exec goal and then
+`GraphicalChecks`. `mvn clean install` includes both suites; `-DskipTests` skips
+them. There are no JUnit or application dependencies.
 
-`mvn test` runs `RegressionChecks` through a test-phase Maven exec goal; there are
-no JUnit or application dependencies. `mvn clean install` runs it as well. Standard
-`-DskipTests` skips it. The SHA-256 manifest records XML and pre-refactor output for
-all 17 examples, independently of stored printouts. Intentional future knowledge
-changes require reviewing new XML/printouts and updating the affected manifest
-entry; never update it just to hide a regression. See `REFACTORING-REPORT.md` for
-recorded results and limits. Historical 1.0 acceptance files are unchanged.
+`baseline.properties` keeps all 18 XML/text hashes: the 17 original pre-refactor
+examples and the engineering example captured at alpha.1. Parser, model, textual
+generator, vocabulary, examples and stored printouts are unchanged by alpha.2.
+Knowledge changes require explicit review before updating a baseline entry.
 
-`GraphicalChecks` extends the same test phase with PDF structure/content checks,
-29 frozen pre-migration diagram geometry hashes, repeated bytes and CLI safeguards.
-All automated checks use Java and Maven. Inspect generated PDFs in a standard
-PDF reader for routing, labels and readability. See
-[UNIFICATION-REPORT.md](UNIFICATION-REPORT.md) for current evidence, deliberate
-behavioral changes and remaining limitations.
+`pdf-baseline.properties` freezes the accepted alpha.1 guided PDFs from commit
+`a0ab38f`, independently of the new renderer. Checks cover byte equivalence,
+semantic content, PDF object offsets, valid page destinations, rectangular-only
+drawing paths, sequential/concurrent API reuse, Unicode fallback and CLI/source
+protection. Historical 29-diagram geometry tests are available in Git history,
+not in the active suite. Inspect PDFs for readability in addition to automation.
 
-The accepted coordinated release is **Software 2.0.0**, with Maven coordinates
-`local.dev:mavenproject7process:2.0.0`. See [RELEASE-2.0.0.md](RELEASE-2.0.0.md).
-The old viewer artifact is not a dependency. Both source and repository histories
-are preserved; viewer files remain untouched. Archiving it, publishing a release
-and pushing repository changes remain separate actions. Earlier refactoring
-reports retain their review-time version recommendations as historical records;
-2.0.0 is the accepted architectural milestone. Further software changes require
-explicit scope; knowledge modeling continues against this accepted foundation.
+The current development artifact is `local.dev:mavenproject7process:2.1.0-alpha.2`.
+See [RELEASE-2.1.0-alpha.2.md](RELEASE-2.1.0-alpha.2.md) for the consolidation and
+verification record. Tag `v2.0.0` preserves the historical accepted unified
+application; its tests were rerun before retiring the legacy renderer.
+Historical acceptance files and earlier reports remain records of their own
+versions. Pushing, tagging and publishing a release are separate actions.

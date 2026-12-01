@@ -8,8 +8,8 @@ retain historical software acceptance records unchanged.
 
 | Property | State |
 |---|---|
-| Core software | Software 2.0.0 — accepted unified text/PDF architecture; historical Version 1.0 preserved |
-| Maven artifact version | `2.0.0` |
+| Core software | 2.1.0-alpha.2 — accepted arrow-free PDF design; historical 2.0.0 and Version 1.0 preserved |
+| Maven artifact version | `2.1.0-alpha.2` |
 | Financial knowledge revision | 1.3 |
 | Knowledge baseline tag | `financial-knowledge-v1.0` |
 | Latest knowledge commit | Revision 1.3; resolve with `git log -1 --format=%H -- examples/financial-system/global-financial-system.xml` |
@@ -114,6 +114,22 @@ part of this release. The 1.0 acceptance records and existing knowledge tag rema
 preserved. See [RELEASE-2.0.0.md](RELEASE-2.0.0.md) for current verification and
 known limits. Publishing, pushing, modifying or archiving `processviewer` are not
 part of the local release/merge authorization.
+
+## PDF simplification — 2.1.0-alpha.2
+
+The user accepted the arrow-free guided renderer as the permanent PDF design.
+It now implements the standard `PdfGenerator` byte-array API with independent
+state per call. `Main --pdf`, `Diagram` and the PDF launcher retain their entry
+points. The old layout/routing implementation, its geometry fixtures and the
+transitional guided-specific APIs are removed from active source. Their history
+remains preserved at `v2.0.0` and alpha.1 commit `a0ab38f`.
+
+All 18 examples, stored printouts, semantic IDs, parser/model/text sources and
+XML/text baseline hashes remain unchanged. Financial knowledge stays revision
+1.3. Current design and verification are recorded in
+[PDF-DESIGN.md](PDF-DESIGN.md) and
+[RELEASE-2.1.0-alpha.2.md](RELEASE-2.1.0-alpha.2.md). Earlier sections above are
+historical acceptance/review records, including their version recommendations.
 
 ## Authoritative artifacts
 

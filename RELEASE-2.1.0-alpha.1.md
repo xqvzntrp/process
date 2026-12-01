@@ -1,3 +1,8 @@
+> Historical alpha.1 record. The guided renderer became the sole `PdfGenerator`
+> in 2.1.0-alpha.2. Use the [current design](PDF-DESIGN.md), standard `Main --pdf`
+> CLI and [alpha.2 release notes](RELEASE-2.1.0-alpha.2.md). Commands and validation
+> counts below describe earlier builds; they are not current verification claims.
+
 # 2.1.0-alpha.1 — release candidate (not published)
 
 Additive guided PDF renderer: fixed compact swimlanes, no arrows, clickable FROM/NEXT references, independent subprocesses, collection directories, question panels and knowledge registers. Existing parser, model, generators and CLI retained. Java 21; no new runtime dependencies.

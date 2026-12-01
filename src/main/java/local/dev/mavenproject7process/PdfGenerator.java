@@ -1,471 +1,482 @@
 package local.dev.mavenproject7process;
 
-import java.nio.charset.StandardCharsets;
+import local.dev.mavenproject7process.ProcessModel.*;
+import java.nio.charset.Charset;
 import java.util.*;
 import java.io.ByteArrayOutputStream;
-import local.dev.mavenproject7process.ProcessModel.*;
-/**
- * Model-only PDF 1.4 generation. Layout/writer migrated from processviewer RC10,
- * commit b601c82f69ebb6935b2236740db34301a8876296; see UNIFICATION-REPORT.md.
- */
+
+/** Deterministic, arrow-free PDF generation from descriptive process knowledge. */
 public final class PdfGenerator {
-    /** Generates deterministic bytes. Each call has independent rendering state. */
+    /** Returns PDF 1.4 bytes. Each call owns its pages, layout and navigation state. */
     public byte[] generate(ProcessModel model) {
-        var renderer = new Rendering();
-        renderer.renderScope(Objects.requireNonNull(model).process());
-        return renderer.pdfBytes();
+        var rendering = new Rendering();
+        rendering.scope(Objects.requireNonNull(model).process(), null);
+        return rendering.pdf();
     }
 
     private static final class Rendering {
-        final List<String> pages=new ArrayList<>();
-        StringBuilder content;
-        int pageWidth=842,pageHeight=595;
-        final List<String> sizes=new ArrayList<>();
-        void savePage() {
-            pages.add(content.toString());
-            sizes.add(pageWidth+" "+pageHeight);
+        final int W=1190,H=842;
+        final int ROW_HEIGHT=80, CARD_HEIGHT=70, ROWS_PER_PAGE=8;
+        final List<StringBuilder> pages=new ArrayList<>();
+        private record Dest(int page, int x, int y) { }
+        private record Link(int page, int x, int y, int w, int h, String target) { }
+        final Map<String,Dest> destinations=new LinkedHashMap<>();
+        final List<Link> links=new ArrayList<>();
+        StringBuilder p;
+        int y;
+        void dest(String key,int x,int y) {
+            destinations.put(key,new Dest(pages.size()-1,x,y));
         }
+        void link(int x,int y,int w,int h,String target) {
+            links.add(new Link(pages.size()-1,x,y,w,h,target));
+        }
+        void nav(int x,int y,String label,String target) {
+            text(x,y,9,label);
+            link(x,y-10,(int)Math.ceil(Math.min(width(display(label),9,false),W-x-35)),13,target);
+        }
+        String id(BaseElement e) {
+            return e.id();
+        }
+        String name(BaseElement e) {
+            return e.name().isBlank()?e.id():e.name();
+        }
+        String kind(BaseElement e) {
+            return switch(e) {
+                case SubProcess n -> "subProcess";
+                case Task n -> "task";
+                case Event n -> n.type()==EventType.START?"startEvent":"endEvent";
+                case Gateway n -> n.type()==GatewayType.EXCLUSIVE?"exclusiveGateway":"parallelGateway";
+                default -> "other";
+            };
+        }
+        String label(BaseElement e) {
+            return switch(kind(e)) {
+                case "subProcess" -> "Subprocess";
+                case "task" -> "Task";
+                case "startEvent" -> "Start";
+                case "endEvent" -> "End";
+                case "exclusiveGateway" -> "Decision";
+                case "parallelGateway" -> "Parallel gateway";
+                default -> "Element";
+            };
+        }
+        // Standard Helvetica advances in 1/1000 em; conservative bounds for WinAnsi extensions.
+        private final int[] HELVETICA = {
+                278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,
+                556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,
+                1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,
+                667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,
+                333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,
+                556,556,333,500,278,556,500,722,500,500,500,334,260,334,584
+            };
 
-        static String id(BaseElement e) { return e.id(); }
-        static String name(BaseElement e) { return e.name().isEmpty() ? e.id() : e.name(); }
-        void appendCommand(String s) {
-            content.append(s).append('\n');
-        }
-        static String encodePdfText(String s) {
-            var b=new StringBuilder();
-            for(byte v:s.getBytes(java.nio.charset.Charset.forName("windows-1252")))b.append(String.format(Locale.ROOT,"%02X",v&255));
-            return b.toString();
-        }
-        // Standard Helvetica ASCII advances in 1/1000 em; WinAnsi extensions use
-        // a conservative bound. No installed fonts, AWT or display server required.
-        private static final int[] HELVETICA = {
-            278,278,355,556,556,889,667,191,333,333,389,584,278,333,278,278,
-            556,556,556,556,556,556,556,556,556,556,278,278,584,584,584,556,
-            1015,667,667,722,722,667,611,778,722,278,500,667,556,833,722,778,
-            667,778,722,667,611,722,667,944,667,667,611,278,278,278,469,556,
-            333,556,556,500,556,556,278,556,556,222,222,500,222,833,556,556,
-            556,556,333,500,278,556,500,722,500,500,500,334,260,334,584
-        };
-        void text(double x, double y, int size, String value) {
-            textFit(x, y, size, value, pageWidth - x - 30, false);
-        }
-        void textFit(double x, double y, int size, String value, double width, boolean mono) {
-            var charset = java.nio.charset.Charset.forName("windows-1252");
-            if (!charset.newEncoder().canEncode(value))
-                throw new IllegalArgumentException("Unsupported PDF character in: " + value);
-            double measured = mono ? value.length() * size * 0.6
-                    : value.chars().map(c -> c >= 32 && c <= 126 ? HELVETICA[c-32] : 1100).sum() * size / 1000.0;
-            double scale = measured == 0 ? 100 : Math.min(100, 100 * width / measured);
-            appendCommand("0.12 0.18 0.25 rg BT /" + (mono ? "F2" : "F1") + " " + size
-                    + " Tf " + scale + " Tz " + x + " " + y + " Td <" + encodePdfText(value) + "> Tj ET");
-        }
-        void line(double x,double y,double X,double Y) {
-            appendCommand(x+" "+y+" m "+X+" "+Y+" l S");
-        }
-        void rect(double x,double y,double w,double h) {
-            appendCommand("0.93 0.96 0.99 rg 0.25 0.40 0.60 RG "+x+" "+y+" "+w+" "+h+" re B");
-        }
-        int wrap(double x,double y,String s,int max,int size,double width) {
-            int count = 0;
-            String row="";
-            for(String w:s.split(" ")) {
-                if(!row.isEmpty()&&row.length()+w.length()+1>max) {
-                    textFit(x,y,size,row,width,false);
-                    count++;
-                    y-=size+3;
-                    row="";
-                }
-                row+=(row.isEmpty()?"":" ")+w;
+
+        /** Resolve fallback notation before measuring or wrapping; keep surrogate pairs intact. */
+        String display(String value) {
+            var result = new StringBuilder();
+            var encoder = Charset.forName("windows-1252").newEncoder();
+            for (int cp : value.codePoints().toArray()) {
+                String character = new String(Character.toChars(cp));
+                if (encoder.canEncode(character)) result.append(character);
+                else result.append(String.format(Locale.ROOT, "[U+%04X]", cp));
             }
-            if(!row.isEmpty()) { textFit(x,y,size,row,width,false); count++; }
-            return count;
+            return result.toString();
         }
 
-        // Diagram orchestration and graph layout
-        void renderScope(FlowElementsContainer scope) {
-            var nodes = scope.flowNodes();
-            var edges = scope.sequenceFlows();
-            var e = (BaseElement) scope;
-
-            var idx = new LinkedHashMap<String,Integer>();
-            for (int i = 0; i < nodes.size(); i++) idx.put(id(nodes.get(i)), i);
-            pageWidth=842;
-            pageHeight=Math.max(300,180+((nodes.size()+2)/3)*105);
-            content=new StringBuilder();
-            text(36,pageHeight-35,11,"PROCESS DIAGRAM / CONTAINMENT");
-            text(36,pageHeight-65,22,name(e));
-            text(36,pageHeight-87,10,id(e)+"  |  "+nodes.size()+" nodes / "+edges.size()+" sequence flows");
-            if(edges.isEmpty()) {
-                int i=0;
-                for(var n:nodes) {
-                    int x=36+(i%3)*260,y=pageHeight-175-(i/3)*105;
-                    rect(x,y,246,78);
-                    text(x+10,y+60,9,id(n));
-                    wrap(x+10,y+40,name(n),34,13,226);
-                    i++;
+        String esc(String value) {
+            return display(value).replace("\\", "\\\\").replace("(", "\\(").replace(")", "\\)");
+        }
+        double width(String displayed, int size, boolean mono) {
+            return mono ? displayed.length() * size * 0.6 : displayed.chars().map(c -> c >= 32 && c <= 126 ? HELVETICA[c - 32] : 1100) .sum() * size / 1000.0;
+        }
+        void text(int x, int y, int size, String value) {
+            String shown = display(value);
+            double measured = width(shown, size, false);
+            double scale = measured == 0 ? 100 : Math.min(100, 100 * (W - x - 35) / measured);
+            p.append("0.10 0.20 0.30 rg BT /F1 " + size + " Tf " + scale + " Tz " + x + " " + (H-y) + " Td (" + esc(shown) + ") Tj ET\n");
+        }
+        void rect(int x,int y,int w,int h) {
+            p.append("0.94 0.96 0.98 rg 0.65 0.72 0.78 RG "+x+" "+(H-y-h)+" "+w+" "+h+" re B\n");
+        }
+        void page(String title,String subtitle) {
+            p=new StringBuilder();
+            pages.add(p);
+            text(35,35,11,"PROCESS UNDERSTANDING / GUIDED PDF / ENGINEERING ALPHA");
+            text(35,70,23,title);
+            text(35,94,11,subtitle);
+            text(35,820,10,"Descriptive knowledge | Page "+pages.size());
+            y=125;
+        }
+        List<String> wrap(String value, int size, double available, boolean mono) {
+            var result = new ArrayList<String>();
+            for (String line : display(value).split("\\R", -1)) {
+                while (width(line, size, mono) > available) {
+                    double used = 0;
+                    int end = 0, space = -1;
+                    while (end < line.length()) {
+                        int tokenEnd = end + 1;
+                        if (line.startsWith("[U+", end)) {
+                            int close = line.indexOf(']', end);
+                            if (close >= 0 && close - end <= 9 && line.substring(end, close + 1).matches("\\[U\\+[0-9A-F]{4,6}\\]")) tokenEnd = close + 1;
+                        }
+                        double next = width(line.substring(end, tokenEnd), size, mono);
+                        if (used + next > available && end > 0) break;
+                        used += next;
+                        if (line.charAt(end) == ' ' && end > 0) space = end;
+                        end = tokenEnd;
+                    }
+                    if (space > 0) end = space;
+                    result.add(line.substring(0, end));
+                    line = line.substring(end);
                 }
-                text(36,45,10,nodes.isEmpty() && scope instanceof SubProcess
-                        ? "Undefined subprocess. No internal flow nodes recorded."
-                        : "Containment only. No sequence flows in this scope.");
+                result.add(line);
             }
-            else {
-                int n=nodes.size();
-                int[] rank=new int[n], indeg=new int[n];
-                var adj=new ArrayList<List<Integer>>();
-                for(int i=0; i<n; i++)adj.add(new ArrayList<>());
-                for(var f:edges) {
-                    int u=idx.get(f.source().id()),v=idx.get(f.target().id());
-                    adj.get(u).add(v);
+            return result;
+        }
+        void line(String value) {
+            for (String row : wrap(value, 11, W - 80, false)) {
+                if (y > 780) page("Knowledge reference", "Continued");
+                text(40, y, 11, row);
+                y += 15;
+            }
+        }
+        void docLine(String value) {
+            for (String row : wrap(value, 11, W - 80, true)) {
+                if (y > 780) page("Knowledge reference", "Continued");
+                p.append("0.10 0.20 0.30 rg BT /F2 11 Tf 100 Tz 40 " + (H-y) + " Td (" + esc(row) + ") Tj ET\n");
+                y += 15;
+            }
+        }
+        List<String> qs(BaseElement e) {
+            return e.openQuestions();
+        }
+        void questionPanel(BaseElement e,List<FlowNode> ns,List<SequenceFlow> fs,int[] rank,int[] row,int stage,int band) {
+            int yy=150;
+            text(935,135,12,"OPEN QUESTIONS");
+            var owners=new ArrayList<BaseElement>();
+            if(stage==0&&band==0)owners.add(e);
+            for(int i=0;i<ns.size();i++)if(rank[i]/4==stage/4&&row[i]/ROWS_PER_PAGE==band)owners.add(ns.get(i));
+            for(SequenceFlow f:fs) {
+                for(int i=0;i<ns.size();i++)if(id(ns.get(i)).equals(f.source().id())&&rank[i]/4==stage/4&&row[i]/ROWS_PER_PAGE==band)owners.add(f);
+            }
+            for(BaseElement owner:owners) {
+                var q=qs(owner);
+                for(int j=0;j<q.size();j++) {
+                    if(yy>710) {
+                        nav(935,yy,"More questions...","questions:"+id(e));
+                        return;
+                    }
+                    String key="question:"+id(owner)+":"+j;
+                    nav(935,yy,"Q / "+id(owner).substring(0,Math.min(24,id(owner).length())),key);
+                    yy+=14;
+                    int k=0;
+                    for(String t:wrap(q.get(j),10,220,false)) {
+                        if(k++==4||yy>735) {
+                            nav(935,yy,"Read full question",key);
+                            yy+=14;
+                            break;
+                        }
+                        text(935,yy,10,t);
+                        yy+=13;
+                    }
+                    yy+=10;
+                }
+            }
+        }
+        void identity(BaseElement e) {
+            line("Element: "+e.id()+" | "+kind(e)+" | Name: "+e.name());
+            if(e instanceof Gateway g)line("Gateway direction: "+g.direction().xmlName);
+        }
+        void laneRegister(FlowElementsContainer c) {
+            for(LaneSet set:c.laneSets()) {
+                line("Lane set: "+set.id());
+                for(Lane l:set.lanes()) {
+                    line("Lane: "+l.id()+" | "+l.name());
+                    for(FlowNode n:l.flowNodeRefs())line("Lane member: "+n.id());
+                }
+            }
+        }
+        void notes(BaseElement e) {
+            identity(e);
+            for(String d:e.documentation()) {
+                line("Documentation: "+name(e));
+                for(String t:d.split("\\R",-1))docLine(t);
+                y+=8;
+            }
+            for(String q:e.openQuestions()) {
+                line("OPEN QUESTION | "+name(e)+": "+q);
+            }
+        }
+        void collection(BaseElement e,String parent,List<FlowNode> ns) {
+            for(int start=0;start<ns.size();start+=12) {
+                page(name(e),"Collection / independent members / no sequence flows");
+                if(start==0)dest("scope:"+id(e),35,70);
+                if(parent!=null)nav(900,94,"Return to parent activity",parent);
+                nav(900,110,"Knowledge reference","register:"+id(e));
+                for(int i=start;i<Math.min(start+12,ns.size());i++) {
+                    FlowNode n=ns.get(i);
+                    int x=40+((i-start)%3)*370, yy=145+((i-start)/3)*155;
+                    rect(x,yy,350,135);
+                    dest("node:"+id(n),x,yy);
+                    text(x+12,yy+20,10,(i+1)+" / "+label(n));
+                    int z=yy+40;
+                    for(String t:wrap(name(n),12,326,false)) {
+                        if(z>yy+90)break;
+                        text(x+12,z,12,t);
+                        z+=15;
+                    }
+                    if(n instanceof SubProcess sp)nav(x+12,yy+112,sp.isDefined()?"Open subprocess":"Undefined subprocess / details","scope:"+id(n));
+                    else nav(x+12,yy+112,"Knowledge reference","register:"+id(e));
+                    if(!qs(n).isEmpty())nav(x+220,yy+112,"Questions: "+qs(n).size(),"question:"+id(n)+":0");
+                }
+            }
+            var owners=new ArrayList<BaseElement>();
+            owners.add(e);
+            owners.addAll(ns);
+            if(owners.stream().anyMatch(o->!qs(o).isEmpty())) {
+                page(name(e),"Open question register");
+                dest("questions:"+id(e),35,70);
+                for(BaseElement owner:owners)for(int j=0;j<qs(owner).size();j++) {
+                    if(y>740)page(name(e),"Open questions continued");
+                    dest("question:"+id(owner)+":"+j,40,y);
+                    nav(40,y,"Return to "+name(owner),owner==e?"scope:"+id(e):"node:"+id(owner));
+                    y+=17;
+                    line(qs(owner).get(j));
+                    y+=12;
+                }
+            }
+            page(name(e),"Collection knowledge reference");
+            dest("register:"+id(e),35,70);
+            nav(900,94,"Return to collection","scope:"+id(e));
+            notes(e);
+            laneRegister((FlowElementsContainer)e);
+            for(FlowNode n:ns) {
+                line("Member: "+name(n)+" ["+id(n)+"]");
+                if(!(n instanceof SubProcess))notes(n);
+            }
+            for(FlowNode n:ns)if(n instanceof SubProcess)scope(n,"node:"+id(n));
+        }
+        void scope(BaseElement e,String parent) {
+            var container=(FlowElementsContainer)e;
+            var ns=container.flowNodes();
+            var fs=container.sequenceFlows();
+            if(fs.isEmpty()&&!ns.isEmpty()) {
+                collection(e,parent,ns);
+                return;
+            }
+            var lanes=new ArrayList<String>();
+            var lm=new HashMap<String,Integer>();
+            for(Lane l:container.lanes()) {
+                int k=lanes.size();
+                lanes.add(name(l));
+                for(FlowNode ref:l.flowNodeRefs())lm.put(ref.id(),k);
+            }
+            lanes.add("Unassigned");
+            var idx=new HashMap<String,Integer>();
+            for(int i=0;i<ns.size();i++)idx.put(id(ns.get(i)),i);
+            // Iterative depth-first traversal removes only edges to active ancestors from ranking.
+            int count=ns.size();
+            int[] rank=new int[count], indeg=new int[count], color=new int[count], cursor=new int[count];
+            var adj=new ArrayList<List<Integer>>();
+            var dag=new ArrayList<List<Integer>>();
+            for(int i=0;i<count;i++) {
+                adj.add(new ArrayList<>());
+                dag.add(new ArrayList<>());
+            }
+            for(SequenceFlow f:fs)adj.get(idx.get(f.source().id())).add(idx.get(f.target().id()));
+            var roots=new ArrayList<Integer>();
+            for(int i=0;i<count;i++)if(kind(ns.get(i)).equals("startEvent"))roots.add(i);
+            for(int i=0;i<count;i++)if(!roots.contains(i))roots.add(i);
+            for(int root:roots) {
+                if(color[root]!=0)continue;
+                var stack=new ArrayDeque<Integer>();
+                stack.push(root);
+                color[root]=1;
+                while(!stack.isEmpty()) {
+                    int u=stack.peek();
+                    if(cursor[u]==adj.get(u).size()) {
+                        color[u]=2;
+                        stack.pop();
+                        continue;
+                    }
+                    int v=adj.get(u).get(cursor[u]++);
+                    if(color[v]==1)continue;
+                    dag.get(u).add(v);
                     indeg[v]++;
-                }
-                var q=new PriorityQueue<Integer>();
-                for(int i=0; i<n; i++)if(indeg[i]==0)q.add(i);
-                int done=0;
-                while(!q.isEmpty()) {
-                    int u=q.remove();
-                    done++;
-                    for(int v:adj.get(u)) {
-                        rank[v]=Math.max(rank[v],rank[u]+1);
-                        if(--indeg[v]==0)q.add(v);
+                    if(color[v]==0) {
+                        color[v]=1;
+                        stack.push(v);
                     }
                 }
-                if(done!=n) {
-                    Arrays.fill(rank,0);
-                    for(int i=0; i<n; i++)for(int v:adj.get(i))if(v>i)rank[v]=Math.max(rank[v],rank[i]+1);
+            }
+            var ready=new PriorityQueue<Integer>();
+            for(int i=0;i<count;i++)if(indeg[i]==0)ready.add(i);
+            int visited=0;
+            while(!ready.isEmpty()) {
+                int u=ready.remove();
+                visited++;
+                for(int v:dag.get(u)) {
+                    rank[v]=Math.max(rank[v],rank[u]+1);
+                    if(--indeg[v]==0)ready.add(v);
                 }
-                int levels=Arrays.stream(rank).max().orElse(0)+1;
-                int[] counts=new int[levels];
-                for(int r:rank)counts[r]++;
-                int max=Arrays.stream(counts).max().orElse(1);
-                int dx=240,dy=140,bw=180,bh=60;
-                pageWidth=Math.max(842,max*dx+160);
-                pageHeight=Math.max(300,levels*dy+150);
-                content=new StringBuilder();
-                text(36,pageHeight-35,11,"PROCESS DIAGRAM / GRID ROUTING");
-                text(36,pageHeight-65,22,name(e));
-                text(36,pageHeight-87,10,id(e)+" | "+n+" nodes / "+edges.size()+" flows");
-                int[] xs=new int[n],ys=new int[n],used=new int[levels];
-                for(int i=0; i<n; i++) {
-                    int r=rank[i];
-                    xs[i]=((pageWidth/2+(2*used[r]++-counts[r]+1)*dx/2)/10)*10;
-                    ys[i]=pageHeight-130-r*dy;
-                    ys[i]=ys[i]/10*10;
+            }
+            if(visited!=count)throw new IllegalStateException("Ranking graph contains a cycle");
+            if(fs.isEmpty())for(int i=0;i<count;i++)rank[i]=i;
+            var slots=new HashMap<String,Integer>();
+            int[] row=new int[count], heights=new int[lanes.size()];
+            for(int i=0;i<count;i++) {
+                int l=lm.getOrDefault(id(ns.get(i)),lanes.size()-1);
+                row[i]=slots.merge(l+":"+rank[i],1,Integer::sum)-1;
+                heights[l]=Math.max(heights[l],row[i]+1);
+            }
+            int[] offsets=new int[lanes.size()];
+            int total=0;
+            for(int l=0;l<lanes.size();l++) {
+                offsets[l]=total;
+                total+=heights[l];
+            }
+            for(int i=0;i<count;i++)row[i]+=offsets[lm.getOrDefault(id(ns.get(i)),lanes.size()-1)];
+            int max=Arrays.stream(rank).max().orElse(0);
+            int bands=Math.max(1,(total+ROWS_PER_PAGE-1)/ROWS_PER_PAGE);
+            for(int stage=0;stage<=max;stage+=4)for(int band=0;band<bands;band++) {
+                page(name(e),count==0?"Undefined subprocess":fs.isEmpty()?"Collection / no sequence flows":"Stages "+(stage+1)+"-"+Math.min(stage+4,max+1)+" | lane band "+(band+1)+"/"+bands);
+                if(stage==0&&band==0)dest("scope:"+id(e),35,70);
+                if(parent!=null)nav(900,94,"Return to parent activity",parent);
+                nav(900,110,"Transition register","register:"+id(e));
+                int rh=ROW_HEIGHT;
+                for(int l=0;l<lanes.size();l++) {
+                    int lo=Math.max(offsets[l],band*ROWS_PER_PAGE),hi=Math.min(offsets[l]+heights[l],band*ROWS_PER_PAGE+ROWS_PER_PAGE);
+                    if(lo>=hi)continue;
+                    int yy=125+(lo-band*ROWS_PER_PAGE)*rh;
+                    rect(35,yy,145,(hi-lo)*rh);
+                    int z=yy+17;
+                    for(String t:wrap(lanes.get(l),10,131,false)) {
+                        text(42,z,10,t);
+                        z+=12;
+                    }
+                    rect(180,yy,735,(hi-lo)*rh);
                 }
-                // Stable barycentric ordering within each layer, using predecessor positions.
-                for(int r=1; r<levels; r++) {
-                    var layer=new ArrayList<Integer>();
-                    for(int i=0; i<n; i++)if(rank[i]==r)layer.add(i);
-                    layer.sort(Comparator.<Integer>comparingDouble(v-> {
-                        double sum=0;
-                        int c=0;
-                        for(int u=0; u<n; u++)if(adj.get(u).contains(v)) {
-                            sum+=xs[u];
-                            c++;
+                for(int i=0;i<count;i++) {
+                    if(rank[i]/4!=stage/4||row[i]/ROWS_PER_PAGE!=band)continue;
+                    FlowNode n=ns.get(i);
+                    int x=190+(rank[i]%4)*182,yy=130+(row[i]%ROWS_PER_PAGE)*rh;
+                    rect(x,yy,172,CARD_HEIGHT);
+                    dest("node:"+id(n),x,yy);
+                    if(!qs(n).isEmpty())nav(x+115,yy+13,"Q"+qs(n).size(),"question:"+id(n)+":0");
+                    if(kind(n).equals("subProcess"))nav(x+5,yy+44,"Open subprocess","scope:"+id(n));
+                    text(x+5,yy+13,9,(i+1)+" / "+label(n));
+                    int z=yy+26;
+                    for(String t:wrap(name(n),10,162,false)) {
+                        if(z>yy+(n instanceof SubProcess?34:46))break;
+                        text(x+5,z,10,t);
+                        z+=12;
+                    }
+                    var next=new ArrayList<String>();
+                    var prev=new ArrayList<String>();
+                    for(SequenceFlow f:fs) {
+                        int u=idx.get(f.source().id()),v=idx.get(f.target().id());
+                        if(u==i)next.add(""+(v+1));
+                        if(v==i)prev.add(""+(u+1));
+                    }
+                    int px=x+35;
+                    text(x+5,yy+55,8,"FROM");
+                    for(String v:prev) {
+                        if(px>x+135) {
+                            nav(px,yy+55,"...","register:"+id(e));
+                            break;
                         }
-                        return c==0?xs[v]:sum/c;
-                    }).thenComparingInt(v->v));
-                    for(int j=0; j<layer.size(); j++)xs[layer.get(j)]=((pageWidth/2+(2*j-layer.size()+1)*dx/2)/10)*10;
-                }
-                int gw=pageWidth/10+1,gh=pageHeight/10+1;
-                boolean[][] blocked=new boolean[gw][gh];
-                int[][] occupied=new int[gw][gh];
-                for(int i=0; i<n; i++)for(int x=(xs[i]-bw/2)/10; x<=(xs[i]+bw/2)/10; x++)for(int y=(ys[i]-bh/2)/10; y<=(ys[i]+bh/2)/10; y++)blocked[x][y]=true;
-                var outgoing=new ArrayList<List<SequenceFlow>>();
-                var incoming=new ArrayList<List<SequenceFlow>>();
-                for(int i=0; i<n; i++) {
-                    outgoing.add(new ArrayList<>());
-                    incoming.add(new ArrayList<>());
-                }
-                for(var f:edges) {
-                    outgoing.get(idx.get(f.source().id())).add(f);
-                    incoming.get(idx.get(f.target().id())).add(f);
-                }
-                for(int i=0; i<n; i++) {
-                    outgoing.get(i).sort(Comparator.comparingInt(f->xs[idx.get(f.target().id())]));
-                    incoming.get(i).sort(Comparator.comparingInt(f->xs[idx.get(f.source().id())]));
-                }
-                for(var f:edges) {
-                    int u=idx.get(f.source().id()),v=idx.get(f.target().id());
-                    int sx=port(xs[u],outgoing.get(u),f),tx=port(xs[v],incoming.get(v),f);
-                    int sy=boundary(nodes.get(u),xs[u],ys[u],sx,false),ty=boundary(nodes.get(v),xs[v],ys[v],tx,true);
-                    int x=sx/10,y=(ys[u]-bh/2)/10-1,X=tx/10,Y=(ys[v]+bh/2)/10+1;
-                    var path=routeConnector(blocked,occupied,x,y,X,Y);
-                    appendCommand("0.20 0.30 0.42 RG 1.5 w");
-                    line(sx,sy,x*10,y*10);
-                    for(int j=1; j<path.size(); j++) {
-                        int A=path.get(j-1),B=path.get(j);
-                        line(A/gh*10,A%gh*10,B/gh*10,B%gh*10);
+                        nav(px,yy+55,v,"node:"+id(ns.get(Integer.parseInt(v)-1)));
+                        px+=v.length()*6+5;
                     }
-                    line(X*10,Y*10,tx,ty);
-                    appendCommand("0.20 0.30 0.42 rg "+tx+" "+ty+" m "+(tx-5)+" "+(ty+9)+" l "+(tx+5)+" "+(ty+9)+" l h f");
-                }
-                for(int i=0; i<n; i++)drawNode(nodes.get(i),xs[i],ys[i]);
-                text(36,35,10,"Explicit sequence flows only. See flow register for labels.");
-            }
-            renderRegisters(scope,nodes,edges);
-            savePage();
-            for (var node : nodes) if (node instanceof SubProcess sub) renderScope(sub);
-        }
-
-        // Authored notes and structural registers
-        static List<RegisterLine> collectNotes(FlowElementsContainer scope, List<FlowNode> nodes,
-                                         List<SequenceFlow> edges, boolean questionsOnly) {
-            var owners = new ArrayList<BaseElement>();
-            owners.add((BaseElement) scope);
-            owners.addAll(nodes);
-            owners.addAll(edges);
-            var lines = new ArrayList<RegisterLine>();
-            for (var owner : owners) {
-                var local = new ArrayList<>(questionsOnly ? owner.openQuestions() : owner.documentation());
-                if (!questionsOnly && owner instanceof Gateway gateway)
-                    local.add((gateway.type() == GatewayType.PARALLEL ? "Parallel gateway" : "Exclusive gateway")
-                            + ". Gateway direction: " + gateway.direction().xmlName);
-                if (local.isEmpty()) continue;
-                heading(lines, name(owner));
-                rows(lines, id(owner));
-                int count = 0;
-                for (String raw : local) {
-                    if (count++ > 0) rows(lines, "");
-                    rows(lines, raw);
-                }
-                rows(lines, "");
-            }
-            if (lines.isEmpty()) rows(lines, "None recorded in input.");
-            return lines;
-        }
-        static List<RegisterLine> laneRegister(FlowElementsContainer scope) {
-            var lines = new ArrayList<RegisterLine>();
-            for (var lane : scope.lanes()) {
-                heading(lines, "Lane: " + name(lane));
-                rows(lines, id(lane));
-                for (var node : lane.flowNodeRefs()) rows(lines, "Member: " + node.id());
-                rows(lines, "");
-            }
-            if (lines.isEmpty()) rows(lines, "No lanes in this scope.");
-            return lines;
-        }
-        static List<RegisterLine> flowRegister(List<SequenceFlow> edges) {
-            var lines = new ArrayList<RegisterLine>();
-            int k = 1;
-            for (var flow : edges) {
-                heading(lines, (k++) + ". " + flow.id());
-                rows(lines, "From: " + flow.source().id());
-                rows(lines, "To: " + flow.target().id());
-                if (!flow.name().isEmpty()) rows(lines, "Name: " + flow.name());
-                flow.condition().ifPresent(condition -> rows(lines, "Condition: " + condition));
-                rows(lines, "");
-            }
-            if (lines.isEmpty()) rows(lines, "No sequence flows in this scope.");
-            return lines;
-        }
-
-        // Two-column register pagination
-        void renderRegisters(FlowElementsContainer scope,List<FlowNode> nodes,List<SequenceFlow> edges) {
-            int diagramW=pageWidth, diagramH=pageHeight, gap=24, col=570, margin=30;
-            int pageW=Math.max(diagramW,2*margin+2*col+gap);
-            var sections=List.of(collectNotes(scope,nodes,edges,true),collectNotes(scope,nodes,edges,false),laneRegister(scope),flowRegister(edges));
-            String[] titles= {
-                "Open questions","Documentation","Lane register","Flow register"
-            };
-            String[] colors= {
-                "0.98 0.91 0.78","0.88 0.93 0.98","0.88 0.95 0.90","0.89 0.92 0.94"
-            };
-            record Panel(int section,int start,int count,int column,int layer,int offset) {
-            }
-            var panels=new ArrayList<Panel>();
-            int total=sections.stream().mapToInt(List::size).sum();
-            int capacity=Math.min(64,Math.max(12,(total+1)/2+9));
-            int column=0,layer=0,used=0;
-            for(int i=0; i<sections.size(); i++) {
-                int offset=0;
-                while(offset<sections.get(i).size()) {
-                    if(capacity-used<5) {
-                        used=0;
-                        if(++column==2) {
-                            column=0;
-                            layer++;
+                    px=x+35;
+                    text(x+5,yy+66,8,"NEXT");
+                    for(String v:next) {
+                        if(px>x+135) {
+                            nav(px,yy+66,"...","register:"+id(e));
+                            break;
                         }
+                        nav(px,yy+66,v,"node:"+id(ns.get(Integer.parseInt(v)-1)));
+                        px+=v.length()*6+5;
                     }
-                    int count=Math.min(capacity-used-3,sections.get(i).size()-offset);
-                    panels.add(new Panel(i,offset,count,column,layer,used));
-                    offset+=count;
-                    used+=count+3;
                 }
+                questionPanel(e,ns,fs,rank,row,stage,band);
             }
-            int layerHeight=capacity*18+52, textHeight=layer*layerHeight+used*18;
-            for(var panel:panels)textHeight=Math.max(textHeight,panel.layer()*layerHeight+(panel.offset()+panel.count()+3)*18);
-            int shift=textHeight+40;
-            String old=content.toString();
-            content=new StringBuilder();
-            appendCommand("q 1 0 0 1 "+((pageW-diagramW)/2)+" "+shift+" cm");
-            appendCommand(old);
-            appendCommand("Q");
-            pageWidth=pageW;
-            pageHeight=diagramH+shift;
-            // A vertical rule separates columns; a full-width band marks each new layer.
-            for(int l=0; l<=layer; l++) {
-                int top=shift-10-l*layerHeight;
-                int bottom=top;
-                for(var panel:panels)if(panel.layer()==l)bottom=Math.min(bottom,top-(panel.offset()+panel.count()+3)*18);
-                appendCommand("0.78 0.82 0.86 RG 0.7 w");
-                line(margin+col+gap/2,top,margin+col+gap/2,bottom);
-                if(l>0) {
-                    appendCommand("0.89 0.92 0.94 rg "+margin+" "+(top+8)+" "+(2*col+gap)+" 28 re f");
-                    text(margin+10,top+17,14,"Continuation - Layer "+(l+1));
-                }
-            }
-            for(var panel:panels) {
-                int i=panel.section(),y=shift-10-panel.layer()*layerHeight-panel.offset()*18,xx=margin+panel.column()*(col+gap);
-                appendCommand(colors[i]+" rg "+xx+" "+(y-25)+" "+col+" 25 re f");
-                text(xx+8,y-17,16,titles[i]+(panel.start()==0?"":" (continued)"));
-                for(int j=0; j<panel.count(); j++) {
-                    var row = sections.get(i).get(panel.start()+j);
-                    int fontSize = row.heading() ? 14 : row.monospace() ? 11 : 12;
-                    textFit(xx+4, y-43-j*18, fontSize, row.text(), col-8, row.monospace());
-                }
-            }
-        }
-
-        private record RegisterLine(String text, boolean heading, boolean monospace) { }
-        private static void heading(List<RegisterLine> lines, String text) {
-            addRows(lines, text, true);
-        }
-        private static void rows(List<RegisterLine> lines, String text) {
-            addRows(lines, text, false);
-        }
-        private static void addRows(List<RegisterLine> lines, String text, boolean heading) {
-            for (String line : text.split("\\R", -1)) {
-                boolean mono = !heading && line.matches(".*\\S {2,}\\S.*");
-                while (line.length() > 76) {
-                    int k = line.lastIndexOf(' ', 76);
-                    if (k < 15) k = 76;
-                    lines.add(new RegisterLine(line.substring(0,k), heading, mono));
-                    line = line.substring(k).stripLeading();
-                }
-                lines.add(new RegisterLine(line, heading, mono));
-            }
-        }
-
-        // Node geometry and connector routing
-        static int port(int center,List<SequenceFlow> edges,SequenceFlow f) {
-            int count=edges.size();
-            return center+(count<=1?0:10*Math.max(-8,Math.min(8,2*edges.indexOf(f)-count+1)));
-        }
-        static boolean gateway(FlowNode e) {
-            return e instanceof Gateway;
-        }
-        static boolean event(FlowNode e) {
-            return e instanceof Event;
-        }
-        static int boundary(FlowNode e,int cx,int cy,int x,boolean top) {
-            int h=30;
-            if(gateway(e))h=30-Math.abs(x-cx)/3;
-            else if(event(e))h=20;
-            return cy+(top?h:-h);
-        }
-        void drawNode(FlowNode e,int x,int y) {
-            if(gateway(e)) {
-                appendCommand("0.99 0.95 0.83 rg 0.55 0.42 0.20 RG 1 w "+x+" "+(y+30)+" m "+(x+90)+" "+y+" l "+x+" "+(y-30)+" l "+(x-90)+" "+y+" l h B");
-                wrap(x-62,y+9,name(e),34,8,124);
-                text(x-2,y+20,7,((Gateway)e).type() == GatewayType.PARALLEL ? "+" : "X");
-                text(x-40,y-15,7,id(e));
-            }
-            else if(event(e)) {
-                appendCommand("0.93 0.96 0.99 rg 0.25 0.40 0.60 RG "+(((Event)e).type() == EventType.END?"2.5":"1")+" w");
-                double r=20,k=11.046;
-                appendCommand((x+r)+" "+y+" m "+(x+r)+" "+(y+k)+" "+(x+k)+" "+(y+r)+" "+x+" "+(y+r)+" c "+(x-k)+" "+(y+r)+" "+(x-r)+" "+(y+k)+" "+(x-r)+" "+y+" c "+(x-r)+" "+(y-k)+" "+(x-k)+" "+(y-r)+" "+x+" "+(y-r)+" c "+(x+k)+" "+(y-r)+" "+(x+r)+" "+(y-k)+" "+(x+r)+" "+y+" c B");
-                int rows = wrap(x+25,y+8,name(e),15,9,120);
-                textFit(x+25,y+8-rows*12-7,7,id(e),120,false);
-            }
-            else {
-                rect(x-90,y-30,180,60);
-                wrap(x-82,y+13,name(e),26,11,164);
-                textFit(x-82,y-25,8,id(e),e instanceof SubProcess ? 140 : 164,false);
-                if (e instanceof SubProcess) text(x+65,y-25,10,"[+]");
-            }
-        }
-        static List<Integer> routeConnector(boolean[][] b,int[][] used,int x,int y,int X,int Y) {
-            int w=b.length,h=b[0].length,N=w*h,start=(x*h+y)*5+4,end=X*h+Y;
-            int[] d=new int[N*5],prev=new int[N*5];
-            Arrays.fill(d,Integer.MAX_VALUE);
-            Arrays.fill(prev,-1);
-            record Step(int id,int cost) {
-            }
-            var q=new PriorityQueue<Step>(Comparator.comparingInt(Step::cost).thenComparingInt(Step::id));
-            d[start]=0;
-            q.add(new Step(start,0));
-            int[][] dirs= {
-                {
-                    0,-1
-                }, {
-                    -1,0
-                }, {
-                    1,0
-                }, {
-                    0,1
-                }
-            };
-            int finish=-1;
-            while(!q.isEmpty()) {
-                var a=q.remove();
-                if(a.cost()!=d[a.id()])continue;
-                int cell=a.id()/5,old=a.id()%5;
-                if(cell==end) {
-                    finish=a.id();
-                    break;
-                }
-                for(int z=0; z<4; z++) {
-                    int i=cell/h+dirs[z][0],j=cell%h+dirs[z][1];
-                    if(i<3||i>=w-3||j<6||j>=h-8||b[i][j])continue;
-                    int v=(i*h+j)*5+z,c=a.cost()+1+12*used[i][j]+(old!=4&&old!=z?7:0);
-                    if(c<d[v]) {
-                        d[v]=c;
-                        prev[v]=a.id();
-                        q.add(new Step(v,c));
+            var owners=new ArrayList<BaseElement>();
+            owners.add(e);
+            owners.addAll(ns);
+            owners.addAll(fs);
+            if(owners.stream().anyMatch(o->!qs(o).isEmpty())) {
+                page(name(e),"Open question register");
+                dest("questions:"+id(e),35,70);
+                for(BaseElement owner:owners) {
+                    var q=qs(owner);
+                    for(int j=0;j<q.size();j++) {
+                        if(y>740)page(name(e),"Open questions continued");
+                        dest("question:"+id(owner)+":"+j,40,y);
+                        String target=owner==e?"scope:"+id(e):ns.contains(owner)?"node:"+id(owner):"register:"+id(e);
+                        nav(40,y,"Return to "+name(owner),target);
+                        y+=17;
+                        line(q.get(j));
+                        y+=12;
                     }
                 }
             }
-            if(finish<0)throw new IllegalStateException("No route");
-            var path=new ArrayList<Integer>();
-            for(int v=finish; v!=-1; v=prev[v]) {
-                int cell=v/5;
-                path.add(cell);
-                used[cell/h][cell%h]++;
+            page(name(e),"Transition register and knowledge reference");
+            dest("register:"+id(e),35,70);
+            nav(900,94,"Return to diagram","scope:"+id(e));
+            for(SequenceFlow f:fs) {
+                if(y>760)page(name(e),"Transition register continued");
+                nav(40,y,"From "+(idx.get(f.source().id())+1),"node:"+f.source().id());
+                nav(120,y,"To "+(idx.get(f.target().id())+1),"node:"+f.target().id());
+                y+=15;
+                line(id(f)+" | "+f.name());
+                line("Source: "+f.source().id()+" | Target: "+f.target().id());
+                line(f.condition().map(c->"Condition: "+c).orElse("Condition: (absent)"));
+                notes(f);
             }
-            Collections.reverse(path);
-            return path;
+            notes(e);
+            laneRegister((FlowElementsContainer)e);
+            for(FlowNode n:ns)if(!kind(n).equals("subProcess")) {
+                line("Activity: "+name(n)+" ["+id(n)+"]");
+                notes(n);
+            }
+            for(FlowNode n:ns)if(kind(n).equals("subProcess"))scope(n,"node:"+id(n));
         }
-
-        // PDF serialization
-        static byte[] bytes(String s) {
-            return s.getBytes(StandardCharsets.US_ASCII);
+        byte[] bytes(String s) {
+            return s.getBytes(Charset.forName("windows-1252"));
         }
-        byte[] pdfBytes() {
-            var out=new ByteArrayOutputStream();
-            var offsets=new ArrayList<Integer>();
-            out.writeBytes(bytes("%PDF-1.4\n"));
+        byte[] pdf() {
             var objs=new ArrayList<String>();
             objs.add("<< /Type /Catalog /Pages 2 0 R >>");
             String kids="";
-            for(int i=0; i<pages.size(); i++)kids+=(4+i*2)+" 0 R ";
+            for(int i=0;i<pages.size();i++)kids+=(4+2*i)+" 0 R ";
             objs.add("<< /Type /Pages /Count "+pages.size()+" /Kids ["+kids+"] >>");
             objs.add("<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>");
-            for(int i=0; i<pages.size(); i++) {
-                String s=pages.get(i);
-                objs.add("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 "+sizes.get(i)+"] /Resources << /Font << /F1 3 0 R /F2 "+(4+pages.size()*2)+" 0 R >> >> /Contents "+(5+i*2)+" 0 R >>");
+            for(int i=0;i<pages.size();i++) {
+                String s=pages.get(i).toString();
+                String ann="";
+                for(Link l:links) {
+                    if(l.page()!=i)continue;
+                    Dest d=destinations.get(l.target());
+                    if(d==null)throw new IllegalStateException("Missing destination "+l.target());
+                    ann+="<< /Type /Annot /Subtype /Link /Rect ["+l.x()+" "+(H-l.y()-l.h())+" "+(l.x()+l.w())+" "+(H-l.y())+"] /Border [0 0 0] /Dest ["+(4+2*d.page())+" 0 R /XYZ "+d.x()+" "+(H-d.y())+" null] >> ";
+                }
+                objs.add("<< /Type /Page /Parent 2 0 R /MediaBox [0 0 1190 842] /Resources << /Font << /F1 3 0 R /F2 "+(4+2*pages.size())+" 0 R >> >> /Annots ["+ann+"] /Contents "+(5+2*i)+" 0 R >>");
                 objs.add("<< /Length "+bytes(s).length+" >>\nstream\n"+s+"endstream");
             }
             objs.add("<< /Type /Font /Subtype /Type1 /BaseFont /Courier /Encoding /WinAnsiEncoding >>");
-            for(int i=0; i<objs.size(); i++) {
-                offsets.add(out.size());
-                out.writeBytes(bytes((i+1)+" 0 obj\n"+objs.get(i)+"\nendobj\n"));
+            var b=new ByteArrayOutputStream();
+            b.writeBytes(bytes("%PDF-1.4\n"));
+            var offsets=new ArrayList<Integer>();
+            for(int i=0;i<objs.size();i++) {
+                offsets.add(b.size());
+                b.writeBytes(bytes((i+1)+" 0 obj\n"+objs.get(i)+"\nendobj\n"));
             }
-            int pos=out.size();
-            out.writeBytes(bytes("xref\n0 "+(objs.size()+1)+"\n0000000000 65535 f \n"));
-            for(int o:offsets)out.writeBytes(bytes(String.format(Locale.ROOT,"%010d 00000 n \n",o)));
-            out.writeBytes(bytes("trailer\n<< /Size "+(objs.size()+1)+" /Root 1 0 R >>\nstartxref\n"+pos+"\n%%EOF\n"));
-            return out.toByteArray();
+            int x=b.size();
+            b.writeBytes(bytes("xref\n0 "+(objs.size()+1)+"\n0000000000 65535 f \n"));
+            for(int o:offsets)b.writeBytes(bytes(String.format(Locale.ROOT,"%010d 00000 n \n",o)));
+            b.writeBytes(bytes("trailer\n<< /Size "+(objs.size()+1)+" /Root 1 0 R >>\nstartxref\n"+x+"\n%%EOF\n"));
+            return b.toByteArray();
         }
-
     }
 }

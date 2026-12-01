@@ -1,13 +1,34 @@
-# BPMN Process Understanding Tool — Version 1 design baseline
+# Process design baseline
 
-The following records the Version 1 design. The authorized architectural
-refactoring keeps this vocabulary and output contract; current responsibilities
-and public API are specified in [ARCHITECTURE.md](ARCHITECTURE.md). DOM is now
-parser-local and a shared Java conceptual model precedes textual output. The
-historical browser-only viewer idea below is superseded by the authorized unified
-PDF application. Text and PDF now consume the same Java model, with one parser.
-See [UNIFICATION-REPORT.md](UNIFICATION-REPORT.md); the historical Version 1
-boundaries below do not describe the newly authorized consolidation.
+## Current architecture — 2.1.0-alpha.2
+
+One parser, one immutable semantic model, and two complementary representations:
+permanent text and one arrow-free PDF. The user accepted the guided renderer as
+the permanent replacement for the old graphical layout. Simplicity is an explicit
+architectural decision. Remove obsolete implementations from active source;
+preserve their evidence in Git history.
+
+- Position communicates progression; swimlanes communicate responsibility.
+- FROM/NEXT links communicate every original relationship, including loops.
+- Subprocess navigation communicates hierarchy; collection directories group
+  independent members without inventing sequence flows.
+- Documentation preserves knowledge and open questions expose uncertainty.
+- No arrows, routing engine, obstacle avoidance or geometric optimization.
+- Each PDF generation owns its rendering state. Keep the standard public API,
+  CLI and PDF launcher; do not add a parallel rendering subsystem.
+
+The authoritative XML, model, parser, frozen vocabulary, textual output, examples
+and semantic IDs are unchanged. Keep dependency-free Java 21. The acceptance
+criteria are semantic fidelity, deterministic bytes, clickable navigation,
+source-file protection and the existing public API/CLI. See
+[ARCHITECTURE.md](ARCHITECTURE.md), [PDF-DESIGN.md](PDF-DESIGN.md) and
+[RELEASE-2.1.0-alpha.2.md](RELEASE-2.1.0-alpha.2.md).
+
+## Historical Version 1 design
+
+The sections below preserve the original design and its deferred browser-viewer
+idea as historical context. Current rendering responsibilities are specified
+above; the former browser proposal and legacy graphical layout are superseded.
 
 ## Purpose
 Support human and AI collaboration in understanding business processes, not execution. AI is the primary model author. Demonstrate usefulness through a deterministic textual representation before graphical work. The source BPMN is authoritative; never invent or silently discard knowledge.
